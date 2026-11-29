@@ -18,6 +18,9 @@ namespace Shutdown
                 return;
             }
 
+            // A command can arrive long after the last activation; check what the PC allows now.
+            ActHibernate.IsEnabled = HibernateAllowed();
+            ActSleep.IsEnabled = SleepAllowed();
             var action = command.Action.HasValue ? ActionButton(command.Action.Value) : null;
             if (action?.IsEnabled == false)
             {

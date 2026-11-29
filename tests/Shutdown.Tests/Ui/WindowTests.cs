@@ -1456,6 +1456,42 @@ namespace Shutdown.Tests
             }
         });
 
+        [Theory]
+        [InlineData("--hibernate", false)]
+        [InlineData("--hibernate", true)]
+        [InlineData("--sleep", false)]
+        [InlineData("--sleep", true)]
+        public void Command_checks_hibernate_and_sleep_availability_when_it_arrives(string option, bool allowedNow) => Sta.Run(() =>
+        {
+            bool sleep = option == "--sleep";
+            var hibernateAllowed = MainWindow.HibernateAllowed;
+            var sleepAllowed = MainWindow.SleepAllowed;
+            try
+            {
+                MainWindow.HibernateAllowed = () => !allowedNow;
+                MainWindow.SleepAllowed = () => !allowedNow;
+                var w = Make();
+                var segment = sleep ? w.ActSleep : w.ActHibernate;
+                Assert.Equal(!allowedNow, segment.IsEnabled);
+
+                // The PC setting changed after the window last looked; no activation happened since.
+                MainWindow.HibernateAllowed = () => allowedNow;
+                MainWindow.SleepAllowed = () => allowedNow;
+                w.ApplyCommand(CommandLine.Parse(new[] { option }));
+
+                Assert.Equal(allowedNow, segment.IsEnabled);
+                Assert.Equal(allowedNow, segment.IsChecked == true);
+                Assert.Equal(allowedNow ? Visibility.Collapsed : Visibility.Visible, w.MessageCard.Visibility);
+                if (!allowedNow) Assert.Equal(Loc.I[sleep ? "SleepUnavailable" : "HibernateUnavailable"], w.MessageText.Text);
+                Assert.Empty(_runner.Calls);
+            }
+            finally
+            {
+                MainWindow.HibernateAllowed = hibernateAllowed;
+                MainWindow.SleepAllowed = sleepAllowed;
+            }
+        });
+
         [Fact]
         public void Invalid_command_shows_the_localized_error_and_usage() => Sta.Run(() =>
         {
