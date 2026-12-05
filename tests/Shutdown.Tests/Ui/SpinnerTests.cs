@@ -358,6 +358,31 @@ namespace Shutdown.Tests
             Assert.Equal("15", e.DataObject.GetData(DataFormats.UnicodeText));
         });
 
+        [Theory]
+        [InlineData("00015", 4, "15")]
+        [InlineData("0000", 4, "0")]
+        [InlineData("007", 2, "7")]
+        public void Pasted_leading_zeros_are_dropped_before_the_length_limit(string pasted, int maxLength, string arrives) => Sta.Run(() =>
+        {
+            var s = Make();
+            s.Box.MaxLength = maxLength;
+            var data = new DataObject();
+            data.SetData(DataFormats.UnicodeText, pasted);
+            var e = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText) { RoutedEvent = DataObject.PastingEvent };
+            s.Box.RaiseEvent(e);
+            Assert.False(e.CommandCancelled);
+            Assert.Equal(arrives, e.DataObject.GetData(DataFormats.UnicodeText));
+        });
+
+        [Fact]
+        public void A_pasted_number_longer_than_the_box_is_refused() => Sta.Run(() =>
+        {
+            var s = Make();
+            s.Box.MaxLength = 4;
+            Assert.True(Paste(s, "12345"));
+            Assert.False(Paste(s, "1234"));
+        });
+
         [Fact]
         public void Space_is_swallowed() => Sta.Run(() =>
         {
