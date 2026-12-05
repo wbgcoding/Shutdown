@@ -7,7 +7,6 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
@@ -78,8 +77,7 @@ namespace Shutdown
             _control = control;
             _lastTick = Uptime();
             InitializeComponent();
-            ModeArea.Moving += OnModeAreaMoving;
-            ModeArea.Settled += OnModeAreaSettled;
+            InitializeMotion();
 
             InitializeAction(settings.Action);
             (settings.Mode == nameof(TimeMode.At) ? ModeAt : ModeCountdown).IsChecked = true;
@@ -263,21 +261,13 @@ namespace Shutdown
             bool appTimed = Schedule.IsAppTimed(action);
 
             if (SelectedMode == TimeMode.At) KeepTargetAhead(now);
-            // A switch between countdown and date fades the new rows in while the area slides to its new height.
-            if (_shownMode is TimeMode shown && shown != SelectedMode) ModeArea.FadeIn();
-            _shownMode = SelectedMode;
+            ShowMode();
 
             CountdownPanel.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             AtPanel.Visibility = SelectedMode == TimeMode.At ? Visibility.Visible : Visibility.Collapsed;
             DateRow.Visibility = AtPanel.Visibility;
 
-            string dateText = L.DateText(_date);
-            if (DateLabel.Text != dateText)
-            {
-                if (_shownDate is DateTime before && before != _date) SlideDate(DateLabel.Text, _date > before ? 1 : -1);
-                DateLabel.Text = dateText;
-            }
-            _shownDate = _date;
+            ShowDate();
             bool prevDay = _date > now.Date;
             // A focused control that turns itself off drops the focus to the window and Tab starts over.
             if (!prevDay && PrevDay.IsKeyboardFocused) NextDay.Focus();
@@ -318,29 +308,6 @@ namespace Shutdown
         }
 
         bool _keepingAhead;
-        bool _heldHeight;
-
-        // Growing the window every frame makes Windows paint the new strip black for a moment and stutters:
-        // the window takes its new height at once and the rows slide into the room. Shrinking keeps following
-        // the content, since a smaller window uncovers nothing.
-        void OnModeAreaMoving(double from, double to)
-        {
-            if (to <= from || WindowState != WindowState.Normal) return;
-            if (!_heldHeight)
-            {
-                _heldHeight = true;
-                SizeToContent = SizeToContent.Manual;
-            }
-            Height = ActualHeight + (to - from);
-        }
-
-        void OnModeAreaSettled(object sender, EventArgs e)
-        {
-            if (!_heldHeight) return;
-            _heldHeight = false;
-            SizeToContent = SizeToContent.Height;
-        }
-        TimeMode? _shownMode;
 
         // A date and time is a whole minute on the clock while now is not: 30 s to 89 s left reads "in 1 min",
         // and 2:59:30 left before a time three hours ahead reads "in 3 h".
@@ -550,27 +517,6 @@ namespace Shutdown
         }
 
         void OnDismissMessage(object sender, RoutedEventArgs e) => HideMessage();
-
-        DateTime? _shownDate;
-        readonly TranslateTransform _dateShift = new TranslateTransform();
-        readonly TranslateTransform _dateGhostShift = new TranslateTransform();
-        static readonly Duration DateSlideTime = new Duration(TimeSpan.FromMilliseconds(220));
-        static readonly IEasingFunction DateSlideEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
-        const double DateSlideDistance = 36;
-
-        /// <summary>direction 1: a later day, it comes in from the right; -1: an earlier one, from the left.</summary>
-        void SlideDate(string before, int direction)
-        {
-            if (!NumberSpinner.Animations || !SystemParameters.ClientAreaAnimation || !IsLoaded || DateRow.Visibility != Visibility.Visible) return;
-            double from = DateSlideDistance * direction;
-            DateLabel.RenderTransform = _dateShift;
-            DateGhost.RenderTransform = _dateGhostShift;
-            DateGhost.Text = before;
-            _dateShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(from, 0, DateSlideTime) { EasingFunction = DateSlideEase });
-            DateLabel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, DateSlideTime));
-            _dateGhostShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, -from, DateSlideTime) { EasingFunction = DateSlideEase });
-            DateGhost.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, DateSlideTime));
-        }
 
         void OnPrevDay(object sender, RoutedEventArgs e)
         {

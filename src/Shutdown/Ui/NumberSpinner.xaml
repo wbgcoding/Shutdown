@@ -8,10 +8,12 @@
             BorderThickness="1" CornerRadius="8" Padding="2">
       <StackPanel>
         <Button x:Name="UpButton" Style="{StaticResource GhostButton}" Click="OnUp" ClickMode="Press" IsTabStop="False" MinHeight="20" Padding="6,0">
-          <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="10"/>
+          <ui:IconGlyph x:Name="UpIcon" Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="10"/>
         </Button>
-        <!-- The old number (Ghost) rolls out while the new one rolls in; the grid keeps both inside the field. -->
-        <Grid ClipToBounds="True">
+        <!-- The old number (Ghost) rolls out while the new one rolls in. Both pass under the arrow buttons and are
+             cut off where the arrow icons begin (clip set in code), so they seem to turn away behind them.
+             Grayscale, animation-ready text looks the same moving and at rest, so nothing shifts when a roll ends. -->
+        <Grid x:Name="Roller" Panel.ZIndex="-1" TextOptions.TextHintingMode="Animated" TextOptions.TextRenderingMode="Grayscale">
         <TextBox x:Name="Box" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"
                  HorizontalContentAlignment="Center" Background="Transparent" BorderThickness="0"
                  Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
@@ -39,7 +41,7 @@
                   Margin="0,-1.5,0,1.5" Opacity="0" IsHitTestVisible="False"/>
         </Grid>
         <Button x:Name="DownButton" Style="{StaticResource GhostButton}" Click="OnDown" ClickMode="Press" IsTabStop="False" MinHeight="20" Padding="6,0">
-          <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10"/>
+          <ui:IconGlyph x:Name="DownIcon" Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10"/>
         </Button>
       </StackPanel>
     </Border>
