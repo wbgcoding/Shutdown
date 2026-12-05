@@ -193,7 +193,7 @@
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto" SharedSizeGroup="DayChip"/>
           </Grid.ColumnDefinitions>
-          <Button Style="{StaticResource ChipButton}" Click="OnToday" AutomationProperties.AutomationId="Today"
+          <Button x:Name="TodayChip" Style="{StaticResource ChipButton}" Click="OnToday" AutomationProperties.AutomationId="Today"
                   Content="{Binding [Today], Source={x:Static core:Loc.I}}" Margin="0,0,6,0"/>
           <Button x:Name="PrevDay" Grid.Column="1" Style="{StaticResource GhostButton}" Click="OnPrevDay" MinWidth="32" MinHeight="32"
                   AutomationProperties.AutomationId="PrevDay"
@@ -211,7 +211,7 @@
                   ToolTip="{Binding [NextDay], Source={x:Static core:Loc.I}}">
             <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="12"/>
           </Button>
-          <Button Grid.Column="4" Style="{StaticResource ChipButton}" Click="OnTomorrow" AutomationProperties.AutomationId="Tomorrow"
+          <Button x:Name="TomorrowChip" Grid.Column="4" Style="{StaticResource ChipButton}" Click="OnTomorrow" AutomationProperties.AutomationId="Tomorrow"
                   Content="{Binding [Tomorrow], Source={x:Static core:Loc.I}}" Margin="6,0,0,0"/>
         </Grid>
 

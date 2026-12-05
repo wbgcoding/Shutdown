@@ -700,6 +700,26 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_day_chip_is_off_while_its_day_is_shown() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            var todayChip = ById<Button>(w, "Today");
+            var tomorrowChip = ById<Button>(w, "Tomorrow");
+            Assert.False(todayChip.IsEnabled);
+            Assert.True(tomorrowChip.IsEnabled);
+            Click(tomorrowChip);
+            Assert.True(todayChip.IsEnabled);
+            Assert.False(tomorrowChip.IsEnabled);
+            Click(w.NextDay);
+            Assert.True(todayChip.IsEnabled);
+            Assert.True(tomorrowChip.IsEnabled);
+            Click(todayChip);
+            Assert.False(todayChip.IsEnabled);
+            Assert.True(tomorrowChip.IsEnabled);
+        });
+
+        [Fact]
         public void The_too_long_note_goes_away_once_the_duration_fits() => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = 90000, Minutes = 75 });

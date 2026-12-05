@@ -283,6 +283,12 @@ namespace Shutdown
             // A focused control that turns itself off drops the focus to the window and Tab starts over.
             if (!prevDay && PrevDay.IsKeyboardFocused) NextDay.Focus();
             PrevDay.IsEnabled = prevDay;
+            // A day chip that would pick the day already shown is off, so only a click that changes something is offered.
+            bool today = _date != now.Date, tomorrow = _date != now.Date.AddDays(1);
+            if (!today && TodayChip.IsKeyboardFocused) TomorrowChip.Focus();
+            if (!tomorrow && TomorrowChip.IsKeyboardFocused) TodayChip.Focus();
+            TodayChip.IsEnabled = today;
+            TomorrowChip.IsEnabled = tomorrow;
 
             var (startKey, actionKey, icon) = action switch
             {
