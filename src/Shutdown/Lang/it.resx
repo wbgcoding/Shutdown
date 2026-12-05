@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>Impossibile avviare shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il timer in background, quindi non è pianificato nulla.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il timer in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Impossibile annullare la pianificazione con certezza. Potrebbe ancora essere eseguita all'orario pianificato.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Il timer in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>La riga di comando contiene argomenti non validi.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Qualcosa è andato storto. I dettagli sono nel log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copia</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Apri cartella dei log</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Ignora</value></data>
+  <data name="Retry" xml:space="preserve"><value>Riprova</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>È stata avviata una versione più recente di Shutdown. La pianificazione in questa finestra non è stata salvata, quindi la nuova versione non la mostrerebbe. Avvia di nuovo la nuova versione dopo aver annullato questa pianificazione.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>La pianificazione precedente è stata annullata e non ne è stata impostata una nuova.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Questo orario non esiste in quel giorno a causa del passaggio all'ora legale.</value></data>

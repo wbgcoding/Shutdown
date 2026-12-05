@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>バックグラウンドタイマーを開始できなかったため、何も予約されていません。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>バックグラウンドタイマーを停止できませんでした。予約時刻に実行される可能性があります。</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>予約を確実に取り消せませんでした。予約時刻に実行される可能性があります。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>バックグラウンドタイマーが予期せず停止しました。予約は残っていません。</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>コマンドラインに無効な引数が含まれています。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>問題が発生しました。詳細はログに記録されています。</value></data>
   <data name="Copy" xml:space="preserve"><value>コピー</value></data>
   <data name="OpenLog" xml:space="preserve"><value>ログフォルダーを開く</value></data>
   <data name="Dismiss" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Retry" xml:space="preserve"><value>再試行</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdownの新しいバージョンが起動されました。このウィンドウの予約は保存できなかったため、新しいバージョンには表示されません。この予約が取り消された後で、新しいバージョンをもう一度起動してください。</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>以前の予約は取り消され、新しい予約は設定されていません。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>時計が進むため、この日にこの時刻は存在しません。</value></data>

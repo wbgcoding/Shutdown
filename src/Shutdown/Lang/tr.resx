@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan zamanlayıcısı başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan zamanlayıcısı durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Plan kesin olarak iptal edilemedi. Planlanan saatte yine de çalışabilir.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan zamanlayıcısı beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Komut satırında geçersiz bağımsız değişkenler var.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Bir şeyler ters gitti. Ayrıntılar günlükte.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Retry" xml:space="preserve"><value>Yeniden dene</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki plan kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu plan iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki plan iptal edildi ve yenisi ayarlanmadı.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>

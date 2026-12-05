@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Não foi possível iniciar o temporizador em segundo plano, então nada está agendado.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Não foi possível parar o temporizador em segundo plano. Ele ainda pode ser executado no horário agendado.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Não foi possível cancelar o agendamento com certeza. Ele ainda pode ser executado no horário agendado.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>O temporizador em segundo plano parou inesperadamente. Nada está mais agendado.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>A linha de comando contém argumentos inválidos.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Algo deu errado. Os detalhes estão no log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Abrir pasta de logs</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dispensar</value></data>
+  <data name="Retry" xml:space="preserve"><value>Tentar novamente</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uma versão mais recente do Shutdown foi iniciada. O agendamento desta janela não pôde ser salvo, então a nova versão não o mostraria. Inicie a nova versão novamente depois que este agendamento for cancelado.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>O agendamento anterior foi cancelado e nenhum novo foi definido.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Este horário não existe nesse dia porque os relógios são adiantados.</value></data>

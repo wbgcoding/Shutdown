@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestart, dus er is niets gepland.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestopt. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>De planning kon niet zeker worden geannuleerd. Ze kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>De timer op de achtergrond is onverwacht gestopt. Er is niets meer gepland.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Logmap openen</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Negeren</value></data>
+  <data name="Retry" xml:space="preserve"><value>Opnieuw proberen</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Er is een nieuwere versie van Shutdown gestart. De planning in dit venster kon niet worden opgeslagen, dus de nieuwe versie zou die niet tonen. Start de nieuwe versie opnieuw zodra deze planning is geannuleerd.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige planning is geannuleerd en er is geen nieuwe ingesteld.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>

@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>Nie udało się uruchomić programu shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić timera w tle, więc nic nie jest zaplanowane.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać timera w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się na pewno anulować planu. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Timer w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Wiersz polecenia zawiera nieprawidłowe argumenty.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Coś poszło nie tak. Szczegóły są w dzienniku.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiuj</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Otwórz folder dzienników</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Odrzuć</value></data>
+  <data name="Retry" xml:space="preserve"><value>Spróbuj ponownie</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uruchomiono nowszą wersję programu Shutdown. Planu z tego okna nie udało się zapisać, więc nowa wersja by go nie pokazała. Uruchom nową wersję ponownie po anulowaniu tego planu.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Poprzedni plan został anulowany i nie ustawiono nowego.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Tej godziny nie ma w tym dniu, ponieważ zegar przesuwa się do przodu.</value></data>

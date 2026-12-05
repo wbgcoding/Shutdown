@@ -519,10 +519,91 @@ namespace Shutdown.Tests
             Click(w.StartButton);
             _runner.Calls.Clear();
             Click(w.AbortButton);
-            Assert.Equal(new[] { "/a" }, _runner.Calls);
+            // The second /a checks that no timer is left.
+            Assert.Equal(new[] { "/a", "/a" }, _runner.Calls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
             Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Abort_falls_back_to_the_api_when_shutdown_exe_fails() => Sta.Run(() =>
+        {
+            var w = Make();
+            Click(w.StartButton);
+            _runner.Result = a => a == "/a" ? ShutdownRunner.ErrorAccessDenied : 0;
+            Click(w.AbortButton);
+            Assert.Equal(2, _runner.ApiCalls);
+            Assert.False(_runner.TimerPending);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+        });
+
+        [Fact]
+        public void Abort_that_fails_every_way_keeps_the_card_and_offers_a_retry() => Sta.Run(() =>
+        {
+            var w = Make();
+            Click(w.StartButton);
+            _runner.Result = a => a == "/a" ? ShutdownRunner.ErrorAccessDenied : 0;
+            _runner.ApiResult = () => ShutdownRunner.ErrorAccessDenied;
+            Click(w.AbortButton);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+            Assert.Equal("AbortSystemShutdown: exit code 5", w.MessageDetail.Text);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+
+            _runner.ApiResult = null;
+            Click(w.RetryButton);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Abort_of_a_hibernate_schedule_also_stops_a_windows_timer() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _runner.TimerPending = true;
+            Click(w.AbortButton);
+            Assert.False(_runner.TimerPending);
+            Assert.False(_control.Alive);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+        });
+
+        [Fact]
+        public void Abort_ends_a_runner_that_ignores_the_signal() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.CancelWorks = false;
+            Click(w.AbortButton);
+            Assert.Equal(1, _control.Ends);
+            Assert.False(_control.Alive);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Abort_keeps_the_card_of_a_runner_that_cannot_be_ended() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.CancelWorks = false;
+            _control.EndWorks = false;
+            Click(w.AbortButton);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+            Assert.Equal("Shutdown.exe --runner: exit code 5", w.MessageDetail.Text);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
+            // The card stays without a restart attempt: the runner still lives.
+            w.OnTick();
+            Assert.Equal(1, _control.Starts);
         });
 
         [Fact]
@@ -540,9 +621,10 @@ namespace Shutdown.Tests
             var w = Make();
             Click(w.StartButton);
             _runner.Result = a => ShutdownRunner.ErrorAccessDenied;
+            _runner.ApiResult = () => ShutdownRunner.ErrorAccessDenied;
             Click(w.AbortButton);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-            Assert.Equal(Loc.I["ErrAccessDenied"], w.MessageText.Text);
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             Assert.Equal("Shutdown", _store.Load().PendingAction);
         });
 
@@ -613,9 +695,12 @@ namespace Shutdown.Tests
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Click(w.StartButton);
+            _runner.Calls.Clear();
             _runner.Result = a => ShutdownRunner.ErrorAccessDenied;
             Click(w.AbortButton);
+            // shutdown.exe refused, the API found no Windows timer: nothing is left.
             Assert.Equal(new[] { "/a" }, _runner.Calls);
+            Assert.Equal(1, _runner.ApiCalls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
             _now = _now.AddHours(2);
@@ -978,8 +1063,10 @@ namespace Shutdown.Tests
             Click(w.AbortButton);
 
             Assert.Equal(1, _control.Cancels);
+            Assert.Equal(0, _control.Ends);
             Assert.False(_control.Alive);
-            Assert.Empty(_runner.Calls);
+            // A Windows timer is checked too; none was pending.
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Null(_store.Load().PendingAction);
             Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
@@ -1010,20 +1097,6 @@ namespace Shutdown.Tests
 
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
-            Assert.Null(_store.Load().PendingAction);
-        });
-
-        [Fact]
-        public void Failing_to_stop_the_runner_is_reported_but_the_schedule_is_gone() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            _control.CancelWorks = false;
-            Click(w.AbortButton);
-
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Equal(Loc.I["ErrRunnerStop"], w.MessageText.Text);
             Assert.Null(_store.Load().PendingAction);
         });
 
@@ -1441,7 +1514,7 @@ namespace Shutdown.Tests
         });
 
         [Theory]
-        [InlineData(false, "ErrAccessDenied")]
+        [InlineData(false, "ErrAbortFailed")]
         [InlineData(true, "MsgMissed")]
         public void Tray_errors_and_missed_actions_restore_without_focus_and_flash(bool missed, string message) => Sta.Run(() =>
         {
@@ -1476,6 +1549,7 @@ namespace Shutdown.Tests
                 else
                 {
                     _runner.Result = _ => ShutdownRunner.ErrorAccessDenied;
+                    _runner.ApiResult = () => ShutdownRunner.ErrorAccessDenied;
                     ClickTrayItem(tray.CreateMenu(), "TrayAbort");
                 }
 
@@ -1595,7 +1669,7 @@ namespace Shutdown.Tests
         [Fact]
         public void Damaged_pending_action_is_not_restored() => Sta.Run(() =>
         {
-            foreach (var action in new[] { "99", "Hibernate" })
+            foreach (var action in new[] { "99", "-1" })
             {
                 var s = new Settings { PendingAction = action, PendingDue = Due(30), PendingBoot = Marker, Action = "7" };
                 var w = Make(s);

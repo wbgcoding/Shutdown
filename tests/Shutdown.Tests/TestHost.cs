@@ -9,11 +9,37 @@ using Shutdown.Ui;
 
 namespace Shutdown.Tests
 {
-    sealed class FakeRunner : IShutdownRunner
+    sealed class FakeRunner : IShutdownRunner, IShutdownAbort
     {
         public readonly List<string> Calls = new List<string>();
-        public Func<string, int> Result = a => 0;
-        public int Run(string args) { Calls.Add(args); return Result(args); }
+        /// <summary>Like Windows: a timer call sets a pending timer, /a stops it (0) or finds none (1116).</summary>
+        public bool TimerPending;
+        public Func<string, int> Result;
+        public int ApiCalls;
+        /// <summary>The API way to stop a timer; null behaves like Windows.</summary>
+        public Func<int> ApiResult;
+
+        public int Run(string args)
+        {
+            Calls.Add(args);
+            if (Result != null) return Result(args);
+            if (args == Schedule.AbortArgs) return StopTimer();
+            if (args.StartsWith("/s") || args.StartsWith("/r")) TimerPending = true;
+            return 0;
+        }
+
+        public int AbortByApi()
+        {
+            ApiCalls++;
+            return ApiResult != null ? ApiResult() : StopTimer();
+        }
+
+        int StopTimer()
+        {
+            if (!TimerPending) return ShutdownRunner.ErrorNoShutdownInProgress;
+            TimerPending = false;
+            return 0;
+        }
     }
 
     sealed class FakeSuspendRunner : ISuspendRunner
@@ -49,6 +75,20 @@ namespace Shutdown.Tests
             Cancels++;
             if (CancelWorks) Alive = false;
             return CancelWorks;
+        }
+
+        /// <summary>A runner that ignores the signal (stuck, or the settings still held its schedule).</summary>
+        public bool EndWorks = true;
+        public int Ends;
+        public int EndError = 5;
+
+        public bool WaitGone(TimeSpan timeout) => !Alive;
+
+        public int End()
+        {
+            Ends++;
+            if (EndWorks) Alive = false;
+            return Alive ? EndError : 0;
         }
     }
 

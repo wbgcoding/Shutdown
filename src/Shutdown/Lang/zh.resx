@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>无法启动后台定时器，因此没有任何计划。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>无法停止后台定时器，它仍可能在计划时间运行。</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>无法确定已取消计划，它仍可能在计划时间运行。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>后台定时器意外停止，已没有任何计划。</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>命令行包含无效参数。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>出了点问题。详细信息在日志中。</value></data>
   <data name="Copy" xml:space="preserve"><value>复制</value></data>
   <data name="OpenLog" xml:space="preserve"><value>打开日志文件夹</value></data>
   <data name="Dismiss" xml:space="preserve"><value>忽略</value></data>
+  <data name="Retry" xml:space="preserve"><value>重试</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>已启动更新版本的 Shutdown。此窗口中的计划无法保存，所以新版本不会显示它。请在取消此计划后再次启动新版本。</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>之前的计划已取消，也没有设置新的计划。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>因为时钟拨快，这一天不存在这个时间。</value></data>

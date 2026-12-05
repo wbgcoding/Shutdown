@@ -83,12 +83,14 @@
   <data name="ErrStart" xml:space="preserve"><value>No se pudo iniciar shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>No se pudo iniciar el temporizador en segundo plano, así que no hay nada programado.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>No se pudo detener el temporizador en segundo plano. Puede que aún se ejecute a la hora programada.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>No se pudo cancelar la programación con seguridad. Puede que aún se ejecute a la hora programada.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>El temporizador en segundo plano se detuvo de forma inesperada. Ya no hay nada programado.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>La línea de comandos contiene argumentos no válidos.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Algo salió mal. Los detalles están en el registro.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Abrir carpeta de registros</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Se ha iniciado una versión más reciente de Shutdown. La programación de esta ventana no se pudo guardar, así que la nueva versión no la mostraría. Vuelve a iniciar la nueva versión cuando se cancele esta programación.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>La programación anterior se canceló y no se estableció ninguna nueva.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Esta hora no existe ese día porque los relojes se adelantan.</value></data>

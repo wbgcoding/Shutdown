@@ -22,7 +22,14 @@ namespace Shutdown.Core
         int Override(PowerAction action, int seconds, string comment);
     }
 
-    public sealed class ShutdownRunner : IShutdownRunner, IShutdownOverride
+    /// <summary>Second way to stop a pending Windows timer, for when shutdown.exe fails or cannot be started.</summary>
+    public interface IShutdownAbort
+    {
+        /// <summary>Returns 0 when a pending timer was stopped, 1116 when none was pending, else a Win32 error code.</summary>
+        int AbortByApi();
+    }
+
+    public sealed class ShutdownRunner : IShutdownRunner, IShutdownOverride, IShutdownAbort
     {
         // Win32 codes shutdown.exe returns.
         public const int ErrorAccessDenied = 5;
@@ -41,6 +48,12 @@ namespace Shutdown.Core
             if (BlockedForTests) throw new InvalidOperationException("Shutdown override is blocked in tests: " + action);
             if (Schedule.IsAppTimed(action)) throw new ArgumentException("Only shutdown and restart have a Windows timer.", nameof(action));
             return NativeShutdown.Override(action, seconds, Schedule.CleanComment(comment));
+        }
+
+        public int AbortByApi()
+        {
+            if (BlockedForTests) throw new InvalidOperationException("Shutdown abort is blocked in tests.");
+            return NativeShutdown.Abort();
         }
 
         public int Run(string args)
@@ -115,6 +128,15 @@ namespace Shutdown.Core
             EnableShutdownPrivilege();
             uint flags = ShutdownForceOthers | ShutdownGraceOverride | (action == PowerAction.Restart ? ShutdownRestart : ShutdownPowerOff);
             return (int)InitiateShutdownW(null, comment, (uint)seconds, flags, ReasonPlannedOther);
+        }
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool AbortSystemShutdownW(string machine);
+
+        public static int Abort()
+        {
+            EnableShutdownPrivilege();
+            return AbortSystemShutdownW(null) ? 0 : Marshal.GetLastWin32Error();
         }
 
         // shutdown.exe enables the privilege for itself; a direct call has to do the same. Standard users hold it.

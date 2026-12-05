@@ -530,12 +530,13 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData("Hibernate")]
         [InlineData("Sleep")]
-        public void A_stored_app_timed_schedule_is_never_restored(string action) => Sta.Run(() =>
+        public void A_stored_app_timed_schedule_restarts_its_runner(string action) => Sta.Run(() =>
         {
             var s = new Settings { PendingAction = action, PendingDue = Due(30), PendingBoot = Marker };
             var w = Make(s);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Null(s.PendingAction);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal(1, _control.Starts);
+            Assert.Equal(action, s.PendingAction);
         });
 
         // ---- texts and controls per state ----

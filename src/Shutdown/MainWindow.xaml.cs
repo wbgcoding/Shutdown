@@ -434,26 +434,6 @@ namespace Shutdown
             ReplaceSchedule(SelectedAction, () => Compute(Now()));
         }
 
-        void OnAbort(object sender, RoutedEventArgs e)
-        {
-            HideMessage();
-            // The runner's schedule needs no call to Windows: Start already cleared Windows' schedule.
-            // A Windows schedule only counts as gone when /a says so.
-            // Success needs no message: the pending card disappearing says it.
-            if (_pending?.AppTimed == true)
-            {
-                ClearPending();
-                UpdateUi();
-                return;
-            }
-            if (TryRun(Schedule.AbortArgs, out int code))
-            {
-                if (AbortSucceeded(code)) ClearPending();
-                else ShowRunError(Schedule.AbortArgs, code);
-            }
-            UpdateUi();
-        }
-
         /// <summary>
         /// Forgets the pending schedule. A runner that waits for it is stopped only after the settings no longer
         /// hold it, so a runner that misses the signal still finds nothing to run.
@@ -468,16 +448,6 @@ namespace Shutdown
             if (_msgKey == "NewerBuildWaitsUnsaved") HideMessage();
             if (_settings.ClearPending() && persist) Persist();
             if (runner && persist) StopRunner();
-        }
-
-        /// <summary>Stops the runner process; its schedule is already gone from the settings. Shows an error when it cannot be reached.</summary>
-        void StopRunner()
-        {
-            bool stopped;
-            Log.Write("runner: cancel sent");
-            try { stopped = _control.Cancel(); }
-            catch (InvalidOperationException ex) { Log.Write("runner stop failed", ex); stopped = false; }
-            if (!stopped) ShowError("ErrRunnerStop", null, true);
         }
 
         /// <summary>Runs shutdown.exe; false and an error message when it fails.</summary>
@@ -560,6 +530,7 @@ namespace Shutdown
             MessageDetail.Visibility = string.IsNullOrEmpty(_msgDetail) ? Visibility.Collapsed : Visibility.Visible;
             CopyButton.Visibility = error ? Visibility.Visible : Visibility.Collapsed;
             OpenLogButton.Visibility = error && _msgShowLog ? Visibility.Visible : Visibility.Collapsed;
+            RetryButton.Visibility = _msgKey == AbortFailedKey ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void OnCopyMessage(object sender, RoutedEventArgs e)

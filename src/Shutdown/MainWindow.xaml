@@ -246,6 +246,9 @@
                  FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextSub}"
                  AutomationProperties.AutomationId="MessageDetail"/>
         <WrapPanel x:Name="MessageActions" Margin="0,6,0,-6">
+          <Button x:Name="RetryButton" Style="{StaticResource ChipButton}" Click="OnRetryAbort" Visibility="Collapsed"
+                  AutomationProperties.AutomationId="RetryAbort"
+                  Content="{Binding [Retry], Source={x:Static core:Loc.I}}"/>
           <Button x:Name="CopyButton" Style="{StaticResource ChipButton}" Click="OnCopyMessage"
                   AutomationProperties.AutomationId="CopyMessage"
                   Content="{Binding [Copy], Source={x:Static core:Loc.I}}"/>

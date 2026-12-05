@@ -1,7 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Management;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Threading;
 
@@ -21,6 +23,15 @@ namespace Shutdown.Core
         /// False when a runner exists but could not be reached.
         /// </summary>
         bool Cancel();
+
+        /// <summary>Waits until no runner holds the lock any more; false when one is still there after the timeout.</summary>
+        bool WaitGone(TimeSpan timeout);
+
+        /// <summary>
+        /// Ends every runner process of this app in this session, for a runner that ignored the cancel signal.
+        /// Returns 0 when none is left running, else the Win32 error of the last failed attempt.
+        /// </summary>
+        int End();
     }
 
     /// <summary>The names that tie the window and the runner process together.</summary>
@@ -104,6 +115,86 @@ namespace Shutdown.Core
                 Log.Write("runner could not be cancelled", ex);
                 return !IsAlive();
             }
+        }
+
+        public bool WaitGone(TimeSpan timeout)
+        {
+            var giveUp = DateTime.UtcNow + timeout;
+            while (IsAlive())
+            {
+                if (DateTime.UtcNow >= giveUp) return false;
+                Thread.Sleep(30);
+            }
+            return true;
+        }
+
+        public int End()
+        {
+            if (BlockedForTests) throw new InvalidOperationException("The runner is blocked in tests.");
+            int session = Process.GetCurrentProcess().SessionId;
+            int error = 0;
+            try
+            {
+                using (var search = new ManagementObjectSearcher(
+                    "SELECT ProcessId, CommandLine, ExecutablePath FROM Win32_Process WHERE CommandLine LIKE '%" + RunnerChannel.Argument + "%'"))
+                using (var found = search.Get())
+                {
+                    foreach (ManagementObject item in found)
+                    {
+                        using (item)
+                        {
+                            int id = Convert.ToInt32(item["ProcessId"]);
+                            string path = item["ExecutablePath"] as string;
+                            string command = item["CommandLine"] as string ?? "";
+                            if (!command.TrimEnd().EndsWith(RunnerChannel.Argument, StringComparison.Ordinal) || !IsThisApp(path)) continue;
+                            error = Kill(id, session, error);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is ManagementException || ex is COMException || ex is UnauthorizedAccessException)
+            {
+                Log.Write("runner processes could not be listed", ex);
+                error = ex is ManagementException m ? (int)m.ErrorCode : ex.HResult;
+            }
+            return IsAlive() ? (error != 0 ? error : ErrorStillRunning) : 0;
+        }
+
+        /// <summary>The app's own marker: a runner still holds the lock but no process of it could be ended.</summary>
+        public const int ErrorStillRunning = -2;
+
+        // Another app may also take a "--runner" argument; only copies of this app are ended, whatever their file name.
+        static bool IsThisApp(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            try
+            {
+                var info = FileVersionInfo.GetVersionInfo(path);
+                return info.ProductName == "Shutdown" && info.CompanyName == "BGCoding";
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException) { return false; }
+        }
+
+        static int Kill(int id, int session, int error)
+        {
+            try
+            {
+                using (var process = Process.GetProcessById(id))
+                {
+                    if (process.SessionId != session) return error;
+                    process.Kill();
+                    process.WaitForExit(2000);
+                    Log.Write("runner: ended process " + id);
+                    return error;
+                }
+            }
+            catch (ArgumentException) { return error; } // already gone
+            catch (Win32Exception ex)
+            {
+                Log.Write("runner: process " + id + " could not be ended", ex);
+                return ex.NativeErrorCode;
+            }
+            catch (InvalidOperationException) { return error; } // exited meanwhile
         }
     }
 }
