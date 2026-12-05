@@ -42,6 +42,7 @@ namespace Shutdown.Ui
                 arrow.PreviewMouseLeftButtonUp += (s, e) => StopRepeat();
                 arrow.LostMouseCapture += (s, e) => StopRepeat();
             }
+            ArrowClip.Attach(Roller, UpIcon, DownIcon, Orientation.Vertical);
             Render();
         }
 
@@ -138,33 +139,58 @@ namespace Shutdown.Ui
             return true;
         }
 
-        /// <summary>Off in tests that read the field right after a change.</summary>
-        internal static bool Animations = true;
-
-        static readonly Duration RollTime = new Duration(TimeSpan.FromMilliseconds(170));
+        // A single step takes RollTime; steps that follow faster (a held arrow, a quick wheel) roll in the time
+        // since the last one, never under MinRollTime, so the numbers keep up instead of lagging behind.
+        internal static readonly TimeSpan RollTime = TimeSpan.FromMilliseconds(190);
+        internal static readonly TimeSpan MinRollTime = TimeSpan.FromMilliseconds(70);
         static readonly IEasingFunction RollEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
-        const double RollDistance = 16;
 
         readonly TranslateTransform _textShift = new TranslateTransform();
         readonly TranslateTransform _ghostShift = new TranslateTransform();
+        readonly System.Diagnostics.Stopwatch _sinceRoll = new System.Diagnostics.Stopwatch();
 
-        bool AnimateRoll => Animations && SystemParameters.ClientAreaAnimation && IsLoaded && IsVisible;
+        /// <summary>The time a roll gets when the one before started this long ago (null: none is running).</summary>
+        internal static TimeSpan RollTimeAfter(TimeSpan? sinceLast)
+        {
+            if (sinceLast == null || sinceLast >= RollTime) return RollTime;
+            return sinceLast < MinRollTime ? MinRollTime : sinceLast.Value;
+        }
 
         /// <summary>
-        /// The old number slides out and fades while the new one slides in from the other side, like a counter
-        /// wheel. Held arrows restart it every step, so fast repeats read as a quick flicker through the numbers.
+        /// How far a number travels to leave the field: from the middle until it is fully past the clip at the arrow
+        /// icons, so it disappears behind them rather than fading out in the open.
+        /// </summary>
+        internal double RollDistance
+        {
+            get
+            {
+                var clip = ArrowClip.For(Roller, UpIcon, DownIcon, Orientation.Vertical);
+                double middle = Roller.ActualHeight / 2;
+                double reach = Math.Max(middle - clip.Top, clip.Bottom - middle);
+                return reach + Box.ActualHeight / 2;
+            }
+        }
+
+        /// <summary>
+        /// The old number slides out under one arrow while the new one slides in from under the other, like a
+        /// counter wheel. A step during a roll carries on from where the number is: the one on its way in turns
+        /// around and leaves from there, so fast repeats run as one fluid motion.
         /// </summary>
         void Roll(string before, int direction)
         {
-            if (!AnimateRoll || !(Box.Template?.FindName("PART_ContentHost", Box) is FrameworkElement text)) return;
-            double from = RollDistance * direction;
+            if (!Motion.On(this) || !(Box.Template?.FindName("PART_ContentHost", Box) is FrameworkElement text)) return;
+            double distance = RollDistance * direction;
+            var time = new Duration(RollTimeAfter(_sinceRoll.IsRunning ? _sinceRoll.Elapsed : (TimeSpan?)null));
+            _sinceRoll.Restart();
             text.RenderTransform = _textShift;
             Ghost.RenderTransform = _ghostShift;
+            // Where the shown number stands now: mid-roll, or at rest in the middle.
+            double y = _textShift.Y, opacity = text.Opacity;
             Ghost.Text = before;
-            _textShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(from, 0, RollTime) { EasingFunction = RollEase });
-            text.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, RollTime));
-            _ghostShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -from, RollTime) { EasingFunction = RollEase });
-            Ghost.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, RollTime));
+            _ghostShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(y, -distance, time, RollEase));
+            Ghost.BeginAnimation(OpacityProperty, Motion.Move(opacity, 0, time, RollEase));
+            _textShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(distance, 0, time, RollEase));
+            text.BeginAnimation(OpacityProperty, Motion.Move(0, 1, time, RollEase));
         }
 
         void OnUp(object sender, RoutedEventArgs e) => Step(1);

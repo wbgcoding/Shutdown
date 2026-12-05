@@ -7,59 +7,63 @@ using System.Windows.Media.Animation;
 namespace Shutdown.Ui
 {
     /// <summary>
-    /// Grows and shrinks smoothly when its content changes height, so a row that appears or goes away slides
-    /// everything below it (and the window with it) instead of jumping. <see cref="FadeIn"/> lets new content
-    /// rise and fade in while the height moves.
+    /// Lets a change of content height slide instead of jump: the area takes its new height at once, and only how
+    /// far its drawn bottom lies from the laid-out one (<see cref="Offset"/>) moves back to zero. Whatever sits below
+    /// follows that offset with a transform (<see cref="Shifted"/>), so no layout pass runs while it moves.
+    /// <see cref="FadeIn"/> lets new content rise and fade in at the same time.
     /// </summary>
     /// <remarks>
-    /// The content is measured and arranged at its full height at once; only the height this decorator reports to
-    /// its parent is animated, with the content clipped at the bottom while it moves (<see cref="ClipOverhang"/> past its own
-    /// edge, so new content slides out from under the card border). Children keep their real visibility at all
-    /// times, so code and UI automation never see an in-between state.
+    /// While it moves, the content is clipped at the drawn bottom (<see cref="ClipOverhang"/> past its own edges, so
+    /// new content slides out from under the card border). Children keep their real visibility at all times, so
+    /// code and UI automation never see an in-between state.
     /// </remarks>
     public sealed class SmoothHeight : Decorator
     {
-        static readonly DependencyProperty ShownHeightProperty = DependencyProperty.Register(
-            "ShownHeight", typeof(double), typeof(SmoothHeight),
-            new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
+            "Offset", typeof(double), typeof(SmoothHeight),
+            new PropertyMetadata(0.0, (d, e) => ((SmoothHeight)d).OnOffset()));
 
         // Speeds up gently and slows down softly at the end; long enough to follow, short enough not to wait for.
-        static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(460));
+        internal static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(460));
         static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(420));
         static readonly IEasingFunction Ease = Frozen.Of(new SineEase { EasingMode = EasingMode.EaseInOut });
         const double RiseDistance = 8;
 
-        /// <summary>Off in tests that need the final layout at once.</summary>
-        internal static bool Animations = true;
+        /// <summary>
+        /// A move starts: the laid-out height before, the height drawn right now and the new height. The window
+        /// can make room for the taller of the two at once instead of resizing every frame.
+        /// </summary>
+        public event Action<double, double, double> Moving;
 
-        /// <summary>A move starts: the old and the new height. The window can make room at once instead of resizing every frame.</summary>
-        public event Action<double, double> Moving;
+        /// <summary>The drawn bottom moved: how far below the laid-out bottom it is now (negative: above it).</summary>
+        public event Action<double> Shifted;
 
-        /// <summary>The last move has ended and the height follows the content again.</summary>
+        /// <summary>The last move has ended.</summary>
         public event EventHandler Settled;
 
-        double _target = double.NaN;
-        bool _moving;
+        double _height = double.NaN;
+        int _move;
+        readonly RectangleGeometry _clip = new RectangleGeometry();
+        readonly TranslateTransform _rise = new TranslateTransform();
 
         /// <summary>
         /// How far past its own edges the content may draw while the height moves: the padding of the card around it,
         /// so the cut is the card border, not a line a few pixels inside it.
         /// </summary>
         public Thickness ClipOverhang { get; set; }
-        readonly TranslateTransform _rise = new TranslateTransform();
 
-        bool Animate => Animations && SystemParameters.ClientAreaAnimation && IsLoaded && IsVisible;
+        /// <summary>How far the drawn bottom lies below the laid-out one right now (negative: above it).</summary>
+        public double Offset => (double)GetValue(OffsetProperty);
 
-        double ShownHeight => (double)GetValue(ShownHeightProperty);
+        internal bool IsMoving { get; private set; }
 
         /// <summary>The content rises a few units and fades in, for a switch to different content.</summary>
         public void FadeIn()
         {
-            if (Child == null || !Animate) return;
+            if (Child == null || !Motion.On(this)) return;
             Child.RenderTransform = _rise;
-            Child.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, FadeTime) { EasingFunction = Ease });
-            _rise.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(RiseDistance, 0, FadeTime) { EasingFunction = Ease });
+            Child.BeginAnimation(OpacityProperty, Motion.Move(0, 1, FadeTime, Ease));
+            _rise.BeginAnimation(TranslateTransform.YProperty, Motion.Move(RiseDistance, 0, FadeTime, Ease));
         }
 
         protected override Size MeasureOverride(Size constraint)
@@ -68,53 +72,71 @@ namespace Shutdown.Ui
             Child.Measure(new Size(constraint.Width, double.PositiveInfinity));
             var desired = Child.DesiredSize;
 
-            if (desired.Height != _target)
+            if (desired.Height != _height)
             {
-                double from = double.IsNaN(ShownHeight) ? (double.IsNaN(_target) ? desired.Height : _target) : ShownHeight;
-                _target = desired.Height;
-                if (Animate && !double.IsNaN(from) && from != desired.Height)
-                {
-                    var grow = new DoubleAnimation(from, desired.Height, ResizeTime) { EasingFunction = Ease };
-                    // Back to following the content once the move ends, so later changes start from a clean state.
-                    grow.Completed += (s, e) =>
-                    {
-                        if (ShownHeight != _target) return;
-                        BeginAnimation(ShownHeightProperty, null);
-                        SetMoving(false);
-                        Settled?.Invoke(this, EventArgs.Empty);
-                    };
-                    // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
-                    SetMoving(true);
-                    BeginAnimation(ShownHeightProperty, grow);
-                    Moving?.Invoke(from, desired.Height);
-                }
+                double previous = _height;
+                double drawn = previous + Offset;
+                _height = desired.Height;
+                if (!double.IsNaN(previous) && Motion.On(this) && drawn != desired.Height)
+                    Begin(previous, drawn, desired.Height);
                 else
-                {
-                    BeginAnimation(ShownHeightProperty, null);
-                    SetMoving(false);
-                }
+                    Stop();
             }
+            return new Size(desired.Width, Math.Min(desired.Height, constraint.Height));
+        }
 
-            double height = double.IsNaN(ShownHeight) ? desired.Height : ShownHeight;
-            return new Size(desired.Width, Math.Min(height, constraint.Height));
+        void Begin(double previous, double drawn, double height)
+        {
+            int move = ++_move;
+            var slide = Motion.Move(drawn - height, 0, ResizeTime, Ease);
+            slide.Completed += (s, e) =>
+            {
+                if (move != _move) return;
+                Stop();
+                Settled?.Invoke(this, EventArgs.Empty);
+            };
+            // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
+            IsMoving = true;
+            InvalidateArrange();
+            Moving?.Invoke(previous, drawn, height);
+            // The start value right away, so nothing below is drawn at its new place before the first frame.
+            BeginAnimation(OffsetProperty, null);
+            SetValue(OffsetProperty, drawn - height);
+            BeginAnimation(OffsetProperty, slide);
+        }
+
+        void Stop()
+        {
+            _move++;
+            if (IsMoving) InvalidateArrange();
+            IsMoving = false;
+            // The change callbacks tell the followers.
+            BeginAnimation(OffsetProperty, null);
+            SetValue(OffsetProperty, 0.0);
+        }
+
+        void OnOffset()
+        {
+            if (IsMoving) UpdateClip(RenderSize.Width);
+            Shifted?.Invoke(Offset);
         }
 
         protected override Size ArrangeOverride(Size arrangeSize)
         {
             Child?.Arrange(new Rect(0, 0, arrangeSize.Width, Math.Max(arrangeSize.Height, Child.DesiredSize.Height)));
-            if (_moving) Clip = ClipFor(arrangeSize);
+            if (IsMoving) UpdateClip(arrangeSize.Width);
             return arrangeSize;
         }
 
-        void SetMoving(bool moving)
-        {
-            _moving = moving;
-            Clip = moving ? ClipFor(RenderSize) : null;
-        }
+        // The clip is handed over as the layout clip, which becomes the visual's own clip: moving its rectangle only
+        // redraws. Set as the Clip property, every change of the rectangle would arrange the area again.
+        protected override Geometry GetLayoutClip(Size layoutSlotSize) =>
+            IsMoving ? _clip : base.GetLayoutClip(layoutSlotSize);
+
+        void UpdateClip(double width) =>
+            _clip.Rect = ClipRect(new Size(width, Math.Max(0, (double.IsNaN(_height) ? 0 : _height) + Offset)));
 
         internal Rect ClipRect(Size size) => new Rect(-ClipOverhang.Left, -ClipOverhang.Top,
             size.Width + ClipOverhang.Left + ClipOverhang.Right, size.Height + ClipOverhang.Top + ClipOverhang.Bottom);
-
-        Geometry ClipFor(Size size) => Frozen.Of(new RectangleGeometry(ClipRect(size)));
     }
 }

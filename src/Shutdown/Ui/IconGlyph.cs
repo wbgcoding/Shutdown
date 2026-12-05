@@ -54,6 +54,20 @@ namespace Shutdown.Ui
             return new Size(ft.WidthIncludingTrailingWhitespace, ft.Height);
         }
 
+        /// <summary>The drawn outline of the glyph in its own coordinates, its pen included; empty without text.</summary>
+        internal Rect InkBounds
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(Text)) return Rect.Empty;
+                var ink = Format().BuildGeometry(new Point(0, 0)).Bounds;
+                if (ink.IsEmpty) return ink;
+                double half = Weight * FontSize / 2;
+                ink.Inflate(half, half);
+                return ink;
+            }
+        }
+
         protected override void OnRender(DrawingContext dc)
         {
             if (string.IsNullOrEmpty(Text)) return;
