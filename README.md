@@ -23,14 +23,14 @@
 - **Extend or cancel** a pending schedule from its card. Add 15 minutes or an hour with one click.
 - Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit and, while a schedule is pending, +15 min and Cancel schedule.
 - The **taskbar jump list** offers **Shut down in 30 minutes**, **Shut down in 1 hour** and **Cancel schedule** when you right-click the taskbar icon.
-- **Fits into Windows:** English or German from the Windows display language, light or dark mode and the accent colour from your Windows settings.
+- **Fits into Windows:** English, German, Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese or Simplified Chinese from the Windows display language (English for any other), light or dark mode and the accent colour from your Windows settings.
 - Runs as **a single executable** with no network access or telemetry.
 
 ## Install
 
 Choose an installer or a portable copy from the [latest release](../../releases/latest).
 
-- Run `Shutdown-Setup-<version>.exe` to **install for your Windows account or all users**. Setup creates a Start menu shortcut, and its last page offers a desktop shortcut and starting Shutdown. Pass `/LANG=en` or `/LANG=de` to override the setup language.
+- Run `Shutdown-Setup-<version>.exe` to **install for your Windows account or all users**. Setup creates a Start menu shortcut, and its last page offers a desktop shortcut and starting Shutdown. Setup follows the Windows display language; pass `/LANG=<code>` with `en`, `de`, `es`, `pt`, `it`, `nl`, `pl`, `tr`, `ja` or `zh` to override it.
 - Put the **portable executable** `Shutdown.exe` in any folder and run it directly. You can also choose **Portable installation** in Setup to copy `Shutdown.exe` to a folder of your choice.
 
 Requires Windows 10 (version 1903 or newer) or Windows 11. The .NET Framework 4.8 it needs is already part of Windows.
@@ -71,6 +71,8 @@ When Shutdown is already open, the second start ends with exit code 0 once the o
 ## Files
 
 Settings (`Shutdown.settings.json`) and a small log (rotated at 512 KB, one old copy kept) live in `%APPDATA%\Shutdown`. For an installed copy, use Windows Settings to uninstall Shutdown and optionally delete that data. Uninstalling also cancels a shutdown or restart that Shutdown scheduled. For a portable copy, delete the exe and optionally delete the data folder.
+
+To use another language than the Windows display language, set `"Language"` in `Shutdown.settings.json` to `en`, `de`, `es`, `pt`, `it`, `nl`, `pl`, `tr`, `ja` or `zh`. The default `system` (also used for any unknown value) follows Windows. Restart Shutdown after changing it.
 
 ## Build from source
 

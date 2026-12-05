@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows Keep
 
 ## [1.3.1] - unreleased
 
+### Added
+- Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese and Simplified Chinese, in the app and in Setup.
+- A `Language` setting in `Shutdown.settings.json` overrides the Windows display language.
+
 ### Fixed
 - The window title sits level with the logo in the title bar instead of slightly below it.
 - Pasting a number with leading zeros, such as 00015, into the minutes field gives 15 instead of cutting it to 1.

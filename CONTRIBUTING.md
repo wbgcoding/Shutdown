@@ -24,7 +24,7 @@ build.bat
   `%APPDATA%\Shutdown\`, never beside the exe.
 - **Tests with every change.** New behaviour comes with a test; a bug fix comes with a test that
   failed before the fix.
-- **Both languages.** Every user-facing text goes into `Lang/en.resx` and `Lang/de.resx`.
+- **All languages.** Every user-facing text goes into every `Lang/<code>.resx` (en, de, es, pt, it, nl, pl, tr, ja, zh) with the same keys and placeholders. The window is a fixed 360 units wide, so a translation that does not fit is shortened; the tests check the fit.
 - **Automation ids.** Every interactive control gets an `AutomationId`.
 - **One topic per pull request,** with a short description of what changed and how you tested it.
 
