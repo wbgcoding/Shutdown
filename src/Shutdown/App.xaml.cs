@@ -64,10 +64,12 @@ namespace Shutdown
             }
 
             trace.Mark("instance");
-            RegisterJumpList(JumpListSetup.Register);
             var store = SettingsStore.Default();
             var settings = store.Load();
             trace.Mark("settings");
+            // The settings file can override the Windows display language; the jump list titles follow it.
+            Loc.I.Apply(settings.Language);
+            RegisterJumpList(JumpListSetup.Register);
             Theme.Override = settings.Theme;
             Theme.Apply(Resources);
             trace.Mark("theme");

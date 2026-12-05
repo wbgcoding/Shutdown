@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActShutdown" xml:space="preserve"><value>シャットダウン</value></data>
+  <data name="ActRestart" xml:space="preserve"><value>再起動</value></data>
+  <data name="ActHibernate" xml:space="preserve"><value>休止状態</value></data>
+  <data name="ActSleep" xml:space="preserve"><value>スリープ</value></data>
+  <data name="HibernateUnavailable" xml:space="preserve"><value>このPCでは休止状態が無効です。</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>このPCではスリープを利用できません。</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>カウントダウン</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>日時指定</value></data>
+  <data name="TipShutdown" xml:space="preserve"><value>PCをシャットダウンします。開いているプログラムは確認なしで閉じられます。</value></data>
+  <data name="TipRestart" xml:space="preserve"><value>PCを再起動します。開いているプログラムは確認なしで閉じられます。</value></data>
+  <data name="TipHibernate" xml:space="preserve"><value>セッションをディスクに保存してPCの電源を切ります。次に起動したとき、作業は元のままです。</value></data>
+  <data name="TipSleep" xml:space="preserve"><value>PCを低電力状態にします。数秒で復帰し、開いていたものはそのまま残ります。</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>カウントダウンが終わったときに実行します。</value></data>
+  <data name="TipAt" xml:space="preserve"><value>指定した日時に実行します。</value></data>
+  <data name="Hours" xml:space="preserve"><value>時間</value></data>
+  <data name="Minutes" xml:space="preserve"><value>分</value></data>
+  <data name="Hour" xml:space="preserve"><value>時</value></data>
+  <data name="Minute" xml:space="preserve"><value>分</value></data>
+  <data name="Today" xml:space="preserve"><value>今日</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>明日</value></data>
+  <data name="PrevDay" xml:space="preserve"><value>前の日</value></data>
+  <data name="NextDay" xml:space="preserve"><value>次の日</value></data>
+  <data name="IncreaseFmt" xml:space="preserve"><value>{0}を増やす</value></data>
+  <data name="DecreaseFmt" xml:space="preserve"><value>{0}を減らす</value></data>
+  <data name="ChipMinutes" xml:space="preserve"><value>{0}分</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0}時間</value></data>
+  <data name="ChipMinutesName" xml:space="preserve"><value>{0}分</value></data>
+  <data name="ChipHoursName" xml:space="preserve"><value>{0}時間</value></data>
+  <data name="ChipOneHourName" xml:space="preserve"><value>1時間</value></data>
+  <data name="Postpone15" xml:space="preserve"><value>15分延期</value></data>
+  <data name="Postpone60" xml:space="preserve"><value>1時間延期</value></data>
+  <data name="SummaryAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SummaryIn" xml:space="preserve"><value>{0}後</value></data>
+  <data name="SpanDay" xml:space="preserve"><value>{0}日</value></data>
+  <data name="SpanDays" xml:space="preserve"><value>{0}日</value></data>
+  <data name="SpanHours" xml:space="preserve"><value>{0}時間</value></data>
+  <data name="SpanMinutes" xml:space="preserve"><value>{0}分</value></data>
+  <data name="SpanSeconds" xml:space="preserve"><value>{0}秒</value></data>
+  <data name="ClockDay" xml:space="preserve"><value>{0}日 {1}</value></data>
+  <data name="ClockDays" xml:space="preserve"><value>{0}日 {1}</value></data>
+  <data name="AppTimedHibernate" xml:space="preserve"><value>Windowsには休止状態のタイマーがないため、Shutdownが自分でカウントダウンします:</value></data>
+  <data name="AppTimedSleep" xml:space="preserve"><value>Windowsにはスリープのタイマーがないため、Shutdownが自分でカウントダウンします:</value></data>
+  <data name="StartShutdown" xml:space="preserve"><value>シャットダウンを予約</value></data>
+  <data name="StartTip" xml:space="preserve"><value>操作を予約します (Enter)。</value></data>
+  <data name="ShutdownComment" xml:space="preserve"><value>Shutdownアプリで予約されました。</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>再起動を予約</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>休止状態を予約</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>スリープを予約</value></data>
+  <data name="StartReschedule" xml:space="preserve"><value>予約を変更</value></data>
+  <data name="StartRescheduleFmt" xml:space="preserve"><value>予約を変更: {0}</value></data>
+  <data name="TitleMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="TitleClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Abort" xml:space="preserve"><value>予約を取り消す</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>終了</value></data>
+  <data name="JumpIn30" xml:space="preserve"><value>30分後にシャットダウン</value></data>
+  <data name="JumpIn60" xml:space="preserve"><value>1時間後にシャットダウン</value></data>
+  <data name="PendingShutdown" xml:space="preserve"><value>シャットダウンを予約中</value></data>
+  <data name="PendingRestart" xml:space="preserve"><value>再起動を予約中</value></data>
+  <data name="PendingHibernate" xml:space="preserve"><value>休止状態を予約中</value></data>
+  <data name="PendingSleep" xml:space="preserve"><value>スリープを予約中</value></data>
+  <data name="TitlePendingShutdown" xml:space="preserve"><value>シャットダウン: {0}</value></data>
+  <data name="TitlePendingRestart" xml:space="preserve"><value>再起動: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>休止状態: {0}</value></data>
+  <data name="TitlePendingSleep" xml:space="preserve"><value>スリープ: {0}</value></data>
+  <data name="PendingRemaining" xml:space="preserve"><value>残り{0}</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>残り1分未満です。</value></data>
+  <data name="PendingKeepOpen" xml:space="preserve"><value>このウィンドウは開いたままにしてください。</value></data>
+  <data name="MsgMissed" xml:space="preserve"><value>PCがスリープまたは休止状態の間に予約時刻を過ぎました。何も実行されていません。</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>予約はありません。</value></data>
+  <data name="ErrTooShort" xml:space="preserve"><value>1分以上を指定してください。</value></data>
+  <data name="ErrTooLong" xml:space="preserve"><value>10年以内で指定してください。</value></data>
+  <data name="ErrPast" xml:space="preserve"><value>この時刻はすでに過ぎています。</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>現在から1分以上先の時刻を指定してください。</value></data>
+  <data name="ErrRunFailed" xml:space="preserve"><value>Windowsがコマンドを拒否しました。</value></data>
+  <data name="ErrSleepFailed" xml:space="preserve"><value>PCをスリープにできませんでした。Windowsに拒否されました。</value></data>
+  <data name="ErrAccessDenied" xml:space="preserve"><value>このアカウントではこの操作を実行できません。管理者に許可を依頼してください。</value></data>
+  <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exeが応答しませんでした。</value></data>
+  <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
+  <data name="ErrCommandLine" xml:space="preserve"><value>コマンドラインに無効な引数が含まれています。</value></data>
+  <data name="ErrUnexpected" xml:space="preserve"><value>問題が発生しました。詳細はログに記録されています。</value></data>
+  <data name="Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>ログフォルダーを開く</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>閉じる</value></data>
+  <data name="CloseGuard" xml:space="preserve"><value>カウントダウンはこのウィンドウで動いています。閉じるとカウントダウンは取り消されます。</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>閉じる</value></data>
+  <data name="KeepOpen" xml:space="preserve"><value>開いたままにする</value></data>
+  <data name="NewerBuildWaits" xml:space="preserve"><value>新しいバージョンが起動されました。予約した操作を実行するため、このウィンドウは開いたままになります。</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdownの新しいバージョンが起動されました。このウィンドウの予約は保存できなかったため、新しいバージョンには表示されません。この予約が取り消された後で、新しいバージョンをもう一度起動してください。</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>以前の予約は取り消され、新しい予約は設定されていません。</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>時計が進むため、この日にこの時刻は存在しません。</value></data>
+  <data name="ExitCodeFmt" xml:space="preserve"><value>終了コード {0}</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>予約は設定されましたが保存できなかったため、Shutdownを閉じると表示されなくなります。</value></data>
+  <data name="MenuCut" xml:space="preserve"><value>切り取り</value></data>
+  <data name="MenuPaste" xml:space="preserve"><value>貼り付け</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>すべて選択</value></data>
+  <data name="ElevatedRunning" xml:space="preserve"><value>Shutdownはすでに管理者として実行されています。そのウィンドウに切り替えるか、閉じてからShutdownを起動し直してください。</value></data>
+  <data name="InstallerWelcome" xml:space="preserve"><value>Shutdownへようこそ</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdownを使うと、PCをシャットダウン、再起動、休止状態、スリープにする時刻を選べます。%n%nこのウィザードは、数ステップでバージョン%1をインストールします。%n[次へ]をクリックして開始してください。</value></data>
+  <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1はすでにインストールされています。セットアップでバージョン%2に置き換えることはできません。</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>既存のインストールを削除できませんでした。Shutdownを閉じ、Windowsの設定からアンインストールしてから続行してください。</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdownはすでにお使いのアカウント専用としてインストールされています。先にWindowsの設定からそのコピーをアンインストールし、セットアップをもう一度実行してください。</value></data>
+  <data name="InstallerPortable" xml:space="preserve"><value>ポータブルインストール</value></data>
+  <data name="InstallerPortableDescription" xml:space="preserve"><value>Shutdown.exeだけを選択したフォルダーにコピーします。</value></data>
+  <data name="InstallerRun" xml:space="preserve"><value>Shutdownを実行する</value></data>
+  <data name="InstallerDeleteAppData" xml:space="preserve"><value>Shutdownの設定とログも削除しますか?</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>一部の設定またはログを削除できませんでした。</value></data>
+  <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6のコンパイラ (ISCC.exe) が見つかりません。</value></data>
+  <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdownのインストーラーをコンパイルできませんでした。</value></data>
+  <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdownがまだ実行中です。閉じてからもう一度お試しください。</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>休止状態やスリープが予約されているなどの理由で、Shutdownがまだ開いています。それでも閉じますか? 予約は取り消されます。</value></data>
+  <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdownをインストールできませんでした。</value></data>
+  <data name="InstallerStartFailed" xml:space="preserve"><value>インストールしたShutdownを起動できませんでした。</value></data>
+</root>

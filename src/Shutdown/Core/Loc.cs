@@ -13,7 +13,14 @@ namespace Shutdown.Core
     public sealed class Loc : INotifyPropertyChanged
     {
         // Languages must be initialised before I, the constructor reads it.
-        public static readonly string[] Languages = { "en", "de" };
+        public static readonly string[] Languages = { "en", "de", "es", "pt", "it", "nl", "pl", "tr", "ja", "zh" };
+
+        static readonly Dictionary<string, string> DefaultCultures = new Dictionary<string, string>
+        {
+            ["en"] = "en-US", ["de"] = "de-DE", ["es"] = "es-ES", ["pt"] = "pt-BR", ["it"] = "it-IT",
+            ["nl"] = "nl-NL", ["pl"] = "pl-PL", ["tr"] = "tr-TR", ["ja"] = "ja-JP", ["zh"] = "zh-CN"
+        };
+
         public static readonly Loc I = new Loc();
 
         readonly Dictionary<string, Dictionary<string, string>> _tables = new Dictionary<string, Dictionary<string, string>>();
@@ -41,7 +48,7 @@ namespace Shutdown.Core
             return table;
         }
 
-        /// <summary>Active language code (en or de).</summary>
+        /// <summary>Active language code, one of <see cref="Languages"/>.</summary>
         public string Language => _lang;
 
         public CultureInfo Culture
@@ -49,15 +56,15 @@ namespace Shutdown.Core
             get
             {
                 var cur = CultureInfo.CurrentCulture;
-                if (cur.TwoLetterISOLanguageName == _lang) return cur;
-                return CultureInfo.GetCultureInfo(_lang == "de" ? "de-DE" : "en-US");
+                if (cur.TwoLetterISOLanguageName == _lang && (_lang != "zh" || IsSimplifiedChinese(cur))) return cur;
+                return CultureInfo.GetCultureInfo(DefaultCultures[_lang]);
             }
         }
 
-        /// <summary>Sets the language: system (the app's normal mode) or an explicit en/de for tests.</summary>
+        /// <summary>Sets the language: system (the Windows display language) or an explicit code from <see cref="Languages"/>.</summary>
         public void Apply(string setting)
         {
-            string lang = setting == "system" || !Languages.Contains(setting) ? Resolve(CultureInfo.CurrentUICulture) : setting;
+            string lang = Normalize(setting) == "system" ? Resolve(CultureInfo.CurrentUICulture) : Normalize(setting);
             if (lang == _lang && _applied) return;
             _applied = true;
             _lang = lang;
@@ -65,7 +72,26 @@ namespace Shutdown.Core
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
-        public static string Resolve(CultureInfo ui) => ui.TwoLetterISOLanguageName == "de" ? "de" : "en";
+        /// <summary>Maps a language setting to a code from <see cref="Languages"/>; anything else is "system".</summary>
+        public static string Normalize(string setting)
+        {
+            string s = (setting ?? "").Trim().ToLowerInvariant();
+            return Languages.Contains(s) ? s : "system";
+        }
+
+        /// <summary>Picks the app language for a Windows UI culture: a supported language in any region, else English.</summary>
+        public static string Resolve(CultureInfo ui)
+        {
+            string two = ui.TwoLetterISOLanguageName;
+            return Languages.Contains(two) ? two : "en";
+        }
+
+        static bool IsSimplifiedChinese(CultureInfo c)
+        {
+            string n = c.Name;
+            return n.Equals("zh-CN", StringComparison.OrdinalIgnoreCase) || n.Equals("zh-SG", StringComparison.OrdinalIgnoreCase)
+                || n.StartsWith("zh-Hans", StringComparison.OrdinalIgnoreCase) || n.Equals("zh", StringComparison.OrdinalIgnoreCase);
+        }
 
         public string this[string key]
         {
@@ -102,7 +128,16 @@ namespace Shutdown.Core
         }
 
         // Day names follow the app language; date and time layout follow the regional format, as in Windows.
-        public string DateText(DateTime d) => d.ToString("ddd", Culture) + ", " + d.ToString("d", CultureInfo.CurrentCulture);
+        public string DateText(DateTime d)
+        {
+            string day = d.ToString("ddd", Culture), date = d.ToString("d", CultureInfo.CurrentCulture);
+            switch (_lang)
+            {
+                case "ja": return date + "(" + day + ")";
+                case "zh": return date + " " + day;
+                default: return day + ", " + date;
+            }
+        }
 
         public string RelativeDateText(DateTime target, DateTime now) => (target.Date - now.Date).Days switch
         {

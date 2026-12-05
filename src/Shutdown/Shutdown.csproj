@@ -38,9 +38,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Both languages live in the main assembly so the exe stays a single file. -->
+    <!-- All languages live in the main assembly so the exe stays a single file. -->
     <EmbeddedResource Update="Lang\en.resx" WithCulture="false" LogicalName="Shutdown.Lang.en.resources" />
     <EmbeddedResource Update="Lang\de.resx" WithCulture="false" LogicalName="Shutdown.Lang.de.resources" />
+    <EmbeddedResource Update="Lang\es.resx" WithCulture="false" LogicalName="Shutdown.Lang.es.resources" />
+    <EmbeddedResource Update="Lang\pt.resx" WithCulture="false" LogicalName="Shutdown.Lang.pt.resources" />
+    <EmbeddedResource Update="Lang\it.resx" WithCulture="false" LogicalName="Shutdown.Lang.it.resources" />
+    <EmbeddedResource Update="Lang\nl.resx" WithCulture="false" LogicalName="Shutdown.Lang.nl.resources" />
+    <EmbeddedResource Update="Lang\pl.resx" WithCulture="false" LogicalName="Shutdown.Lang.pl.resources" />
+    <EmbeddedResource Update="Lang\tr.resx" WithCulture="false" LogicalName="Shutdown.Lang.tr.resources" />
+    <EmbeddedResource Update="Lang\ja.resx" WithCulture="false" LogicalName="Shutdown.Lang.ja.resources" />
+    <EmbeddedResource Update="Lang\zh.resx" WithCulture="false" LogicalName="Shutdown.Lang.zh.resources" />
     <EmbeddedResource Include="Assets\Shutdown.ico" LogicalName="Shutdown.TrayIcon.ico" />
   </ItemGroup>
 

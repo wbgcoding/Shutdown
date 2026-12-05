@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActShutdown" xml:space="preserve"><value>Desligar</value></data>
+  <data name="ActRestart" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="ActHibernate" xml:space="preserve"><value>Hibernar</value></data>
+  <data name="ActSleep" xml:space="preserve"><value>Suspender</value></data>
+  <data name="HibernateUnavailable" xml:space="preserve"><value>A hibernação está desativada neste PC.</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>A suspensão não está disponível neste PC.</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Temporizador</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>Data e hora</value></data>
+  <data name="TipShutdown" xml:space="preserve"><value>Desliga o PC. Os programas abertos são fechados sem perguntar.</value></data>
+  <data name="TipRestart" xml:space="preserve"><value>Reinicia o PC. Os programas abertos são fechados sem perguntar.</value></data>
+  <data name="TipHibernate" xml:space="preserve"><value>Salva a sessão no disco e desliga o PC. Na próxima inicialização, tudo volta como você deixou.</value></data>
+  <data name="TipSleep" xml:space="preserve"><value>Coloca o PC em um estado de baixo consumo. Ele volta em segundos, com tudo ainda aberto.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Executa quando o tempo definido termina.</value></data>
+  <data name="TipAt" xml:space="preserve"><value>Executa na data e hora definidas.</value></data>
+  <data name="Hours" xml:space="preserve"><value>Horas</value></data>
+  <data name="Minutes" xml:space="preserve"><value>Minutos</value></data>
+  <data name="Hour" xml:space="preserve"><value>Hora</value></data>
+  <data name="Minute" xml:space="preserve"><value>Minuto</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoje</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Amanhã</value></data>
+  <data name="PrevDay" xml:space="preserve"><value>Dia anterior</value></data>
+  <data name="NextDay" xml:space="preserve"><value>Próximo dia</value></data>
+  <data name="IncreaseFmt" xml:space="preserve"><value>Aumentar {0}</value></data>
+  <data name="DecreaseFmt" xml:space="preserve"><value>Diminuir {0}</value></data>
+  <data name="ChipMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="ChipMinutesName" xml:space="preserve"><value>{0} minutos</value></data>
+  <data name="ChipHoursName" xml:space="preserve"><value>{0} horas</value></data>
+  <data name="ChipOneHourName" xml:space="preserve"><value>1 hora</value></data>
+  <data name="Postpone15" xml:space="preserve"><value>Adiar em 15 minutos</value></data>
+  <data name="Postpone60" xml:space="preserve"><value>Adiar em 1 hora</value></data>
+  <data name="SummaryAt" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="SummaryIn" xml:space="preserve"><value>em {0}</value></data>
+  <data name="SpanDay" xml:space="preserve"><value>{0} d</value></data>
+  <data name="SpanDays" xml:space="preserve"><value>{0} d</value></data>
+  <data name="SpanHours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="SpanMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
+  <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
+  <data name="AppTimedHibernate" xml:space="preserve"><value>O Windows não tem temporizador para hibernação, então o Shutdown faz a contagem por conta própria:</value></data>
+  <data name="AppTimedSleep" xml:space="preserve"><value>O Windows não tem temporizador para suspensão, então o Shutdown faz a contagem por conta própria:</value></data>
+  <data name="StartShutdown" xml:space="preserve"><value>Agendar desligamento</value></data>
+  <data name="StartTip" xml:space="preserve"><value>Agenda a ação (Enter).</value></data>
+  <data name="ShutdownComment" xml:space="preserve"><value>Agendado com o aplicativo Shutdown.</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Agendar reinicialização</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Agendar hibernação</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Agendar suspensão</value></data>
+  <data name="StartReschedule" xml:space="preserve"><value>Reagendar</value></data>
+  <data name="StartRescheduleFmt" xml:space="preserve"><value>Reagendar: {0}</value></data>
+  <data name="TitleMinimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="TitleClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Abort" xml:space="preserve"><value>Cancelar agendamento</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Sair</value></data>
+  <data name="JumpIn30" xml:space="preserve"><value>Desligar em 30 minutos</value></data>
+  <data name="JumpIn60" xml:space="preserve"><value>Desligar em 1 hora</value></data>
+  <data name="PendingShutdown" xml:space="preserve"><value>Desligamento agendado</value></data>
+  <data name="PendingRestart" xml:space="preserve"><value>Reinicialização agendada</value></data>
+  <data name="PendingHibernate" xml:space="preserve"><value>Hibernação agendada</value></data>
+  <data name="PendingSleep" xml:space="preserve"><value>Suspensão agendada</value></data>
+  <data name="TitlePendingShutdown" xml:space="preserve"><value>Desligar: {0}</value></data>
+  <data name="TitlePendingRestart" xml:space="preserve"><value>Reiniciar: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>Hibernar: {0}</value></data>
+  <data name="TitlePendingSleep" xml:space="preserve"><value>Suspender: {0}</value></data>
+  <data name="PendingRemaining" xml:space="preserve"><value>faltam {0}</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>Falta menos de um minuto.</value></data>
+  <data name="PendingKeepOpen" xml:space="preserve"><value>Mantenha esta janela aberta.</value></data>
+  <data name="MsgMissed" xml:space="preserve"><value>O horário agendado passou enquanto o PC estava suspenso ou hibernando. Nada foi executado.</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>Nada agendado.</value></data>
+  <data name="ErrTooShort" xml:space="preserve"><value>Escolha pelo menos 1 minuto.</value></data>
+  <data name="ErrTooLong" xml:space="preserve"><value>Escolha no máximo 10 anos.</value></data>
+  <data name="ErrPast" xml:space="preserve"><value>Este horário está no passado.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Escolha um horário com pelo menos 1 minuto de antecedência.</value></data>
+  <data name="ErrRunFailed" xml:space="preserve"><value>O Windows recusou o comando.</value></data>
+  <data name="ErrSleepFailed" xml:space="preserve"><value>Não foi possível suspender o PC. O Windows recusou.</value></data>
+  <data name="ErrAccessDenied" xml:space="preserve"><value>Esta conta não pode executar esta ação. Peça permissão a um administrador.</value></data>
+  <data name="ErrTimeout" xml:space="preserve"><value>O shutdown.exe não respondeu.</value></data>
+  <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>
+  <data name="ErrCommandLine" xml:space="preserve"><value>A linha de comando contém argumentos inválidos.</value></data>
+  <data name="ErrUnexpected" xml:space="preserve"><value>Algo deu errado. Os detalhes estão no log.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>Abrir pasta de logs</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Dispensar</value></data>
+  <data name="CloseGuard" xml:space="preserve"><value>A contagem roda nesta janela. Se você fechá-la, a contagem é cancelada.</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>Fechar mesmo assim</value></data>
+  <data name="KeepOpen" xml:space="preserve"><value>Manter aberta</value></data>
+  <data name="NewerBuildWaits" xml:space="preserve"><value>Uma versão mais recente foi iniciada. Esta janela continua aberta para que a ação agendada seja executada.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uma versão mais recente do Shutdown foi iniciada. O agendamento desta janela não pôde ser salvo, então a nova versão não o mostraria. Inicie a nova versão novamente depois que este agendamento for cancelado.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>O agendamento anterior foi cancelado e nenhum novo foi definido.</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>Este horário não existe nesse dia porque os relógios são adiantados.</value></data>
+  <data name="ExitCodeFmt" xml:space="preserve"><value>código de saída {0}</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>O agendamento está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você o fechar.</value></data>
+  <data name="MenuCut" xml:space="preserve"><value>Recortar</value></data>
+  <data name="MenuPaste" xml:space="preserve"><value>Colar</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
+  <data name="ElevatedRunning" xml:space="preserve"><value>O Shutdown já está em execução como administrador. Vá para a janela dele ou feche-o e inicie o Shutdown novamente.</value></data>
+  <data name="InstallerWelcome" xml:space="preserve"><value>Bem-vindo ao Shutdown</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Com o Shutdown, você escolhe quando o PC desliga, reinicia, hiberna ou é suspenso.%n%nEste assistente instala a versão %1 em poucos passos.%nClique em Avançar para começar.</value></data>
+  <data name="InstallerDowngrade" xml:space="preserve"><value>O Shutdown %1 já está instalado. A instalação não pode substituí-lo pela versão %2.</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>Não foi possível remover a instalação existente. Feche o Shutdown e desinstale-o nas Configurações do Windows antes de continuar.</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>O Shutdown já está instalado somente para a sua conta. Desinstale primeiro essa cópia nas Configurações do Windows e execute a instalação novamente.</value></data>
+  <data name="InstallerPortable" xml:space="preserve"><value>Instalação portátil</value></data>
+  <data name="InstallerPortableDescription" xml:space="preserve"><value>Copia somente o Shutdown.exe para a pasta selecionada.</value></data>
+  <data name="InstallerRun" xml:space="preserve"><value>Executar o Shutdown</value></data>
+  <data name="InstallerDeleteAppData" xml:space="preserve"><value>Excluir também as configurações e os logs do Shutdown?</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>Não foi possível excluir algumas configurações ou logs.</value></data>
+  <data name="InstallerCompilerMissing" xml:space="preserve"><value>O compilador do Inno Setup 6 (ISCC.exe) não foi encontrado.</value></data>
+  <data name="InstallerCompileFailed" xml:space="preserve"><value>Não foi possível compilar o instalador do Shutdown.</value></data>
+  <data name="InstallerCloseFailed" xml:space="preserve"><value>O Shutdown ainda está em execução. Feche-o e tente novamente.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>O Shutdown ainda está aberto, por exemplo porque há hibernação ou suspensão agendada. Fechar mesmo assim? O agendamento será cancelado.</value></data>
+  <data name="InstallerInstallFailed" xml:space="preserve"><value>Falha na instalação do Shutdown.</value></data>
+  <data name="InstallerStartFailed" xml:space="preserve"><value>Não foi possível iniciar a cópia instalada do Shutdown.</value></data>
+</root>

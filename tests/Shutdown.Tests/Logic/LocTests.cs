@@ -33,9 +33,9 @@ namespace Shutdown.Tests
         static string Clock(string lang, TimeSpan t) { Loc.I.Apply(lang); return Loc.I.Clock(t); }
 
         [Fact]
-        public void Languages_are_en_and_de_in_that_order()
+        public void Languages_are_the_ten_supported_codes_in_that_order()
         {
-            Assert.Equal(new[] { "en", "de" }, Loc.Languages);
+            Assert.Equal(new[] { "en", "de", "es", "pt", "it", "nl", "pl", "tr", "ja", "zh" }, Loc.Languages);
         }
 
         [Theory]
@@ -187,8 +187,24 @@ namespace Shutdown.Tests
         [InlineData("en-US", "en")]
         [InlineData("en-GB", "en")]
         [InlineData("fr-FR", "en")]
-        [InlineData("zh-CN", "en")]
-        [InlineData("ja-JP", "en")]
+        [InlineData("es-ES", "es")]
+        [InlineData("es-MX", "es")]
+        [InlineData("pt-BR", "pt")]
+        [InlineData("pt-PT", "pt")]
+        [InlineData("it-IT", "it")]
+        [InlineData("it-CH", "it")]
+        [InlineData("nl-NL", "nl")]
+        [InlineData("nl-BE", "nl")]
+        [InlineData("pl-PL", "pl")]
+        [InlineData("tr-TR", "tr")]
+        [InlineData("ja-JP", "ja")]
+        [InlineData("zh-CN", "zh")]
+        [InlineData("zh-TW", "zh")]
+        [InlineData("zh-HK", "zh")]
+        [InlineData("zh-Hans", "zh")]
+        [InlineData("zh-Hant", "zh")]
+        [InlineData("ko-KR", "en")]
+        [InlineData("ru-RU", "en")]
         [InlineData("", "en")]
         public void Resolve_maps_the_ui_culture_to_a_supported_language(string culture, string expected)
         {
@@ -210,8 +226,9 @@ namespace Shutdown.Tests
         [InlineData("xx")]
         [InlineData("")]
         [InlineData(null)]
-        [InlineData("DE")]
         [InlineData("fr")]
+        [InlineData("zh-CN")]
+        [InlineData("german")]
         public void Unknown_setting_falls_back_to_the_ui_culture(string setting)
         {
             // Codes are matched exactly; anything else means "follow the system".
@@ -222,6 +239,33 @@ namespace Shutdown.Tests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
             Loc.I.Apply(setting);
             Assert.Equal("en", Loc.I.Language);
+        }
+
+        [Theory]
+        [InlineData("system", "system")]
+        [InlineData("", "system")]
+        [InlineData(null, "system")]
+        [InlineData("xx", "system")]
+        [InlineData("fr", "system")]
+        [InlineData("de", "de")]
+        [InlineData("DE", "de")]
+        [InlineData("  ja ", "ja")]
+        [InlineData("ZH", "zh")]
+        [InlineData("pt", "pt")]
+        public void Normalize_keeps_a_known_code_and_turns_everything_else_into_system(string setting, string expected)
+        {
+            Assert.Equal(expected, Loc.Normalize(setting));
+        }
+
+        [Fact]
+        public void Every_language_can_be_applied_explicitly_whatever_the_ui_culture()
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
+            foreach (var lang in Loc.Languages)
+            {
+                Loc.I.Apply(lang);
+                Assert.Equal(lang, Loc.I.Language);
+            }
         }
 
         [Fact]
@@ -320,6 +364,76 @@ namespace Shutdown.Tests
             Assert.Equal("de-DE", Loc.I.Culture.Name);
         }
 
+        [Theory]
+        [InlineData("en", "en-US")]
+        [InlineData("de", "de-DE")]
+        [InlineData("es", "es-ES")]
+        [InlineData("pt", "pt-BR")]
+        [InlineData("it", "it-IT")]
+        [InlineData("nl", "nl-NL")]
+        [InlineData("pl", "pl-PL")]
+        [InlineData("tr", "tr-TR")]
+        [InlineData("ja", "ja-JP")]
+        [InlineData("zh", "zh-CN")]
+        public void Culture_defaults_per_language_when_the_regional_format_is_another_language(string lang, string expected)
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+            Loc.I.Apply(lang);
+            Assert.Equal(expected, Loc.I.Culture.Name);
+        }
+
+        [Theory]
+        [InlineData("es", "es-MX")]
+        [InlineData("pt", "pt-PT")]
+        [InlineData("nl", "nl-BE")]
+        [InlineData("it", "it-CH")]
+        [InlineData("zh", "zh-SG")]
+        [InlineData("zh", "zh-CN")]
+        public void Culture_keeps_a_regional_format_of_the_same_language(string lang, string regional)
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(regional);
+            Loc.I.Apply(lang);
+            Assert.Equal(regional, Loc.I.Culture.Name);
+        }
+
+        [Theory]
+        [InlineData("zh-TW")]
+        [InlineData("zh-HK")]
+        public void Chinese_uses_simplified_formats_unless_the_region_is_simplified(string regional)
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(regional);
+            Loc.I.Apply("zh");
+            Assert.Equal("zh-CN", Loc.I.Culture.Name);
+        }
+
+        [Fact]
+        public void Date_text_puts_the_day_name_where_the_language_expects_it()
+        {
+            // Friday 2026-10-16.
+            var d = new DateTime(2026, 10, 16);
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ja-JP");
+            Loc.I.Apply("ja");
+            Assert.Equal("2026/10/16(金)", Loc.I.DateText(d));
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("zh-CN");
+            Loc.I.Apply("zh");
+            Assert.Equal("2026/10/16 周五", Loc.I.DateText(d));
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-ES");
+            Loc.I.Apply("es");
+            Assert.StartsWith("vi", Loc.I.DateText(d));
+            Assert.EndsWith("16/10/2026", Loc.I.DateText(d));
+        }
+
+        [Theory]
+        [InlineData("es", "1 d 1 h", "1 d 03:00:00")]
+        [InlineData("pl", "1 d 1 godz.", "1 d 03:00:00")]
+        [InlineData("ja", "1日 1時間", "1日 03:00:00")]
+        [InlineData("zh", "1 天 1 小时", "1 天 03:00:00")]
+        public void Spans_and_clocks_use_the_short_forms_of_each_language(string lang, string span, string clock)
+        {
+            Assert.Equal(span, Span(lang, TimeSpan.FromSeconds(86400 + 3600)));
+            Assert.Equal(clock, Clock(lang, TimeSpan.FromSeconds(86400 + 3 * 3600)));
+        }
+
         [Fact]
         public void Format_fills_placeholders_for_the_active_language()
         {
@@ -362,6 +476,14 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData("en", "Shut down in 30 minutes", "Shut down in 1 hour", "Cancel schedule")]
         [InlineData("de", "In 30 Minuten herunterfahren", "In 1 Stunde herunterfahren", "Planung abbrechen")]
+        [InlineData("es", "Apagar en 30 minutos", "Apagar en 1 hora", "Cancelar programación")]
+        [InlineData("pt", "Desligar em 30 minutos", "Desligar em 1 hora", "Cancelar agendamento")]
+        [InlineData("it", "Spegni tra 30 minuti", "Spegni tra 1 ora", "Annulla pianificazione")]
+        [InlineData("nl", "Over 30 minuten afsluiten", "Over 1 uur afsluiten", "Planning annuleren")]
+        [InlineData("pl", "Wyłącz za 30 minut", "Wyłącz za 1 godzinę", "Anuluj plan")]
+        [InlineData("tr", "30 dakika sonra kapat", "1 saat sonra kapat", "Planı iptal et")]
+        [InlineData("ja", "30分後にシャットダウン", "1時間後にシャットダウン", "予約を取り消す")]
+        [InlineData("zh", "30 分钟后关机", "1 小时后关机", "取消计划")]
         public void Jump_list_has_three_localized_tasks(string language, string in30, string in60, string abort)
         {
             var loc = Loc.I;
@@ -392,6 +514,14 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData("en", "Today", "Tomorrow")]
         [InlineData("de", "Heute", "Morgen")]
+        [InlineData("es", "Hoy", "Mañana")]
+        [InlineData("pt", "Hoje", "Amanhã")]
+        [InlineData("it", "Oggi", "Domani")]
+        [InlineData("nl", "Vandaag", "Morgen")]
+        [InlineData("pl", "Dzisiaj", "Jutro")]
+        [InlineData("tr", "Bugün", "Yarın")]
+        [InlineData("ja", "今日", "明日")]
+        [InlineData("zh", "今天", "明天")]
         public void Relative_dates_use_local_calendar_days(string language, string today, string tomorrow)
         {
             var loc = Loc.I;
@@ -421,25 +551,33 @@ namespace Shutdown.Tests
         public void Every_locale_has_the_same_keys_both_ways()
         {
             var en = Loc.LoadTable("en");
-            var de = Loc.LoadTable("de");
             Assert.True(en.Count > 40);
-            Assert.Empty(en.Keys.Except(de.Keys));
-            Assert.Empty(de.Keys.Except(en.Keys));
+            foreach (var lang in Loc.Languages)
+            {
+                var table = Loc.LoadTable(lang);
+                Assert.True(en.Keys.Except(table.Keys).Count() == 0, lang + " lacks " + string.Join(", ", en.Keys.Except(table.Keys)));
+                Assert.True(table.Keys.Except(en.Keys).Count() == 0, lang + " has extra " + string.Join(", ", table.Keys.Except(en.Keys)));
+            }
         }
 
         [Fact]
         public void Values_are_filled_and_placeholders_match()
         {
             var en = Loc.LoadTable("en");
-            var de = Loc.LoadTable("de");
+            foreach (var lang in Loc.Languages)
             foreach (var key in en.Keys)
             {
+                var other = Loc.LoadTable(lang);
                 Assert.False(string.IsNullOrWhiteSpace(en[key]), "en " + key);
-                Assert.False(string.IsNullOrWhiteSpace(de[key]), "de " + key);
-                string placeholders = key.StartsWith("Installer", StringComparison.Ordinal) ? @"%\d+" : @"\{\d\}";
+                Assert.False(string.IsNullOrWhiteSpace(other[key]), lang + " " + key);
+                string placeholders = key.StartsWith("Installer", StringComparison.Ordinal) ? @"%\d+|%n" : @"\{\d\}";
                 var pe = Regex.Matches(en[key], placeholders).Cast<Match>().Select(m => m.Value).OrderBy(x => x);
-                var pd = Regex.Matches(de[key], placeholders).Cast<Match>().Select(m => m.Value).OrderBy(x => x);
-                Assert.Equal(pe, pd);
+                var pd = Regex.Matches(other[key], placeholders).Cast<Match>().Select(m => m.Value).OrderBy(x => x);
+                Assert.True(pe.SequenceEqual(pd), lang + " " + key + ": placeholders differ from English");
+                // The product name is never translated.
+                if (Regex.IsMatch(en[key], @"\bShutdown\b") && key != "PendingShutdown")
+                    Assert.True(other[key].Contains("Shutdown"), lang + " " + key + ": product name missing");
+                Assert.True(other[key] == other[key].Trim(), lang + " " + key + ": stray whitespace");
             }
         }
 
@@ -470,6 +608,8 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData("en", "Also delete the Shutdown settings and logs?")]
         [InlineData("de", "Auch die Einstellungen und Protokolle von Shutdown löschen?")]
+        [InlineData("es", "¿Eliminar también la configuración y los registros de Shutdown?")]
+        [InlineData("ja", "Shutdownの設定とログも削除しますか?")]
         public void Installer_displays_the_expected_uninstall_opt_in(string language, string caption)
         {
             Assert.Equal(caption, Loc.LoadTable(language)["InstallerDeleteAppData"]);
@@ -483,6 +623,8 @@ namespace Shutdown.Tests
                 {
                     Assert.DoesNotContain((char)0x2014, v);
                     Assert.DoesNotContain((char)0x2013, v);
+                    Assert.DoesNotContain((char)0x2012, v);
+                    Assert.DoesNotContain((char)0x2015, v);
                 }
         }
     }

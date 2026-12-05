@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActShutdown" xml:space="preserve"><value>Afsluiten</value></data>
+  <data name="ActRestart" xml:space="preserve"><value>Herstarten</value></data>
+  <data name="ActHibernate" xml:space="preserve"><value>Sluimerstand</value></data>
+  <data name="ActSleep" xml:space="preserve"><value>Slaapstand</value></data>
+  <data name="HibernateUnavailable" xml:space="preserve"><value>Sluimerstand is uitgeschakeld op deze pc.</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>Slaapstand is niet beschikbaar op deze pc.</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Aftellen</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>Datum en tijd</value></data>
+  <data name="TipShutdown" xml:space="preserve"><value>Zet de pc uit. Geopende programma's worden zonder vragen gesloten.</value></data>
+  <data name="TipRestart" xml:space="preserve"><value>Start de pc opnieuw op. Geopende programma's worden zonder vragen gesloten.</value></data>
+  <data name="TipHibernate" xml:space="preserve"><value>Slaat de sessie op schijf op en zet de pc uit. Bij de volgende start staat alles weer zoals je het had achtergelaten.</value></data>
+  <data name="TipSleep" xml:space="preserve"><value>Zet de pc in een energiezuinige stand. Hij is binnen enkele seconden weer wakker en alles blijft open.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Wordt uitgevoerd als het aftellen afloopt.</value></data>
+  <data name="TipAt" xml:space="preserve"><value>Wordt uitgevoerd op een vaste datum en tijd.</value></data>
+  <data name="Hours" xml:space="preserve"><value>Uren</value></data>
+  <data name="Minutes" xml:space="preserve"><value>Minuten</value></data>
+  <data name="Hour" xml:space="preserve"><value>Uur</value></data>
+  <data name="Minute" xml:space="preserve"><value>Minuut</value></data>
+  <data name="Today" xml:space="preserve"><value>Vandaag</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Morgen</value></data>
+  <data name="PrevDay" xml:space="preserve"><value>Vorige dag</value></data>
+  <data name="NextDay" xml:space="preserve"><value>Volgende dag</value></data>
+  <data name="IncreaseFmt" xml:space="preserve"><value>{0} verhogen</value></data>
+  <data name="DecreaseFmt" xml:space="preserve"><value>{0} verlagen</value></data>
+  <data name="ChipMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0} u</value></data>
+  <data name="ChipMinutesName" xml:space="preserve"><value>{0} minuten</value></data>
+  <data name="ChipHoursName" xml:space="preserve"><value>{0} uur</value></data>
+  <data name="ChipOneHourName" xml:space="preserve"><value>1 uur</value></data>
+  <data name="Postpone15" xml:space="preserve"><value>15 minuten uitstellen</value></data>
+  <data name="Postpone60" xml:space="preserve"><value>1 uur uitstellen</value></data>
+  <data name="SummaryAt" xml:space="preserve"><value>{0} om {1}</value></data>
+  <data name="SummaryIn" xml:space="preserve"><value>over {0}</value></data>
+  <data name="SpanDay" xml:space="preserve"><value>{0} d</value></data>
+  <data name="SpanDays" xml:space="preserve"><value>{0} d</value></data>
+  <data name="SpanHours" xml:space="preserve"><value>{0} u</value></data>
+  <data name="SpanMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
+  <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
+  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows heeft geen timer voor de sluimerstand, dus Shutdown telt zelf af:</value></data>
+  <data name="AppTimedSleep" xml:space="preserve"><value>Windows heeft geen timer voor de slaapstand, dus Shutdown telt zelf af:</value></data>
+  <data name="StartShutdown" xml:space="preserve"><value>Afsluiten plannen</value></data>
+  <data name="StartTip" xml:space="preserve"><value>Plant de actie (Enter).</value></data>
+  <data name="ShutdownComment" xml:space="preserve"><value>Gepland met de app Shutdown.</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Herstart plannen</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Sluimerstand plannen</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Slaapstand plannen</value></data>
+  <data name="StartReschedule" xml:space="preserve"><value>Opnieuw plannen</value></data>
+  <data name="StartRescheduleFmt" xml:space="preserve"><value>Opnieuw plannen: {0}</value></data>
+  <data name="TitleMinimize" xml:space="preserve"><value>Minimaliseren</value></data>
+  <data name="TitleClose" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="Abort" xml:space="preserve"><value>Planning annuleren</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Openen</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Afsluiten</value></data>
+  <data name="JumpIn30" xml:space="preserve"><value>Over 30 minuten afsluiten</value></data>
+  <data name="JumpIn60" xml:space="preserve"><value>Over 1 uur afsluiten</value></data>
+  <data name="PendingShutdown" xml:space="preserve"><value>Afsluiten gepland</value></data>
+  <data name="PendingRestart" xml:space="preserve"><value>Herstart gepland</value></data>
+  <data name="PendingHibernate" xml:space="preserve"><value>Sluimerstand gepland</value></data>
+  <data name="PendingSleep" xml:space="preserve"><value>Slaapstand gepland</value></data>
+  <data name="TitlePendingShutdown" xml:space="preserve"><value>Afsluiten: {0}</value></data>
+  <data name="TitlePendingRestart" xml:space="preserve"><value>Herstarten: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>Sluimerstand: {0}</value></data>
+  <data name="TitlePendingSleep" xml:space="preserve"><value>Slaapstand: {0}</value></data>
+  <data name="PendingRemaining" xml:space="preserve"><value>nog {0}</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>Nog minder dan een minuut.</value></data>
+  <data name="PendingKeepOpen" xml:space="preserve"><value>Laat dit venster open.</value></data>
+  <data name="MsgMissed" xml:space="preserve"><value>Het geplande tijdstip is verstreken terwijl de pc in de slaapstand of sluimerstand stond. Er is niets uitgevoerd.</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>Er is niets gepland.</value></data>
+  <data name="ErrTooShort" xml:space="preserve"><value>Kies minstens 1 minuut.</value></data>
+  <data name="ErrTooLong" xml:space="preserve"><value>Kies maximaal 10 jaar.</value></data>
+  <data name="ErrPast" xml:space="preserve"><value>Dit tijdstip ligt in het verleden.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Kies een tijdstip dat minstens 1 minuut in de toekomst ligt.</value></data>
+  <data name="ErrRunFailed" xml:space="preserve"><value>Windows heeft de opdracht geweigerd.</value></data>
+  <data name="ErrSleepFailed" xml:space="preserve"><value>De pc kon niet in de slaapstand gaan. Windows heeft dit geweigerd.</value></data>
+  <data name="ErrAccessDenied" xml:space="preserve"><value>Dit account mag deze actie niet uitvoeren. Vraag een beheerder om toestemming.</value></data>
+  <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe reageerde niet.</value></data>
+  <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
+  <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
+  <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopiëren</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>Logmap openen</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Negeren</value></data>
+  <data name="CloseGuard" xml:space="preserve"><value>Het aftellen loopt in dit venster. Als je het sluit, wordt het aftellen geannuleerd.</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>Toch sluiten</value></data>
+  <data name="KeepOpen" xml:space="preserve"><value>Open laten</value></data>
+  <data name="NewerBuildWaits" xml:space="preserve"><value>Er is een nieuwere versie gestart. Dit venster blijft open zodat de geplande actie kan worden uitgevoerd.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Er is een nieuwere versie van Shutdown gestart. De planning in dit venster kon niet worden opgeslagen, dus de nieuwe versie zou die niet tonen. Start de nieuwe versie opnieuw zodra deze planning is geannuleerd.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige planning is geannuleerd en er is geen nieuwe ingesteld.</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>
+  <data name="ExitCodeFmt" xml:space="preserve"><value>afsluitcode {0}</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>De planning is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je het hebt gesloten.</value></data>
+  <data name="MenuCut" xml:space="preserve"><value>Knippen</value></data>
+  <data name="MenuPaste" xml:space="preserve"><value>Plakken</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
+  <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown draait al als beheerder. Schakel over naar dat venster, of sluit het en start Shutdown opnieuw.</value></data>
+  <data name="InstallerWelcome" xml:space="preserve"><value>Welkom bij Shutdown</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Met Shutdown bepaal je wanneer je pc wordt afgesloten, opnieuw wordt opgestart, in de sluimerstand of de slaapstand gaat.%n%nDeze wizard installeert versie %1 in een paar stappen.%nKlik op Volgende om te beginnen.</value></data>
+  <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1 is al geïnstalleerd. Setup kan deze niet vervangen door %2.</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>De bestaande installatie kon niet worden verwijderd. Sluit Shutdown en verwijder het via de Windows-instellingen voordat je doorgaat.</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown is al alleen voor jouw account geïnstalleerd. Verwijder die kopie eerst via de Windows-instellingen en voer Setup daarna opnieuw uit.</value></data>
+  <data name="InstallerPortable" xml:space="preserve"><value>Draagbare installatie</value></data>
+  <data name="InstallerPortableDescription" xml:space="preserve"><value>Kopieert alleen Shutdown.exe naar de geselecteerde map.</value></data>
+  <data name="InstallerRun" xml:space="preserve"><value>Shutdown starten</value></data>
+  <data name="InstallerDeleteAppData" xml:space="preserve"><value>Ook de instellingen en logbestanden van Shutdown verwijderen?</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>Sommige instellingen of logbestanden konden niet worden verwijderd.</value></data>
+  <data name="InstallerCompilerMissing" xml:space="preserve"><value>De compiler van Inno Setup 6 (ISCC.exe) is niet gevonden.</value></data>
+  <data name="InstallerCompileFailed" xml:space="preserve"><value>Het installatieprogramma van Shutdown kon niet worden gecompileerd.</value></data>
+  <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown draait nog. Sluit het en probeer het opnieuw.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is nog geopend, bijvoorbeeld omdat de sluimerstand of slaapstand is gepland. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
+  <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
+  <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
+</root>

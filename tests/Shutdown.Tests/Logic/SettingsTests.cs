@@ -477,6 +477,73 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void Language_defaults_to_system_and_old_files_without_the_key_still_load()
+        {
+            Assert.Equal("system", new Settings().Language);
+            File.WriteAllText(File_, "{\"Version\":1,\"Theme\":\"dark\",\"Hours\":4}");
+            var store = new SettingsStore(File_);
+            var s = store.Load();
+            Assert.Equal("system", s.Language);
+            Assert.Equal("dark", s.Theme);
+            Assert.Equal(4, s.Hours);
+            Assert.Equal(Settings.CurrentVersion, s.Version);
+            Assert.False(store.KeepFile);
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("de")]
+        [InlineData("es")]
+        [InlineData("pt")]
+        [InlineData("it")]
+        [InlineData("nl")]
+        [InlineData("pl")]
+        [InlineData("tr")]
+        [InlineData("ja")]
+        [InlineData("zh")]
+        [InlineData("system")]
+        public void Language_override_round_trips(string language)
+        {
+            var store = new SettingsStore(File_);
+            store.Save(new Settings { Language = language, Hours = 2 });
+            var back = store.Load();
+            Assert.Equal(language, back.Language);
+            Assert.Equal(2, back.Hours);
+            Assert.Matches("\"Language\": ?\"" + language + "\"", File.ReadAllText(File_));
+        }
+
+        [Theory]
+        [InlineData("\"xx\"")]
+        [InlineData("\"\"")]
+        [InlineData("null")]
+        [InlineData("\"fr\"")]
+        [InlineData("\"zh-CN\"")]
+        [InlineData("\"german\"")]
+        public void Unknown_language_in_the_file_means_system(string value)
+        {
+            File.WriteAllText(File_, "{\"Version\":1,\"Language\":" + value + ",\"Hours\":6}");
+            var s = new SettingsStore(File_).Load();
+            Assert.Equal("system", s.Language);
+            Assert.Equal(6, s.Hours);
+        }
+
+        [Theory]
+        [InlineData("\"DE\"", "de")]
+        [InlineData("\" Ja \"", "ja")]
+        public void Language_is_matched_without_regard_to_case_and_spaces(string value, string expected)
+        {
+            File.WriteAllText(File_, "{\"Version\":1,\"Language\":" + value + "}");
+            Assert.Equal(expected, new SettingsStore(File_).Load().Language);
+        }
+
+        [Fact]
+        public void Assigning_an_unknown_language_in_code_means_system()
+        {
+            Assert.Equal("system", new Settings { Language = "klingon" }.Language);
+            Assert.Equal("system", new Settings { Language = null }.Language);
+        }
+
+        [Fact]
         public void File_from_1_0_with_the_force_switch_still_loads()
         {
             File.WriteAllText(File_, "{\"Version\":1,\"Force\":false,\"Hours\":2,\"Minutes\":45}");

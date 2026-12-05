@@ -28,6 +28,15 @@ namespace Shutdown.Core
         /// <summary>Marker of the Windows start the schedule was made in (BootInfo); a new start drops the schedule.</summary>
         [DataMember(Order = 12)] public string PendingBoot { get; set; }
 
+        string _language = "system";
+        /// <summary>system (the Windows display language) or one of Loc.Languages. Not shown in the UI, editable in the file; anything else means system.</summary>
+        [DataMember(Order = 13)]
+        public string Language
+        {
+            get => _language;
+            set => _language = Loc.Normalize(value);
+        }
+
         /// <summary>Forgets the stored schedule; true when there was one to forget.</summary>
         public bool ClearPending()
         {
@@ -41,7 +50,7 @@ namespace Shutdown.Core
         [OnDeserializing]
         void OnDeserializing(StreamingContext c)
         {
-            Version = CurrentVersion; Theme = "system";
+            Version = CurrentVersion; Theme = "system"; _language = "system";
             Action = nameof(PowerAction.Shutdown); Mode = nameof(TimeMode.Countdown);
             Hours = 1; Minutes = 0;
         }

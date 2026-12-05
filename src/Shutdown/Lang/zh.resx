@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActShutdown" xml:space="preserve"><value>关机</value></data>
+  <data name="ActRestart" xml:space="preserve"><value>重启</value></data>
+  <data name="ActHibernate" xml:space="preserve"><value>休眠</value></data>
+  <data name="ActSleep" xml:space="preserve"><value>睡眠</value></data>
+  <data name="HibernateUnavailable" xml:space="preserve"><value>此电脑已关闭休眠功能。</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>此电脑不支持睡眠。</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>倒计时</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>指定时间</value></data>
+  <data name="TipShutdown" xml:space="preserve"><value>关闭电脑。已打开的程序会直接关闭，不会询问。</value></data>
+  <data name="TipRestart" xml:space="preserve"><value>重新启动电脑。已打开的程序会直接关闭，不会询问。</value></data>
+  <data name="TipHibernate" xml:space="preserve"><value>将会话保存到磁盘并关闭电脑。下次开机时，一切都和你离开时一样。</value></data>
+  <data name="TipSleep" xml:space="preserve"><value>让电脑进入低功耗状态。几秒钟即可唤醒，已打开的内容都还在。</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>倒计时结束时执行。</value></data>
+  <data name="TipAt" xml:space="preserve"><value>在指定的日期和时间执行。</value></data>
+  <data name="Hours" xml:space="preserve"><value>小时</value></data>
+  <data name="Minutes" xml:space="preserve"><value>分钟</value></data>
+  <data name="Hour" xml:space="preserve"><value>时</value></data>
+  <data name="Minute" xml:space="preserve"><value>分</value></data>
+  <data name="Today" xml:space="preserve"><value>今天</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>明天</value></data>
+  <data name="PrevDay" xml:space="preserve"><value>前一天</value></data>
+  <data name="NextDay" xml:space="preserve"><value>后一天</value></data>
+  <data name="IncreaseFmt" xml:space="preserve"><value>增加{0}</value></data>
+  <data name="DecreaseFmt" xml:space="preserve"><value>减少{0}</value></data>
+  <data name="ChipMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0} 小时</value></data>
+  <data name="ChipMinutesName" xml:space="preserve"><value>{0} 分钟</value></data>
+  <data name="ChipHoursName" xml:space="preserve"><value>{0} 小时</value></data>
+  <data name="ChipOneHourName" xml:space="preserve"><value>1 小时</value></data>
+  <data name="Postpone15" xml:space="preserve"><value>推迟 15 分钟</value></data>
+  <data name="Postpone60" xml:space="preserve"><value>推迟 1 小时</value></data>
+  <data name="SummaryAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SummaryIn" xml:space="preserve"><value>{0}后</value></data>
+  <data name="SpanDay" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="SpanDays" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="SpanHours" xml:space="preserve"><value>{0} 小时</value></data>
+  <data name="SpanMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
+  <data name="SpanSeconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="ClockDay" xml:space="preserve"><value>{0} 天 {1}</value></data>
+  <data name="ClockDays" xml:space="preserve"><value>{0} 天 {1}</value></data>
+  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows 没有休眠定时器，所以由 Shutdown 自己倒计时:</value></data>
+  <data name="AppTimedSleep" xml:space="preserve"><value>Windows 没有睡眠定时器，所以由 Shutdown 自己倒计时:</value></data>
+  <data name="StartShutdown" xml:space="preserve"><value>安排关机</value></data>
+  <data name="StartTip" xml:space="preserve"><value>安排该操作 (Enter)。</value></data>
+  <data name="ShutdownComment" xml:space="preserve"><value>由 Shutdown 应用安排。</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>安排重启</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>安排休眠</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>安排睡眠</value></data>
+  <data name="StartReschedule" xml:space="preserve"><value>重新安排</value></data>
+  <data name="StartRescheduleFmt" xml:space="preserve"><value>重新安排: {0}</value></data>
+  <data name="TitleMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="TitleClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="Abort" xml:space="preserve"><value>取消计划</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
+  <data name="JumpIn30" xml:space="preserve"><value>30 分钟后关机</value></data>
+  <data name="JumpIn60" xml:space="preserve"><value>1 小时后关机</value></data>
+  <data name="PendingShutdown" xml:space="preserve"><value>已安排关机</value></data>
+  <data name="PendingRestart" xml:space="preserve"><value>已安排重启</value></data>
+  <data name="PendingHibernate" xml:space="preserve"><value>已安排休眠</value></data>
+  <data name="PendingSleep" xml:space="preserve"><value>已安排睡眠</value></data>
+  <data name="TitlePendingShutdown" xml:space="preserve"><value>关机: {0}</value></data>
+  <data name="TitlePendingRestart" xml:space="preserve"><value>重启: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>休眠: {0}</value></data>
+  <data name="TitlePendingSleep" xml:space="preserve"><value>睡眠: {0}</value></data>
+  <data name="PendingRemaining" xml:space="preserve"><value>剩余 {0}</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>剩余不到一分钟。</value></data>
+  <data name="PendingKeepOpen" xml:space="preserve"><value>请保持此窗口打开。</value></data>
+  <data name="MsgMissed" xml:space="preserve"><value>计划的时间已在电脑睡眠或休眠期间过去，没有执行任何操作。</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>没有任何计划。</value></data>
+  <data name="ErrTooShort" xml:space="preserve"><value>请至少选择 1 分钟。</value></data>
+  <data name="ErrTooLong" xml:space="preserve"><value>请最多选择 10 年。</value></data>
+  <data name="ErrPast" xml:space="preserve"><value>这个时间已经过去了。</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>请选择至少 1 分钟之后的时间。</value></data>
+  <data name="ErrRunFailed" xml:space="preserve"><value>Windows 拒绝了该命令。</value></data>
+  <data name="ErrSleepFailed" xml:space="preserve"><value>无法让电脑进入睡眠。Windows 拒绝了请求。</value></data>
+  <data name="ErrAccessDenied" xml:space="preserve"><value>此账户无权执行该操作。请向管理员申请权限。</value></data>
+  <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe 没有响应。</value></data>
+  <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>
+  <data name="ErrCommandLine" xml:space="preserve"><value>命令行包含无效参数。</value></data>
+  <data name="ErrUnexpected" xml:space="preserve"><value>出了点问题。详细信息在日志中。</value></data>
+  <data name="Copy" xml:space="preserve"><value>复制</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>打开日志文件夹</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>忽略</value></data>
+  <data name="CloseGuard" xml:space="preserve"><value>倒计时在此窗口中运行。关闭窗口会取消倒计时。</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>仍然关闭</value></data>
+  <data name="KeepOpen" xml:space="preserve"><value>保持打开</value></data>
+  <data name="NewerBuildWaits" xml:space="preserve"><value>已启动更新的版本。此窗口会保持打开，以便执行已安排的操作。</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>已启动更新版本的 Shutdown。此窗口中的计划无法保存，所以新版本不会显示它。请在取消此计划后再次启动新版本。</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>之前的计划已取消，也没有设置新的计划。</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>因为时钟拨快，这一天不存在这个时间。</value></data>
+  <data name="ExitCodeFmt" xml:space="preserve"><value>退出代码 {0}</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>计划已设置，但无法保存，所以关闭 Shutdown 后将不再显示。</value></data>
+  <data name="MenuCut" xml:space="preserve"><value>剪切</value></data>
+  <data name="MenuPaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown 已经以管理员身份运行。请切换到它的窗口，或将其关闭后重新启动 Shutdown。</value></data>
+  <data name="InstallerWelcome" xml:space="preserve"><value>欢迎使用 Shutdown</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdown 可以让你选择电脑何时关机、重启、休眠或睡眠。%n%n本向导将通过几个简单步骤安装 %1 版。%n单击“下一步”开始。</value></data>
+  <data name="InstallerDowngrade" xml:space="preserve"><value>已安装 Shutdown %1。安装程序无法将其替换为 %2 版。</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>无法删除现有安装。请先关闭 Shutdown 并在 Windows 设置中卸载它，然后再继续。</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown 已仅为你的账户安装。请先在 Windows 设置中卸载该副本，然后重新运行安装程序。</value></data>
+  <data name="InstallerPortable" xml:space="preserve"><value>便携安装</value></data>
+  <data name="InstallerPortableDescription" xml:space="preserve"><value>仅将 Shutdown.exe 复制到所选文件夹。</value></data>
+  <data name="InstallerRun" xml:space="preserve"><value>运行 Shutdown</value></data>
+  <data name="InstallerDeleteAppData" xml:space="preserve"><value>同时删除 Shutdown 的设置和日志吗？</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>部分设置或日志无法删除。</value></data>
+  <data name="InstallerCompilerMissing" xml:space="preserve"><value>找不到 Inno Setup 6 编译器 (ISCC.exe)。</value></data>
+  <data name="InstallerCompileFailed" xml:space="preserve"><value>无法编译 Shutdown 安装程序。</value></data>
+  <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown 仍在运行。请将其关闭后重试。</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍处于打开状态，例如因为已安排休眠或睡眠。仍要关闭吗？计划将被取消。</value></data>
+  <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
+  <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
+</root>

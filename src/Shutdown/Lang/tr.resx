@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ActShutdown" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ActRestart" xml:space="preserve"><value>Yeniden başlat</value></data>
+  <data name="ActHibernate" xml:space="preserve"><value>Hazırda beklet</value></data>
+  <data name="ActSleep" xml:space="preserve"><value>Uyku</value></data>
+  <data name="HibernateUnavailable" xml:space="preserve"><value>Bu bilgisayarda hazırda bekletme kapalı.</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>Bu bilgisayarda uyku kullanılamıyor.</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Geri sayım</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>Tarih ve saat</value></data>
+  <data name="TipShutdown" xml:space="preserve"><value>Bilgisayarı kapatır. Açık programlar sormadan kapatılır.</value></data>
+  <data name="TipRestart" xml:space="preserve"><value>Bilgisayarı yeniden başlatır. Açık programlar sormadan kapatılır.</value></data>
+  <data name="TipHibernate" xml:space="preserve"><value>Oturumu diske kaydeder ve bilgisayarı kapatır. Bir sonraki açılışta her şey bıraktığın gibi olur.</value></data>
+  <data name="TipSleep" xml:space="preserve"><value>Bilgisayarı düşük güç durumuna alır. Birkaç saniyede uyanır ve her şey açık kalır.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Geri sayım bittiğinde çalışır.</value></data>
+  <data name="TipAt" xml:space="preserve"><value>Seçtiğin tarih ve saatte çalışır.</value></data>
+  <data name="Hours" xml:space="preserve"><value>Saat</value></data>
+  <data name="Minutes" xml:space="preserve"><value>Dakika</value></data>
+  <data name="Hour" xml:space="preserve"><value>Saat</value></data>
+  <data name="Minute" xml:space="preserve"><value>Dakika</value></data>
+  <data name="Today" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Yarın</value></data>
+  <data name="PrevDay" xml:space="preserve"><value>Önceki gün</value></data>
+  <data name="NextDay" xml:space="preserve"><value>Sonraki gün</value></data>
+  <data name="IncreaseFmt" xml:space="preserve"><value>{0} değerini artır</value></data>
+  <data name="DecreaseFmt" xml:space="preserve"><value>{0} değerini azalt</value></data>
+  <data name="ChipMinutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0} sa</value></data>
+  <data name="ChipMinutesName" xml:space="preserve"><value>{0} dakika</value></data>
+  <data name="ChipHoursName" xml:space="preserve"><value>{0} saat</value></data>
+  <data name="ChipOneHourName" xml:space="preserve"><value>1 saat</value></data>
+  <data name="Postpone15" xml:space="preserve"><value>15 dakika ertele</value></data>
+  <data name="Postpone60" xml:space="preserve"><value>1 saat ertele</value></data>
+  <data name="SummaryAt" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="SummaryIn" xml:space="preserve"><value>{0} sonra</value></data>
+  <data name="SpanDay" xml:space="preserve"><value>{0} g</value></data>
+  <data name="SpanDays" xml:space="preserve"><value>{0} g</value></data>
+  <data name="SpanHours" xml:space="preserve"><value>{0} sa</value></data>
+  <data name="SpanMinutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="SpanSeconds" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="ClockDay" xml:space="preserve"><value>{0} g {1}</value></data>
+  <data name="ClockDays" xml:space="preserve"><value>{0} g {1}</value></data>
+  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows'un hazırda bekletme için zamanlayıcısı yok, bu yüzden Shutdown geri sayımı kendisi yapar:</value></data>
+  <data name="AppTimedSleep" xml:space="preserve"><value>Windows'un uyku için zamanlayıcısı yok, bu yüzden Shutdown geri sayımı kendisi yapar:</value></data>
+  <data name="StartShutdown" xml:space="preserve"><value>Kapatmayı planla</value></data>
+  <data name="StartTip" xml:space="preserve"><value>Eylemi planlar (Enter).</value></data>
+  <data name="ShutdownComment" xml:space="preserve"><value>Shutdown uygulamasıyla planlandı.</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Yeniden başlatmayı planla</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Hazırda bekletmeyi planla</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Uykuyu planla</value></data>
+  <data name="StartReschedule" xml:space="preserve"><value>Yeniden planla</value></data>
+  <data name="StartRescheduleFmt" xml:space="preserve"><value>Yeniden planla: {0}</value></data>
+  <data name="TitleMinimize" xml:space="preserve"><value>Simge durumuna küçült</value></data>
+  <data name="TitleClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Abort" xml:space="preserve"><value>Planı iptal et</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Aç</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Çık</value></data>
+  <data name="JumpIn30" xml:space="preserve"><value>30 dakika sonra kapat</value></data>
+  <data name="JumpIn60" xml:space="preserve"><value>1 saat sonra kapat</value></data>
+  <data name="PendingShutdown" xml:space="preserve"><value>Kapatma planlandı</value></data>
+  <data name="PendingRestart" xml:space="preserve"><value>Yeniden başlatma planlandı</value></data>
+  <data name="PendingHibernate" xml:space="preserve"><value>Hazırda bekletme planlandı</value></data>
+  <data name="PendingSleep" xml:space="preserve"><value>Uyku planlandı</value></data>
+  <data name="TitlePendingShutdown" xml:space="preserve"><value>Kapat: {0}</value></data>
+  <data name="TitlePendingRestart" xml:space="preserve"><value>Yeniden başlat: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>Beklet: {0}</value></data>
+  <data name="TitlePendingSleep" xml:space="preserve"><value>Uyku: {0}</value></data>
+  <data name="PendingRemaining" xml:space="preserve"><value>{0} kaldı</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>Bir dakikadan az kaldı.</value></data>
+  <data name="PendingKeepOpen" xml:space="preserve"><value>Bu pencereyi açık bırak.</value></data>
+  <data name="MsgMissed" xml:space="preserve"><value>Planlanan saat, bilgisayar uykudayken veya hazırda beklerken geçti. Hiçbir şey çalıştırılmadı.</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>Planlanmış bir şey yok.</value></data>
+  <data name="ErrTooShort" xml:space="preserve"><value>En az 1 dakika seç.</value></data>
+  <data name="ErrTooLong" xml:space="preserve"><value>En fazla 10 yıl seç.</value></data>
+  <data name="ErrPast" xml:space="preserve"><value>Bu saat geçmişte kaldı.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>En az 1 dakika sonrası için bir saat seç.</value></data>
+  <data name="ErrRunFailed" xml:space="preserve"><value>Windows komutu reddetti.</value></data>
+  <data name="ErrSleepFailed" xml:space="preserve"><value>Bilgisayar uykuya alınamadı. Windows reddetti.</value></data>
+  <data name="ErrAccessDenied" xml:space="preserve"><value>Bu hesap bu eylemi çalıştıramaz. Bir yöneticiden izin iste.</value></data>
+  <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe yanıt vermedi.</value></data>
+  <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
+  <data name="ErrCommandLine" xml:space="preserve"><value>Komut satırında geçersiz bağımsız değişkenler var.</value></data>
+  <data name="ErrUnexpected" xml:space="preserve"><value>Bir şeyler ters gitti. Ayrıntılar günlükte.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
+  <data name="CloseGuard" xml:space="preserve"><value>Geri sayım bu pencerede çalışıyor. Pencereyi kapatırsan geri sayım iptal edilir.</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>Yine de kapat</value></data>
+  <data name="KeepOpen" xml:space="preserve"><value>Açık kalsın</value></data>
+  <data name="NewerBuildWaits" xml:space="preserve"><value>Daha yeni bir sürüm başlatıldı. Planlanan eylemin çalışabilmesi için bu pencere açık kalıyor.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki plan kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu plan iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki plan iptal edildi ve yenisi ayarlanmadı.</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
+  <data name="ExitCodeFmt" xml:space="preserve"><value>çıkış kodu {0}</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Plan ayarlandı ama kaydedilemedi, bu yüzden Shutdown'ı kapattıktan sonra göstermez.</value></data>
+  <data name="MenuCut" xml:space="preserve"><value>Kes</value></data>
+  <data name="MenuPaste" xml:space="preserve"><value>Yapıştır</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
+  <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown zaten yönetici olarak çalışıyor. Onun penceresine geç ya da kapatıp Shutdown'ı yeniden başlat.</value></data>
+  <data name="InstallerWelcome" xml:space="preserve"><value>Shutdown'a hoş geldiniz</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdown, bilgisayarın ne zaman kapanacağını, yeniden başlayacağını, hazırda bekleyeceğini veya uykuya geçeceğini seçmenizi sağlar.%n%nBu sihirbaz %1 sürümünü birkaç adımda kurar.%nBaşlamak için İleri'ye tıklayın.</value></data>
+  <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1 zaten kurulu. Kurulum, onu %2 sürümüyle değiştiremez.</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>Mevcut kurulum kaldırılamadı. Devam etmeden önce Shutdown'ı kapatın ve Windows ayarlarından kaldırın.</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown zaten yalnızca hesabınız için kurulu. Önce bu kopyayı Windows ayarlarından kaldırın, ardından kurulumu yeniden çalıştırın.</value></data>
+  <data name="InstallerPortable" xml:space="preserve"><value>Taşınabilir kurulum</value></data>
+  <data name="InstallerPortableDescription" xml:space="preserve"><value>Yalnızca Shutdown.exe dosyasını seçilen klasöre kopyalar.</value></data>
+  <data name="InstallerRun" xml:space="preserve"><value>Shutdown'ı çalıştır</value></data>
+  <data name="InstallerDeleteAppData" xml:space="preserve"><value>Shutdown ayarları ve günlükleri de silinsin mi?</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>Bazı ayarlar veya günlükler silinemedi.</value></data>
+  <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 derleyicisi (ISCC.exe) bulunamadı.</value></data>
+  <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdown yükleyicisi derlenemedi.</value></data>
+  <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown hâlâ çalışıyor. Kapatıp yeniden deneyin.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ açık, örneğin planlanmış bir hazırda bekletme veya uyku nedeniyle. Yine de kapatılsın mı? Plan iptal edilir.</value></data>
+  <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
+  <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
+</root>
