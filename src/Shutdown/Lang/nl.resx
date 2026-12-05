@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows heeft geen timer voor de sluimerstand, dus Shutdown telt zelf af:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows heeft geen timer voor de slaapstand, dus Shutdown telt zelf af:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Afsluiten plannen</value></data>
   <data name="StartTip" xml:space="preserve"><value>Plant de actie (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Gepland met de app Shutdown.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Slaapstand: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>nog {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Nog minder dan een minuut.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Laat dit venster open.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>Het geplande tijdstip is verstreken terwijl de pc in de slaapstand of sluimerstand stond. Er is niets uitgevoerd.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Er is niets gepland.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Kies minstens 1 minuut.</value></data>
@@ -83,15 +80,15 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dit account mag deze actie niet uitvoeren. Vraag een beheerder om toestemming.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe reageerde niet.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Een kleine achtergrondtaak wacht op het tijdstip, dus je kunt dit venster sluiten.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestart, dus er is niets gepland.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestopt. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>De timer op de achtergrond is onverwacht gestopt. Er is niets meer gepland.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Logmap openen</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Negeren</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>Het aftellen loopt in dit venster. Als je het sluit, wordt het aftellen geannuleerd.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Toch sluiten</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Open laten</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>Er is een nieuwere versie gestart. Dit venster blijft open zodat de geplande actie kan worden uitgevoerd.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Er is een nieuwere versie van Shutdown gestart. De planning in dit venster kon niet worden opgeslagen, dus de nieuwe versie zou die niet tonen. Start de nieuwe versie opnieuw zodra deze planning is geannuleerd.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige planning is geannuleerd en er is geen nieuwe ingesteld.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>
@@ -114,7 +111,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>De compiler van Inno Setup 6 (ISCC.exe) is niet gevonden.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Het installatieprogramma van Shutdown kon niet worden gecompileerd.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown draait nog. Sluit het en probeer het opnieuw.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is nog geopend, bijvoorbeeld omdat de sluimerstand of slaapstand is gepland. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
 </root>

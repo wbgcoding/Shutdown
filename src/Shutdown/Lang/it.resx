@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} g {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows non ha un timer per l'ibernazione, quindi Shutdown esegue il conto alla rovescia da solo:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows non ha un timer per la sospensione, quindi Shutdown esegue il conto alla rovescia da solo:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Pianifica lo spegnimento</value></data>
   <data name="StartTip" xml:space="preserve"><value>Pianifica l'azione (Invio).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Pianificato con l'app Shutdown.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Sospendi: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>mancano {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Manca meno di un minuto.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Tieni aperta questa finestra.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>L'orario pianificato è passato mentre il PC era in sospensione o in ibernazione. Non è stato eseguito nulla.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Non c'è nulla di pianificato.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Scegli almeno 1 minuto.</value></data>
@@ -83,15 +80,15 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Questo account non può eseguire questa azione. Chiedi l'autorizzazione a un amministratore.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe non ha risposto.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Impossibile avviare shutdown.exe.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Una piccola attività in background attende l'orario, quindi puoi chiudere questa finestra.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il timer in background, quindi non è pianificato nulla.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il timer in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Il timer in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>La riga di comando contiene argomenti non validi.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Qualcosa è andato storto. I dettagli sono nel log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copia</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Apri cartella dei log</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Ignora</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>Il conto alla rovescia viene eseguito in questa finestra. Se la chiudi, viene annullato.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Chiudi comunque</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Lascia aperta</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>È stata avviata una versione più recente. Questa finestra resta aperta in modo che l'azione pianificata venga eseguita.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>È stata avviata una versione più recente di Shutdown. La pianificazione in questa finestra non è stata salvata, quindi la nuova versione non la mostrerebbe. Avvia di nuovo la nuova versione dopo aver annullato questa pianificazione.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>La pianificazione precedente è stata annullata e non ne è stata impostata una nuova.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Questo orario non esiste in quel giorno a causa del passaggio all'ora legale.</value></data>
@@ -114,7 +111,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Compilatore di Inno Setup 6 (ISCC.exe) non trovato.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Impossibile compilare il programma di installazione di Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown è ancora in esecuzione. Chiuderlo e riprovare.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown è ancora aperto, ad esempio perché è pianificata un'ibernazione o una sospensione. Chiuderlo comunque? La pianificazione verrà annullata.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown è ancora in attesa di un'azione pianificata, ad esempio ibernazione o sospensione. Chiuderlo comunque? La pianificazione verrà annullata.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installazione di Shutdown non riuscita.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Impossibile avviare la copia installata di Shutdown.</value></data>
 </root>

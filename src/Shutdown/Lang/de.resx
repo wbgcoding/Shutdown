@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} Sek.</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} Tag {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} Tage {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows hat für den Ruhezustand keinen Timer, darum zählt Shutdown selbst herunter:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows hat für „Energie sparen“ keinen Timer, darum zählt Shutdown selbst herunter:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Herunterfahren planen</value></data>
   <data name="StartTip" xml:space="preserve"><value>Plant die Aktion (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Geplant mit der App Shutdown.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Energie sparen: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>noch {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Noch weniger als eine Minute.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Fenster offen lassen.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>Der geplante Zeitpunkt ist verstrichen, während der PC in „Energie sparen“ oder im Ruhezustand war. Es wurde nichts ausgeführt.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Es ist nichts geplant.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Wähle mindestens 1 Minute.</value></data>
@@ -83,15 +80,15 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dieses Konto darf diese Aktion nicht ausführen. Frag einen Administrator nach der Berechtigung.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe hat nicht reagiert.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe konnte nicht gestartet werden.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Ein kleiner Hintergrundprozess wartet auf die Zeit, du kannst dieses Fenster schließen.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Der Hintergrund-Timer konnte nicht gestartet werden, es ist nichts geplant.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Der Hintergrund-Timer konnte nicht beendet werden. Er läuft eventuell zur geplanten Zeit noch.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Der Hintergrund-Timer wurde unerwartet beendet. Es ist nichts mehr geplant.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Die Befehlszeile enthält ungültige Angaben.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Etwas ist schiefgelaufen. Details stehen im Protokoll.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Protokollordner öffnen</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Ausblenden</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>Shutdown zählt in diesem Fenster herunter. Wenn du es schließt, wird der Countdown abgebrochen.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Trotzdem schließen</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Offen lassen</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>Eine neuere Version wurde gestartet. Dieses Fenster bleibt offen, damit die geplante Aktion ausgeführt wird.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Eine neuere Version von Shutdown wurde gestartet. Die Planung in diesem Fenster konnte nicht gespeichert werden, die neue Version würde sie daher nicht anzeigen. Starte die neue Version erneut, sobald diese Planung abgebrochen wurde.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Die bisherige Planung wurde abgebrochen. Es wurde keine neue Aktion geplant.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht.</value></data>
@@ -114,7 +111,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Der Compiler von Inno Setup 6 (ISCC.exe) wurde nicht gefunden.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Das Installationsprogramm für Shutdown konnte nicht erstellt werden.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown läuft noch. Schließen Sie das Programm und versuchen Sie es erneut.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown ist noch geöffnet, zum Beispiel weil Ruhezustand oder „Energie sparen“ geplant ist. Trotzdem schließen? Die Planung wird dann abgebrochen.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wartet noch auf eine geplante Aktion, zum Beispiel Ruhezustand oder „Energie sparen“. Trotzdem schließen? Die Planung wird dann abgebrochen.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown konnte nicht installiert werden.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Die installierte Version von Shutdown konnte nicht gestartet werden.</value></data>
 </root>

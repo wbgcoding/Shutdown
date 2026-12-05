@@ -103,6 +103,8 @@ const
   SM_CXSMICON = 49;
   InstanceMutex = 'Local\BGCoding.Shutdown.Instance';
   QuitEvent = 'Local\BGCoding.Shutdown.Quit';
+  RunnerMutex = 'Local\BGCoding.Shutdown.Runner';
+  RunnerCancelEvent = 'Local\BGCoding.Shutdown.Runner.Cancel';
 
 var
   ExistingRoot: Integer;
@@ -295,39 +297,62 @@ begin
   end;
 end;
 
+// The window and the background process that waits for a hibernate or sleep schedule are both Shutdown.exe.
+function AppRunning: Boolean;
+begin
+  Result := CheckForMutexes(InstanceMutex + ',' + RunnerMutex);
+end;
+
 function WaitUntilClosed(const Exe: String; Milliseconds: Integer): Boolean;
 var
   Waited: Integer;
 begin
   Waited := 0;
-  while (CheckForMutexes(InstanceMutex) or not FileUnlocked(Exe)) and (Waited < Milliseconds) do
+  while (AppRunning or not FileUnlocked(Exe)) and (Waited < Milliseconds) do
   begin
     Sleep(100);
     Waited := Waited + 100;
   end;
-  Result := not CheckForMutexes(InstanceMutex) and FileUnlocked(Exe);
+  Result := not AppRunning and FileUnlocked(Exe);
 end;
 
-// Asks a running Shutdown to close, the same way a newer version takes over. It stays open only while a hibernate
-// or sleep countdown needs it (or a schedule could not be saved); then the user decides whether to end it.
-function CloseRunningApp(const Exe: String): Boolean;
+procedure SignalEvent(const Name: String);
 var
   Handle: THandle;
-  ResultCode: Integer;
 begin
-  Result := True;
-  if not CheckForMutexes(InstanceMutex) and FileUnlocked(Exe) then
-    Exit;
-  Handle := OpenEvent(EVENT_MODIFY_STATE, False, QuitEvent);
+  Handle := OpenEvent(EVENT_MODIFY_STATE, False, Name);
   if Handle <> 0 then
   begin
     SetEvent(Handle);
     CloseHandle(Handle);
   end;
-  if WaitUntilClosed(Exe, 5000) then
+end;
+
+// Asks a running Shutdown to close, the same way a newer version takes over. The window closes by itself. What
+// stays is a background process that waits for a hibernate or sleep schedule (or a window that holds a schedule it
+// could not save); ending that cancels the schedule, so the user decides.
+function CloseRunningApp(const Exe: String): Boolean;
+var
+  ResultCode, Waited: Integer;
+begin
+  Result := True;
+  if not AppRunning and FileUnlocked(Exe) then
+    Exit;
+  SignalEvent(QuitEvent);
+  Waited := 0;
+  while CheckForMutexes(InstanceMutex) and (Waited < 5000) do
+  begin
+    Sleep(100);
+    Waited := Waited + 100;
+  end;
+  if not CheckForMutexes(RunnerMutex) and WaitUntilClosed(Exe, 5000) then
     Exit;
   Result := SuppressibleMsgBox(CustomMessage('InstallerCloseAnyway'), mbConfirmation, MB_YESNO, IDNO) = IDYES;
   if not Result then
+    Exit;
+  // The background process stops by itself once told that the schedule is cancelled.
+  SignalEvent(RunnerCancelEvent);
+  if WaitUntilClosed(Exe, 3000) then
     Exit;
   // Only this account's copies: an elevated setup must not end Shutdown in another user's session.
   if not Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Shutdown.exe /FI "USERNAME eq ' + GetUserNameString + '"',

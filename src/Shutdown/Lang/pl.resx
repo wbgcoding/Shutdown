@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows nie ma timera hibernacji, więc Shutdown odlicza czas samodzielnie:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows nie ma timera uśpienia, więc Shutdown odlicza czas samodzielnie:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Zaplanuj wyłączenie</value></data>
   <data name="StartTip" xml:space="preserve"><value>Planuje akcję (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Zaplanowano w aplikacji Shutdown.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Uśpienie: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>zostało {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Zostało mniej niż minuta.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Zostaw to okno otwarte.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>Zaplanowana godzina minęła, gdy komputer był uśpiony lub w hibernacji. Nic nie zostało wykonane.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Nic nie jest zaplanowane.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Wybierz co najmniej 1 minutę.</value></data>
@@ -83,15 +80,15 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>To konto nie może wykonać tej akcji. Poproś administratora o zgodę.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>Program shutdown.exe nie odpowiedział.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Nie udało się uruchomić programu shutdown.exe.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Małe zadanie w tle czeka na wyznaczoną godzinę, więc możesz zamknąć to okno.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić timera w tle, więc nic nie jest zaplanowane.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać timera w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Timer w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Wiersz polecenia zawiera nieprawidłowe argumenty.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Coś poszło nie tak. Szczegóły są w dzienniku.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiuj</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Otwórz folder dzienników</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Odrzuć</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>Odliczanie działa w tym oknie. Jeśli je zamkniesz, odliczanie zostanie anulowane.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Zamknij mimo to</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Zostaw otwarte</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>Uruchomiono nowszą wersję. To okno pozostaje otwarte, aby zaplanowana akcja mogła się wykonać.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uruchomiono nowszą wersję programu Shutdown. Planu z tego okna nie udało się zapisać, więc nowa wersja by go nie pokazała. Uruchom nową wersję ponownie po anulowaniu tego planu.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Poprzedni plan został anulowany i nie ustawiono nowego.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Tej godziny nie ma w tym dniu, ponieważ zegar przesuwa się do przodu.</value></data>
@@ -114,7 +111,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Nie znaleziono kompilatora Inno Setup 6 (ISCC.exe).</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Nie udało się skompilować instalatora programu Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Program Shutdown nadal działa. Zamknij go i spróbuj ponownie.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown jest nadal otwarty, na przykład z powodu zaplanowanej hibernacji lub uśpienia. Zamknąć go mimo to? Plan zostanie anulowany.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Plan zostanie anulowany.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Nie udało się zainstalować programu Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Nie udało się uruchomić zainstalowanej kopii programu Shutdown.</value></data>
 </root>

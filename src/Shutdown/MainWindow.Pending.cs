@@ -50,7 +50,6 @@ namespace Shutdown
             PendingClock.Text = clock;
             SetBrush(PendingClock, ClockBrushKey(left.Value));
             AutomationProperties.SetName(PendingClock, L.F("PendingRemaining", clock));
-            PendingKeepOpen.Visibility = pending.AppTimed ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }

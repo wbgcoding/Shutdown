@@ -194,7 +194,7 @@ namespace Shutdown
 
         /// <summary>
         /// Asks an older running build to close and waits for its lock. It declines (and comes to the front
-        /// instead) while a timed action needs it open. In that case this start only activates it.
+        /// instead) while a schedule exists only in its window. In that case this start only activates it.
         /// </summary>
         Reply TakeOver()
         {
@@ -243,7 +243,7 @@ namespace Shutdown
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (!_owned || !(MainWindow is MainWindow w) || !w.IsLoaded) return;
-                    // A newer build can take over once the countdown no longer needs this window.
+                    // A newer build takes over unless a schedule exists only in this window (a failed save).
                     // A request that waited about as long as the newer build waits (a busy window) is stale: that build
                     // gives up soon, so closing now could leave no window at all. The margin covers closing the window.
                     bool stale = DateTime.UtcNow - signalled > ClaimTimeout - CloseMargin;

@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} sn</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} g {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows'un hazırda bekletme için zamanlayıcısı yok, bu yüzden Shutdown geri sayımı kendisi yapar:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows'un uyku için zamanlayıcısı yok, bu yüzden Shutdown geri sayımı kendisi yapar:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Kapatmayı planla</value></data>
   <data name="StartTip" xml:space="preserve"><value>Eylemi planlar (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Shutdown uygulamasıyla planlandı.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Uyku: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>{0} kaldı</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Bir dakikadan az kaldı.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Bu pencereyi açık bırak.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>Planlanan saat, bilgisayar uykudayken veya hazırda beklerken geçti. Hiçbir şey çalıştırılmadı.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Planlanmış bir şey yok.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>En az 1 dakika seç.</value></data>
@@ -83,15 +80,15 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Bu hesap bu eylemi çalıştıramaz. Bir yöneticiden izin iste.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe yanıt vermedi.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Küçük bir arka plan görevi saati bekliyor, bu pencere kapatılabilir.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan zamanlayıcısı başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan zamanlayıcısı durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan zamanlayıcısı beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Komut satırında geçersiz bağımsız değişkenler var.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Bir şeyler ters gitti. Ayrıntılar günlükte.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>Geri sayım bu pencerede çalışıyor. Pencereyi kapatırsan geri sayım iptal edilir.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Yine de kapat</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Açık kalsın</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>Daha yeni bir sürüm başlatıldı. Planlanan eylemin çalışabilmesi için bu pencere açık kalıyor.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki plan kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu plan iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki plan iptal edildi ve yenisi ayarlanmadı.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
@@ -114,7 +111,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 derleyicisi (ISCC.exe) bulunamadı.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdown yükleyicisi derlenemedi.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown hâlâ çalışıyor. Kapatıp yeniden deneyin.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ açık, örneğin planlanmış bir hazırda bekletme veya uyku nedeniyle. Yine de kapatılsın mı? Plan iptal edilir.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir işlemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Plan iptal edilir.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
 </root>

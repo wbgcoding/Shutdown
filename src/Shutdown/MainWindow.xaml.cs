@@ -26,66 +26,55 @@ namespace Shutdown
             public bool WarnedLastMinute;
         }
 
-        enum MessageKind { None, Info, Error, CloseGuard }
+        enum MessageKind { None, Info, Error }
 
-        // An app-timed run this late (PC was asleep) is skipped instead of firing on wake.
-        static readonly TimeSpan MissedGrace = TimeSpan.FromMinutes(2);
+        // The runner skips a target this late (the PC was asleep) instead of firing on wake.
+        static readonly TimeSpan MissedGrace = ScheduleRunner.MissedGrace;
+
+        // The window ticks every second; a last tick this close to the target means the PC was awake until then.
+        static readonly TimeSpan TickSlack = TimeSpan.FromSeconds(10);
 
         readonly SettingsStore _store;
         readonly Settings _settings;
         readonly IShutdownRunner _runner;
-        readonly ISuspendRunner _suspendRunner;
+        readonly IRunnerControl _control;
         readonly DispatcherTimer _tick;
         readonly Action _unwatchTheme;
         DateTime _date;
         Pending _pending;
         bool _loading = true;
         string _lastInputError;
-        bool _allowClose;
         // A Windows-timed schedule whose last save failed: only this window knows about it.
         bool _pendingUnsaved;
-        bool _keepingAwake;
+        TimeSpan _lastTick;
 
         MessageKind _msgKind;
         string _msgKey, _msgDetail;
         bool _msgShowLog;
 
-        [DllImport("kernel32.dll")]
-        static extern ulong GetTickCount64();
-
         /// <summary>Time since Windows started; it keeps counting when the wall clock is set.</summary>
-        internal static Func<TimeSpan> Uptime = () => TimeSpan.FromMilliseconds(GetTickCount64());
+        internal static Func<TimeSpan> Uptime = SystemUptime.Now;
 
         /// <summary>Identifies the current Windows start; a pending schedule from an earlier start is gone.</summary>
         internal static Func<string> BootMarker = BootInfo.ReadMarker;
-
-        // Stored when the event log could not be read while scheduling.
-        const string UnknownBoot = "unknown";
-
-        [DllImport("kernel32.dll")]
-        static extern uint SetThreadExecutionState(uint flags);
-
-        const uint EsContinuous = 0x80000000, EsSystemRequired = 0x00000001;
-
-        /// <summary>Holds or releases the system-awake request; tests replace it so no power state changes.</summary>
-        internal static Action<bool> KeepAwake = on => SetThreadExecutionState(on ? EsContinuous | EsSystemRequired : EsContinuous);
 
         readonly Func<DateTime> _clock;
         DateTime Now() => _clock();
         DateTime NowUtc() => _clock().ToUniversalTime();
 
         public MainWindow(SettingsStore store, Settings settings, IShutdownRunner runner, Func<DateTime> clock = null)
-            : this(store, settings, runner, new SuspendRunner(), clock)
+            : this(store, settings, runner, new RunnerControl(), clock)
         {
         }
 
-        internal MainWindow(SettingsStore store, Settings settings, IShutdownRunner runner, ISuspendRunner suspendRunner, Func<DateTime> clock)
+        internal MainWindow(SettingsStore store, Settings settings, IShutdownRunner runner, IRunnerControl control, Func<DateTime> clock)
         {
             _clock = clock ?? (() => DateTime.Now);
             _store = store;
             _settings = settings;
             _runner = runner;
-            _suspendRunner = suspendRunner;
+            _control = control;
+            _lastTick = Uptime();
             InitializeComponent();
 
             InitializeAction(settings.Action);
@@ -157,7 +146,6 @@ namespace Shutdown
             _saveTimer?.Stop();
             DisposeTrayIcon();
             _pending = null;
-            SyncKeepAwake();
             Loc.I.Changed -= OnLanguageChanged;
             _unwatchTheme();
             SystemEvents.TimeChanged -= OnTimeChanged;
@@ -200,17 +188,11 @@ namespace Shutdown
         void OnCloseButton(object sender, RoutedEventArgs e) => Close();
 
         /// <summary>
-        /// Closes for a newer build of the app that was just started; false (window stays) while a timed
-        /// action needs this window open, with the reason shown.
+        /// Closes for a newer build of the app that was just started; false (window stays) while the
+        /// schedule exists only in this window, with the reason shown.
         /// </summary>
         public bool CloseForNewerBuild()
         {
-            if (_pending?.AppTimed == true)
-            {
-                // The newer copy has already exited, so offering "Close anyway" here would leave no window at all.
-                ShowInfo("NewerBuildWaits");
-                return false;
-            }
             if (_pendingUnsaved)
             {
                 // The newer copy restores schedules only from the settings file, so it would lose this one.
@@ -312,7 +294,6 @@ namespace Shutdown
             StartIcon.Text = icon;
 
             AppTimedNote.Visibility = appTimed ? Visibility.Visible : Visibility.Collapsed;
-            SetAppTimedNote(appTimed ? L[action == PowerAction.Sleep ? "AppTimedSleep" : "AppTimedHibernate"] : null);
             Chips.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             UpdatePresetChips();
 
@@ -379,19 +360,29 @@ namespace Shutdown
         internal void OnTick()
         {
             // A schedule handed to Windows stays until aborted or replaced: Windows counts its own timer and may fire later than this clock.
-            // Uptime, not the wall clock: a clock change seen before its TimeChanged event must not fire early.
-            if (_pending?.AppTimed == true && Uptime() >= _pending.Due)
+            // A hibernate or sleep schedule belongs to the runner process; this window only shows it and drops the card once it is over.
+            // Uptime, not the wall clock: a clock change seen before its TimeChanged event must not end it early.
+            var now = Uptime();
+            var before = _lastTick;
+            _lastTick = now;
+            if (_pending?.AppTimed == true)
             {
                 var p = _pending;
-                var late = Uptime() - p.Due;
-                ClearPending();
-                if (late > MissedGrace) ShowInfo("MsgMissed");
-                else if (p.Action == PowerAction.Sleep)
+                if (now >= p.Due)
                 {
-                    string error = _suspendRunner.Run();
-                    if (error != null) ShowError(error, null, false);
+                    // The settings stay as they are: the runner reads them once more at the target.
+                    // The PC suspended by the runner (or hibernated) wakes up long after the target; a PC that
+                    // was already off at the target did not run anything.
+                    ResetLastMinuteWarning();
+                    _pending = null;
+                    if (now - p.Due > MissedGrace && before < p.Due - TickSlack) ShowInfo("MsgMissed");
                 }
-                else Execute(Schedule.ArgsFor(p.Action, 0, Loc.I["ShutdownComment"]));
+                else if (!_control.IsAlive())
+                {
+                    // Killed from outside: nothing will run any more, so the card must not claim otherwise.
+                    ClearPending();
+                    ShowInfo("MsgRunnerGone");
+                }
             }
             UpdateUi();
             WarnLastMinute();
@@ -407,7 +398,7 @@ namespace Shutdown
         void OnAbort(object sender, RoutedEventArgs e)
         {
             HideMessage();
-            // The app's own countdown needs no call: Start already cleared Windows' schedule.
+            // The runner's schedule needs no call to Windows: Start already cleared Windows' schedule.
             // A Windows schedule only counts as gone when /a says so.
             // Success needs no message: the pending card disappearing says it.
             if (_pending?.AppTimed == true)
@@ -424,23 +415,28 @@ namespace Shutdown
             UpdateUi();
         }
 
-        // Idle sleep would swallow an app-timed run, so the PC stays awake while one is pending.
-        void SyncKeepAwake()
-        {
-            bool need = _pending?.AppTimed == true;
-            if (need == _keepingAwake) return;
-            _keepingAwake = need;
-            KeepAwake(need);
-        }
-
+        /// <summary>
+        /// Forgets the pending schedule. A runner that waits for it is stopped only after the settings no longer
+        /// hold it, so a runner that misses the signal still finds nothing to run.
+        /// </summary>
         void ClearPending(bool persist = true)
         {
             ResetLastMinuteWarning();
+            bool runner = _pending?.AppTimed == true;
             _pending = null;
-            SyncKeepAwake();
-            // The close warning and the note for a newer copy are about the countdown that just ended.
-            if (_msgKind == MessageKind.CloseGuard || _msgKey == "NewerBuildWaits" || _msgKey == "NewerBuildWaitsUnsaved") HideMessage();
+            // The note for a newer copy is about the schedule that just ended.
+            if (_msgKey == "NewerBuildWaitsUnsaved") HideMessage();
             if (_settings.ClearPending() && persist) Persist();
+            if (runner && persist) StopRunner();
+        }
+
+        /// <summary>Stops the runner process; its schedule is already gone from the settings. Shows an error when it cannot be reached.</summary>
+        void StopRunner()
+        {
+            bool stopped;
+            try { stopped = _control.Cancel(); }
+            catch (InvalidOperationException ex) { Log.Write("runner stop failed", ex); stopped = false; }
+            if (!stopped) ShowError("ErrRunnerStop", null, true);
         }
 
         /// <summary>Runs shutdown.exe; false and an error message when it fails.</summary>
@@ -523,8 +519,6 @@ namespace Shutdown
             MessageDetail.Visibility = string.IsNullOrEmpty(_msgDetail) ? Visibility.Collapsed : Visibility.Visible;
             CopyButton.Visibility = error ? Visibility.Visible : Visibility.Collapsed;
             OpenLogButton.Visibility = error && _msgShowLog ? Visibility.Visible : Visibility.Collapsed;
-            CloseAnywayButton.Visibility = _msgKind == MessageKind.CloseGuard ? Visibility.Visible : Visibility.Collapsed;
-            DismissButton.Content = Loc.I[_msgKind == MessageKind.CloseGuard ? "KeepOpen" : "Dismiss"];
         }
 
         void OnCopyMessage(object sender, RoutedEventArgs e)
@@ -544,12 +538,6 @@ namespace Shutdown
         }
 
         void OnDismissMessage(object sender, RoutedEventArgs e) => HideMessage();
-
-        void OnCloseAnyway(object sender, RoutedEventArgs e)
-        {
-            _allowClose = true;
-            Close();
-        }
 
         void OnPrevDay(object sender, RoutedEventArgs e)
         {
@@ -577,14 +565,6 @@ namespace Shutdown
 
         protected override void OnClosing(CancelEventArgs e)
         {
-            if (_pending?.AppTimed == true && !_allowClose)
-            {
-                e.Cancel = true;
-                SetMessage(MessageKind.CloseGuard, "CloseGuard", null, false);
-                // Restore after the close attempt returns so the warning can be seen.
-                if (IsInTray || WindowState == WindowState.Minimized) Dispatcher.BeginInvoke(new Action(BringToFront));
-                return;
-            }
             DurMinutes.Commit();
             Persist();
             base.OnClosing(e);
