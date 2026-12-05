@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki plan iptal edildi ve yenisi ayarlanmadı.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>çıkış kodu {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>kaydedilemedi</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>Plan ayarlandı ama kaydedilemedi, bu yüzden Shutdown'ı kapattıktan sonra göstermez.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Kes</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Yapıştır</value></data>

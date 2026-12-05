@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>La pianificazione precedente è stata annullata e non ne è stata impostata una nuova.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Questo orario non esiste in quel giorno a causa del passaggio all'ora legale.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>codice di uscita {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>non salvato</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>La pianificazione è attiva ma non è stato possibile salvarla, quindi Shutdown non la mostrerà dopo la chiusura.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Taglia</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Incolla</value></data>

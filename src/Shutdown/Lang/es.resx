@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>La programación anterior se canceló y no se estableció ninguna nueva.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Esta hora no existe ese día porque los relojes se adelantan.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>código de salida {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>no guardado</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>La programación está establecida, pero no se pudo guardar, así que Shutdown no la mostrará después de cerrarlo.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cortar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Pegar</value></data>

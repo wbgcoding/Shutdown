@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige planning is geannuleerd en er is geen nieuwe ingesteld.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>afsluitcode {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>niet opgeslagen</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>De planning is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je het hebt gesloten.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Knippen</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Plakken</value></data>

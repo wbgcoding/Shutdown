@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>Poprzedni plan został anulowany i nie ustawiono nowego.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Tej godziny nie ma w tym dniu, ponieważ zegar przesuwa się do przodu.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>kod wyjścia {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>nie zapisano</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>Plan jest ustawiony, ale nie udało się go zapisać, więc Shutdown nie pokaże go po zamknięciu.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Wytnij</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Wklej</value></data>

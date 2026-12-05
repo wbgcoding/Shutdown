@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>The previous schedule was cancelled and no new one was set.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>This time does not exist on that day because the clocks go forward.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>exit code {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>not saved</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>The schedule is set but could not be saved, so Shutdown will not show it after you close it.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cut</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Paste</value></data>

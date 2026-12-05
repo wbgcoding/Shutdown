@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>以前の予約は取り消され、新しい予約は設定されていません。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>時計が進むため、この日にこの時刻は存在しません。</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>終了コード {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>保存できませんでした</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>予約は設定されましたが保存できなかったため、Shutdownを閉じると表示されなくなります。</value></data>
   <data name="MenuCut" xml:space="preserve"><value>切り取り</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>貼り付け</value></data>

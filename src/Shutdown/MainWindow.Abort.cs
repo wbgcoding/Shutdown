@@ -38,6 +38,8 @@ namespace Shutdown
             if (!saved) Log.Write("abort: settings not saved");
 
             var failed = new List<string>();
+            // Still saved, the schedule would come back with the next window, which restarts its runner.
+            if (!saved) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
             bool timerStopped = StopWindowsTimer(out string timerDetail);
             if (!timerStopped) failed.Add(timerDetail);
             bool runnerStopped = StopRunnerFully(saved, out string runnerDetail);
@@ -77,7 +79,7 @@ namespace Shutdown
         bool StopWindowsTimer(out string detail)
         {
             detail = null;
-            string way = Schedule.AbortArgs;
+            string way = null;
             int code = 0;
             for (int round = 0; round < AbortRounds; round++)
             {

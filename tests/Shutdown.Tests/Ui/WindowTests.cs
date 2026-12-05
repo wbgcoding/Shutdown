@@ -1667,6 +1667,29 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Abort_whose_settings_cannot_be_saved_says_so_and_retries_the_save() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            // Held open without sharing, as a backup tool or virus scanner might.
+            var held = new FileStream(_store.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+            try { Click(w.AbortButton); }
+            finally { held.Dispose(); }
+            // The runner would ignore the signal while the file still holds its schedule, so its process is ended.
+            Assert.Equal(1, _control.Ends);
+            Assert.False(_control.Alive);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+            Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+
+            Click(w.RetryButton);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
         public void Damaged_pending_action_is_not_restored() => Sta.Run(() =>
         {
             foreach (var action in new[] { "99", "-1" })

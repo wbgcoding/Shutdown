@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>O agendamento anterior foi cancelado e nenhum novo foi definido.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Este horário não existe nesse dia porque os relógios são adiantados.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>código de saída {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>não salvo</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>O agendamento está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você o fechar.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Recortar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Colar</value></data>

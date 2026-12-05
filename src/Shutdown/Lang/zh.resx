@@ -95,6 +95,7 @@
   <data name="MsgOldCancelled" xml:space="preserve"><value>之前的计划已取消，也没有设置新的计划。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>因为时钟拨快，这一天不存在这个时间。</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>退出代码 {0}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>未能保存</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>计划已设置，但无法保存，所以关闭 Shutdown 后将不再显示。</value></data>
   <data name="MenuCut" xml:space="preserve"><value>剪切</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>粘贴</value></data>
