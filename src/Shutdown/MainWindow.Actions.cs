@@ -14,12 +14,18 @@ namespace Shutdown
         [return: MarshalAs(UnmanagedType.U1)]
         static extern bool IsPwrHibernateAllowed();
 
+#if FORCE_POWER_ACTIONS
+        // Test VM copies only (build with -p:ForcePowerActions=true): the VM offers neither action.
+        internal static Func<bool> HibernateAllowed = () => true;
+        internal static Func<bool> SleepAllowed = () => true;
+#else
         internal static Func<bool> HibernateAllowed = () =>
         {
             try { return IsPwrHibernateAllowed(); } catch { return true; }
         };
 
         internal static Func<bool> SleepAllowed = SuspendRunner.IsSleepAllowed;
+#endif
 
         void InitializeAction(string stored)
         {

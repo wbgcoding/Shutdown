@@ -33,6 +33,11 @@
     <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
   </PropertyGroup>
 
+  <!-- Test VM copies: hibernate and sleep shown although the VM supports neither. Never used for shipped builds. -->
+  <PropertyGroup Condition="'$(ForcePowerActions)' == 'true'">
+    <DefineConstants>$(DefineConstants);FORCE_POWER_ACTIONS</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.Windows.Forms" />
