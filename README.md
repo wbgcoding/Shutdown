@@ -46,10 +46,10 @@ certutil -hashfile Shutdown.exe SHA256
 | Setting | What runs | Can the app be closed? |
 |---|---|---|
 | Shut down or restart | Windows itself: `shutdown /s /f /t <seconds>` (`/r` for restart) | Yes |
-| Hibernate | The app counts down, then runs `shutdown /h /f` | No, keep it open |
-| Sleep | The app counts down, then puts Windows to sleep | No, keep it open |
+| Hibernate | A small background process of the app waits, then runs `shutdown /h /f` | Yes |
+| Sleep | A small background process of the app waits, then puts Windows to sleep | Yes |
 
-Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, Shutdown keeps the PC awake during the countdown and asks before closing the app. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the app skips the action and tells you it was missed.
+Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the schedule is cancelled. Opening the app again shows the pending schedule. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
 
 Starting the app a second time brings the open window to the front.
 

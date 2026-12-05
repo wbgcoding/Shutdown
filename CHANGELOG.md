@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows Keep
 - Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese and Simplified Chinese, in the app and in Setup.
 - A `Language` setting in `Shutdown.settings.json` overrides the Windows display language.
 
+### Changed
+- Hibernate and sleep no longer need the window open: a hidden background process waits for the target time and runs the action. You can close the window; opening the app again shows the pending schedule, and Cancel schedule (also from the tray menu and the command line) ends the background process.
+- A pending hibernate or sleep schedule no longer blocks an update to a newer version. Setup asks before it ends a waiting background process, and Uninstall cancels it.
+
 ### Fixed
 - The window title sits level with the logo in the title bar instead of slightly below it.
 - Pasting a number with leading zeros, such as 00015, into the minutes field gives 15 instead of cutting it to 1.
