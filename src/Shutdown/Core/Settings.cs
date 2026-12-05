@@ -85,12 +85,30 @@ namespace Shutdown.Core
             }
             catch (Exception ex)
             {
+                // A newer version may have changed a field's type, so the file does not parse here at all.
+                if (FileVersion() > Settings.CurrentVersion)
+                {
+                    Log.Write("settings file is from a newer version, not saving over it", ex);
+                    KeepFile = true;
+                    return new Settings();
+                }
                 Log.Write("settings load failed", ex);
                 // The next save overwrites the file with defaults: keep the damaged one for the user to repair.
                 try { if (File.Exists(FilePath)) File.Copy(FilePath, FilePath + ".bad", true); }
                 catch (Exception copyEx) { Log.Write("settings backup failed", copyEx); }
                 return new Settings();
             }
+        }
+
+        // The "Version" number from the raw file text, 0 when it cannot be read.
+        long FileVersion()
+        {
+            try
+            {
+                var m = Regex.Match(File.ReadAllText(FilePath), "\"Version\"\\s*:\\s*(\\d{1,18})");
+                return m.Success ? long.Parse(m.Groups[1].Value) : 0;
+            }
+            catch (Exception) { return 0; }
         }
 
         /// <summary>Set when the file on disk belongs to a newer version or could not be read; saving then leaves it alone.</summary>

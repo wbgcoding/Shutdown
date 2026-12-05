@@ -256,6 +256,21 @@ namespace Shutdown.Tests
         }
 
         [Theory]
+        [InlineData("{\"Version\":2,\"Hours\":{\"Value\":9}}")]
+        [InlineData("{\"Version\": 3, \"Theme\":[\"dark\"]}")]
+        [InlineData("{\"Version\":99999999999,\"Hours\":9}")]
+        public void Newer_file_that_does_not_parse_is_still_never_written(string content)
+        {
+            File.WriteAllText(FilePath, content);
+            var store = Store();
+            Assert.Equal(1, store.Load().Hours);
+            Assert.True(store.KeepFile);
+            Assert.False(store.Save(new Settings { Hours = 5 }));
+            Assert.Equal(content, File.ReadAllText(FilePath));
+            Assert.False(File.Exists(FilePath + ".bad"));
+        }
+
+        [Theory]
         [InlineData(2)]
         [InlineData(99)]
         [InlineData(int.MaxValue)]
