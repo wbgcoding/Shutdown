@@ -37,7 +37,8 @@ namespace Shutdown.Core
             try
             {
                 using (var p = Process.GetCurrentProcess())
-                    before = DateTime.Now - p.StartTime;
+                    // In UTC: local times around a daylight-saving change would be an hour off.
+                    before = DateTime.UtcNow - p.StartTime.ToUniversalTime();
             }
             catch (Exception) { }
             var clock = Stopwatch.StartNew();
