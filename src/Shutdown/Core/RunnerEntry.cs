@@ -28,6 +28,7 @@ namespace Shutdown.Core
                     {
                         // A signal sent before the lock was ours was meant for the runner before this one.
                         cancel.Reset();
+                        Log.Write("runner: started");
                         var outcome = Create(cancel).Run();
                         Log.Write("runner: " + outcome);
                         return 0;

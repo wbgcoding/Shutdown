@@ -132,7 +132,11 @@ namespace Shutdown
 
             // Hibernate and sleep only count while their runner process waits for them.
             bool appTimed = Schedule.IsAppTimed(stored.Action);
-            if (appTimed && !_control.IsAlive()) return null;
+            if (appTimed && !_control.IsAlive())
+            {
+                Log.Write("pending " + stored.Action + " dropped: no runner");
+                return null;
+            }
 
             var remaining = stored.Due - uptime;
             return new Pending
