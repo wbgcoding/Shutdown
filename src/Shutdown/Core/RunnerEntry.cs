@@ -43,9 +43,10 @@ namespace Shutdown.Core
             }
         }
 
-        internal static ScheduleRunner Create(WaitHandle cancel) => new ScheduleRunner(
+        internal static ScheduleRunner Create(EventWaitHandle cancel) => new ScheduleRunner(
             LoadSchedule, SystemUptime.Now,
             wait => cancel.WaitOne(wait),
+            () => cancel.Reset(),
             // SetThreadExecutionState belongs to the thread that calls it, so Run must stay on this thread.
             on => SetThreadExecutionState(on ? EsContinuous | EsSystemRequired : EsContinuous),
             new ShutdownRunner(), new SuspendRunner(), what => Log.Write("runner: " + what));

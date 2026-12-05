@@ -109,6 +109,26 @@ namespace Shutdown
             ShowError("ErrRunnerStart", null, true);
         }
 
+        /// <summary>Set when a saved hibernate or sleep schedule had to be dropped at startup because no runner would start.</summary>
+        bool _restoreFailed;
+
+        /// <summary>Uptime of the last restart of a runner that had ended on its own.</summary>
+        TimeSpan? _revivedAt;
+
+        /// <summary>A runner that ends again this soon after a restart is not started a third time.</summary>
+        internal static readonly TimeSpan ReviveQuiet = TimeSpan.FromMinutes(1);
+
+        /// <summary>Starts the runner again for the schedule that is still saved; false when it does not come up.</summary>
+        bool ReviveRunner(PowerAction action)
+        {
+            bool started;
+            try { started = _control.Start(); }
+            catch (InvalidOperationException ex) { Log.Write("runner restart failed", ex); started = false; }
+            Log.Write(started ? "runner restarted for the saved " + action : "runner restart failed for the saved " + action);
+            if (started) _revivedAt = Uptime();
+            return started;
+        }
+
         Pending RestorePending(Settings settings)
         {
             var stored = StoredSchedule.Read(settings, BootMarker);
@@ -128,11 +148,13 @@ namespace Shutdown
                 return null;
             }
 
-            // Hibernate and sleep only count while their runner process waits for them.
+            // The saved schedule is what counts; its runner only carries it out. A runner that ended while the
+            // schedule is still saved (ended from outside, replaced by an update) is simply started again.
             bool appTimed = Schedule.IsAppTimed(stored.Action);
-            if (appTimed && !_control.IsAlive())
+            if (appTimed && !_control.IsAlive() && !ReviveRunner(stored.Action))
             {
                 Log.Write("pending " + stored.Action + " dropped: no runner");
+                _restoreFailed = true;
                 return null;
             }
 

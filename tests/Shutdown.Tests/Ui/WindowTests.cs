@@ -1028,12 +1028,49 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_runner_that_disappears_drops_the_card_and_says_so() => Sta.Run(() =>
+        public void A_runner_that_disappears_is_started_again_for_the_saved_schedule() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Click(w.StartButton);
             _control.Alive = false;
+            _now = _now.AddMinutes(1);
+            w.OnTick();
+
+            Assert.Equal(2, _control.Starts);
+            Assert.True(_control.Alive);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_runner_that_ends_again_right_after_its_restart_drops_the_card_and_says_so() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.Alive = false;
+            _now = _now.AddMinutes(1);
+            w.OnTick();
+            _control.Alive = false;
+            _now = _now.AddSeconds(20);
+            w.OnTick();
+
+            Assert.Equal(2, _control.Starts);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["MsgRunnerGone"], w.MessageText.Text);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_runner_that_will_not_start_again_drops_the_card_and_says_so() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.Alive = false;
+            _control.StartWorks = false;
             _now = _now.AddMinutes(1);
             w.OnTick();
 
@@ -1043,7 +1080,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Opening_shows_an_app_timed_schedule_only_while_its_runner_lives() => Sta.Run(() =>
+        public void Opening_shows_a_saved_app_timed_schedule_and_keeps_its_runner() => Sta.Run(() =>
         {
             _control.Alive = true;
             var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
@@ -1052,12 +1089,32 @@ namespace Shutdown.Tests
             Assert.Equal("Sleep scheduled", w.PendingTitle.Text);
             Assert.Equal("0:30:00", w.PendingClock.Text);
             Assert.Equal(0, _control.Cancels);
+            Assert.Equal(0, _control.Starts);
+        });
 
+        [Fact]
+        public void Opening_starts_the_runner_again_when_it_ended_while_the_schedule_is_saved() => Sta.Run(() =>
+        {
             _control.Alive = false;
-            var gone = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
-            var w2 = Make(gone);
-            Assert.Equal(Visibility.Collapsed, w2.PendingCard.Visibility);
-            Assert.Null(gone.PendingDue);
+            var s = new Settings { PendingAction = "Hibernate", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            Assert.Equal(1, _control.Starts);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            Assert.Equal(30 * 60 * 1000 + (long)UptimeNow.TotalMilliseconds, s.PendingDue);
+        });
+
+        [Fact]
+        public void Opening_drops_a_saved_schedule_whose_runner_will_not_start_and_says_so() => Sta.Run(() =>
+        {
+            _control.Alive = false;
+            _control.StartWorks = false;
+            var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Null(s.PendingDue);
+            Assert.Equal(Visibility.Visible, w.MessageCard.Visibility);
+            Assert.Equal(Loc.I["MsgRunnerGone"], w.MessageText.Text);
         });
 
         [Fact]

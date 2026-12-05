@@ -127,6 +127,7 @@ namespace Shutdown
 
             _loading = false;
             RefreshTexts();
+            if (_restoreFailed) ShowError("MsgRunnerGone", null, true);
         }
 
         void OnLanguageChanged(object sender, EventArgs e) => RefreshTexts();
@@ -412,9 +413,14 @@ namespace Shutdown
                 }
                 else if (!_control.IsAlive())
                 {
-                    // Killed from outside: nothing will run any more, so the card must not claim otherwise.
-                    ClearPending();
-                    ShowInfo("MsgRunnerGone");
+                    // Ended from outside while the schedule is still saved: start it again. A runner that keeps
+                    // ending, or one that will not start, leaves nothing that would run, so the card goes.
+                    bool justRevived = _revivedAt is TimeSpan at && now - at < ReviveQuiet;
+                    if (justRevived || !ReviveRunner(p.Action))
+                    {
+                        ClearPending();
+                        ShowError("MsgRunnerGone", null, true);
+                    }
                 }
             }
             UpdateUi();

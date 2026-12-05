@@ -22,8 +22,11 @@ namespace Shutdown.Tests
             public readonly List<TimeSpan> Waits = new List<TimeSpan>();
             /// <summary>Runs after each wait: the window cancelling or postponing, or the PC sleeping.</summary>
             public Action<int> AfterWait = n => { };
-            /// <summary>Set to cancel from the Nth wait on (1-based); 0 never.</summary>
+            /// <summary>Set to cancel from the Nth wait on (1-based); 0 never. Like the window, the cancel clears the stored schedule first.</summary>
             public int CancelAtWait;
+            /// <summary>The signal arrives while the schedule stays saved (a stray signal, not the window's cancel).</summary>
+            public bool StraySignal;
+            public int Resets;
             /// <summary>Time the clock moves on at each wait, beyond the wait itself (sleep time).</summary>
             public TimeSpan ExtraPerWait;
             int _waits;
@@ -43,11 +46,16 @@ namespace Shutdown.Tests
                 {
                     _waits++;
                     Waits.Add(wait);
-                    if (CancelAtWait != 0 && _waits >= CancelAtWait) return true;
+                    if (CancelAtWait != 0 && _waits >= CancelAtWait)
+                    {
+                        if (!StraySignal) Stored = null;
+                        return true;
+                    }
                     Now += wait + ExtraPerWait;
                     AfterWait(_waits);
                     return false;
                 },
+                () => { Resets++; CancelAtWait = 0; },
                 Awake.Add, Shutdown, Suspend, Log.Add).Run();
         }
 
@@ -84,6 +92,27 @@ namespace Shutdown.Tests
             Assert.Equal(RunnerOutcome.Cancelled, rig.Run());
             Assert.Equal(0, rig.Suspend.Calls);
             Assert.Empty(rig.Shutdown.Calls);
+        }
+
+        [Fact]
+        public void A_signal_while_the_same_schedule_is_still_saved_is_ignored_and_the_schedule_runs()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(5)) { CancelAtWait = 2, StraySignal = true };
+            Assert.Equal(RunnerOutcome.Fired, rig.Run());
+            Assert.Equal(new[] { "/h /f" }, rig.Shutdown.Calls);
+            Assert.Equal(1, rig.Resets);
+            Assert.Contains("cancel signal ignored, the schedule is still saved", rig.Log);
+        }
+
+        [Fact]
+        public void A_signal_after_the_schedule_was_replaced_stops_this_runner()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(5)) { CancelAtWait = 2, StraySignal = true };
+            rig.AfterWait = n => { if (n == 1) rig.Store(PowerAction.Sleep, TimeSpan.FromMinutes(30)); };
+            Assert.Equal(RunnerOutcome.Cancelled, rig.Run());
+            Assert.Empty(rig.Shutdown.Calls);
+            Assert.Equal(0, rig.Suspend.Calls);
+            Assert.Equal(0, rig.Resets);
         }
 
         [Fact]
@@ -171,7 +200,7 @@ namespace Shutdown.Tests
             bool awakeAtFire = true;
             rig.Awake.Clear();
             var runner = new ScheduleRunner(() => rig.Stored, () => rig.Now,
-                wait => { rig.Now += wait; return false; },
+                wait => { rig.Now += wait; return false; }, () => { },
                 on => rig.Awake.Add(on), rig.Shutdown, new HookSuspend(() => awakeAtFire = rig.Awake[rig.Awake.Count - 1]), rig.Log.Add);
             Assert.Equal(RunnerOutcome.Fired, runner.Run());
             Assert.Equal(new[] { true, false }, rig.Awake);

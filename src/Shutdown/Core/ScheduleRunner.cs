@@ -6,7 +6,7 @@ namespace Shutdown.Core
     {
         /// <summary>No hibernate or sleep schedule is stored (cleared, from before a restart, or another action).</summary>
         NothingPending,
-        /// <summary>The window cancelled the schedule.</summary>
+        /// <summary>The window cancelled the schedule or replaced it with another one.</summary>
         Cancelled,
         /// <summary>The target passed while the PC was off or asleep; nothing was run.</summary>
         Missed,
@@ -33,6 +33,7 @@ namespace Shutdown.Core
         readonly Func<StoredSchedule> _load;
         readonly Func<TimeSpan> _uptime;
         readonly Func<TimeSpan, bool> _waitForCancel;
+        readonly Action _resetCancel;
         readonly Action<bool> _keepAwake;
         readonly IShutdownRunner _shutdown;
         readonly ISuspendRunner _suspend;
@@ -41,13 +42,15 @@ namespace Shutdown.Core
         /// <param name="load">Reads the stored schedule; null when there is none.</param>
         /// <param name="uptime">Time since Windows started.</param>
         /// <param name="waitForCancel">Waits up to the given time; true as soon as the schedule was cancelled.</param>
+        /// <param name="resetCancel">Clears a cancel signal that turned out not to mean this schedule.</param>
         /// <param name="keepAwake">Holds or releases the request that keeps the PC from idling to sleep.</param>
         public ScheduleRunner(Func<StoredSchedule> load, Func<TimeSpan> uptime, Func<TimeSpan, bool> waitForCancel,
-            Action<bool> keepAwake, IShutdownRunner shutdown, ISuspendRunner suspend, Action<string> log)
+            Action resetCancel, Action<bool> keepAwake, IShutdownRunner shutdown, ISuspendRunner suspend, Action<string> log)
         {
             _load = load;
             _uptime = uptime;
             _waitForCancel = waitForCancel;
+            _resetCancel = resetCancel;
             _keepAwake = keepAwake;
             _shutdown = shutdown;
             _suspend = suspend;
@@ -73,7 +76,8 @@ namespace Shutdown.Core
                             _keepAwake(true);
                             awake = true;
                         }
-                        if (_waitForCancel(left < WaitStep ? left : WaitStep)) return RunnerOutcome.Cancelled;
+                        if (_waitForCancel(left < WaitStep ? left : WaitStep) && !StillStored(schedule))
+                            return RunnerOutcome.Cancelled;
                         continue;
                     }
 
@@ -102,6 +106,20 @@ namespace Shutdown.Core
             {
                 if (awake) _keepAwake(false);
             }
+        }
+
+        /// <summary>
+        /// The settings file decides, not the signal: the window clears the schedule before it signals, so a signal
+        /// while the very same schedule is still saved came from somewhere else (a stray signal, an older copy)
+        /// and must not drop a schedule the user still sees. The signal is cleared and the wait goes on.
+        /// </summary>
+        bool StillStored(StoredSchedule schedule)
+        {
+            var current = Usable(_load());
+            if (current == null || current.Action != schedule.Action || current.Due != schedule.Due) return false;
+            _log("cancel signal ignored, the schedule is still saved");
+            _resetCancel();
+            return true;
         }
 
         // Windows-timed actions are not this runner's; a target beyond the Windows timer limit is garbage.
