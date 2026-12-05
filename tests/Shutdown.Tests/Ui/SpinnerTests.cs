@@ -431,5 +431,48 @@ namespace Shutdown.Tests
         {
             Assert.Equal(3, Make().Box.MaxLength);
         });
+
+        [Fact]
+        public void Holding_an_arrow_repeats_faster_and_faster() => Sta.Run(() =>
+        {
+            var s = Make(0, 99);
+            s.IsHeld = _ => true;
+            s.BeginRepeat(s.UpButton);
+            Assert.Equal(NumberSpinner.RepeatDelay, s.RepeatInterval);
+            var last = s.RepeatInterval.Value;
+            for (int i = 1; i <= 20; i++)
+            {
+                s.RepeatTick();
+                Assert.Equal(i, s.Value);
+                Assert.True(s.RepeatInterval <= last, "the repeat never slows down");
+                last = s.RepeatInterval.Value;
+            }
+            Assert.True(last < NumberSpinner.RepeatStart, "the repeat speeds up while held");
+            for (int i = 0; i < 40; i++) s.RepeatTick();
+            Assert.Equal(NumberSpinner.RepeatFastest, s.RepeatInterval);
+            s.StopRepeat();
+            Assert.Null(s.RepeatInterval);
+        });
+
+        [Fact]
+        public void A_held_arrow_pauses_while_the_pointer_is_off_it_and_counts_down() => Sta.Run(() =>
+        {
+            var s = Make(0, 99);
+            s.Value = 50;
+            bool held = true;
+            s.IsHeld = _ => held;
+            s.BeginRepeat(s.DownButton);
+            s.RepeatTick();
+            Assert.Equal(49, s.Value);
+            held = false;
+            s.RepeatTick();
+            Assert.Equal(49, s.Value);
+            held = true;
+            s.RepeatTick();
+            Assert.Equal(48, s.Value);
+            s.StopRepeat();
+            s.RepeatTick();
+            Assert.Equal(48, s.Value);
+        });
     }
 }

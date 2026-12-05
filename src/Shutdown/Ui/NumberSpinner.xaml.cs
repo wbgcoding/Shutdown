@@ -4,7 +4,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Shutdown.Core;
 
 namespace Shutdown.Ui
@@ -32,6 +34,12 @@ namespace Shutdown.Ui
         public NumberSpinner()
         {
             InitializeComponent();
+            foreach (var arrow in new ButtonBase[] { UpButton, DownButton })
+            {
+                arrow.PreviewMouseLeftButtonDown += OnArrowDown;
+                arrow.PreviewMouseLeftButtonUp += (s, e) => StopRepeat();
+                arrow.LostMouseCapture += (s, e) => StopRepeat();
+            }
             Render();
         }
 
@@ -123,6 +131,51 @@ namespace Shutdown.Ui
 
         void OnUp(object sender, RoutedEventArgs e) => Step(1);
         void OnDown(object sender, RoutedEventArgs e) => Step(-1);
+
+        // Holding an arrow repeats it, faster the longer it is held, like a clock or timer: the press itself
+        // steps once (ClickMode Press), the repeat starts after a short pause.
+        internal static readonly TimeSpan RepeatDelay = TimeSpan.FromMilliseconds(400);
+        internal static readonly TimeSpan RepeatStart = TimeSpan.FromMilliseconds(120);
+        internal static readonly TimeSpan RepeatFastest = TimeSpan.FromMilliseconds(30);
+        const double RepeatSpeedUp = 0.88;
+
+        DispatcherTimer _repeat;
+        ButtonBase _held;
+        int _heldDelta;
+
+        /// <summary>Pressed only while the pointer is on the arrow; dragging off pauses the repeat like a scroll bar.</summary>
+        internal Func<ButtonBase, bool> IsHeld = arrow => arrow.IsPressed;
+
+        internal TimeSpan? RepeatInterval => _repeat?.Interval;
+
+        void OnArrowDown(object sender, MouseButtonEventArgs e) => BeginRepeat((ButtonBase)sender);
+
+        internal void BeginRepeat(ButtonBase arrow)
+        {
+            StopRepeat();
+            _held = arrow;
+            _heldDelta = arrow == UpButton ? 1 : -1;
+            _repeat = new DispatcherTimer(DispatcherPriority.Input) { Interval = RepeatDelay };
+            _repeat.Tick += (s, a) => RepeatTick();
+            _repeat.Start();
+        }
+
+        internal void RepeatTick()
+        {
+            if (_held == null) return;
+            if (IsHeld(_held)) Step(_heldDelta);
+            if (_repeat == null) return;
+            var next = _repeat.Interval == RepeatDelay ? RepeatStart
+                : TimeSpan.FromTicks((long)(_repeat.Interval.Ticks * RepeatSpeedUp));
+            _repeat.Interval = next < RepeatFastest ? RepeatFastest : next;
+        }
+
+        internal void StopRepeat()
+        {
+            _repeat?.Stop();
+            _repeat = null;
+            _held = null;
+        }
 
         int _wheel;
 
