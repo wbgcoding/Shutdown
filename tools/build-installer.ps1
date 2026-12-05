@@ -69,15 +69,19 @@ try {
     if (!$LocalInstall) { exit 0 }
 
     $failure = $messages['InstallerCloseFailed']
-    # No /f: this only closes windows. A background process that waits for a hibernate or sleep schedule has none and
-    # stays, so the script stops there instead of ending a schedule the user may still want.
-    if (Get-Process -Name Shutdown -ErrorAction SilentlyContinue) {
+    # No /f: this only closes windows. The background process that waits for a hibernate or sleep schedule has
+    # none; setup ends it and starts it again from the new files, so the schedule carries on.
+    function Get-AppWindows {
+        Get-CimInstance Win32_Process -Filter "Name = 'Shutdown.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -notmatch '--runner\s*$' }
+    }
+    if (Get-AppWindows) {
         $timer = [Diagnostics.Stopwatch]::StartNew()
-        & "$env:SystemRoot\System32\taskkill.exe" /im Shutdown.exe
-        while ((Get-Process -Name Shutdown -ErrorAction SilentlyContinue) -and $timer.ElapsedMilliseconds -lt 5000) {
+        & "$env:SystemRoot\System32\taskkill.exe" /im Shutdown.exe 2>$null | Out-Null
+        while ((Get-AppWindows) -and $timer.ElapsedMilliseconds -lt 5000) {
             Start-Sleep -Milliseconds 100
         }
-        if (Get-Process -Name Shutdown -ErrorAction SilentlyContinue) { throw $failure }
+        if (Get-AppWindows) { throw $failure }
     }
 
     $failure = $messages['InstallerInstallFailed']

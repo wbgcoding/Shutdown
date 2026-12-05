@@ -108,6 +108,7 @@ const
 
 var
   ExistingRoot: Integer;
+  RunnerStopped: Boolean;
   PortableBox: TNewCheckBox;
   ManagedDir, PortableDir: String;
   DeleteAppData: Boolean;
@@ -328,10 +329,24 @@ begin
   end;
 end;
 
+// Only this account's copies: an elevated setup must not end Shutdown in another user's session.
+procedure EndAppProcesses;
+var
+  ResultCode: Integer;
+begin
+  if not Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Shutdown.exe /FI "USERNAME eq ' + GetUserNameString + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    ResultCode := -1;
+  Log('taskkill exit code ' + IntToStr(ResultCode));
+end;
+
 // Asks a running Shutdown to close, the same way a newer version takes over. The window closes by itself. What
-// stays is a background process that waits for a hibernate or sleep schedule (or a window that holds a schedule it
-// could not save); ending that cancels the schedule, so the user decides.
-function CloseRunningApp(const Exe: String): Boolean;
+// can stay is the background process that waits for a hibernate or sleep schedule, or a window that holds a
+// schedule it could not save.
+// Update (Resume): the background process carries out the schedule saved in the settings file, so it is ended
+// without asking and started again from the new files once they are in place (ResumeRunner).
+// Uninstall, or a window with an unsaved schedule: ending it cancels the schedule, so the user decides.
+function CloseRunningApp(const Exe: String; Resume: Boolean): Boolean;
 var
   ResultCode, Waited: Integer;
 begin
@@ -347,23 +362,39 @@ begin
   end;
   if not CheckForMutexes(RunnerMutex) and WaitUntilClosed(Exe, 5000) then
     Exit;
+  if Resume and not CheckForMutexes(InstanceMutex) then
+  begin
+    Log('Background process waits for a schedule: ending it, it is started again after the update');
+    RunnerStopped := True;
+    EndAppProcesses;
+    Result := WaitUntilClosed(Exe, 5000);
+    Exit;
+  end;
   Result := SuppressibleMsgBox(CustomMessage('InstallerCloseAnyway'), mbConfirmation, MB_YESNO, IDNO) = IDYES;
   if not Result then
     Exit;
-  // The background process stops by itself once told that the schedule is cancelled.
+  // The background process follows the settings file, not the signal, so a schedule still saved there keeps it
+  // running: it is ended, and an uninstall clears the saved schedule (ClearSavedSchedule).
   SignalEvent(RunnerCancelEvent);
-  if WaitUntilClosed(Exe, 3000) then
-    Exit;
-  // Only this account's copies: an elevated setup must not end Shutdown in another user's session.
-  if not Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Shutdown.exe /FI "USERNAME eq ' + GetUserNameString + '"',
-    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-    ResultCode := -1;
-  Log('taskkill exit code ' + IntToStr(ResultCode));
+  if not WaitUntilClosed(Exe, 1000) then
+    EndAppProcesses;
   Result := WaitUntilClosed(Exe, 5000);
   // A schedule the app could not save would otherwise keep its Windows timer with nothing left to show or cancel it,
   // so it is cancelled as the message box said.
   if Result then
     Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+// The background process that the update ended picks the saved schedule up again; with none saved it exits at once.
+procedure ResumeRunner;
+var
+  ResultCode: Integer;
+begin
+  if not RunnerStopped then
+    Exit;
+  RunnerStopped := False;
+  if not ExecAsOriginalUser(ExpandConstant('{app}\Shutdown.exe'), '--runner', ExpandConstant('{app}'), SW_HIDE, ewNoWait, ResultCode) then
+    Log('Background process not started again: ' + SysErrorMessage(ResultCode));
 end;
 
 function InitializeSetup: Boolean;
@@ -503,6 +534,8 @@ var
   App: String;
   ResultCode: Integer;
 begin
+  if CurStep = ssPostInstall then
+    ResumeRunner;
   if (CurStep <> ssDone) or not IsManagedInstall then
     Exit;
   App := ExpandConstant('{app}\Shutdown.exe');
@@ -531,8 +564,9 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if not CloseRunningApp(ExpandConstant('{app}\Shutdown.exe')) then
+  if not CloseRunningApp(ExpandConstant('{app}\Shutdown.exe'), True) then
   begin
+    ResumeRunner;
     Result := CustomMessage('InstallerCloseFailed');
     Exit;
   end;
@@ -634,10 +668,29 @@ begin
   Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
+// A hibernate or sleep schedule lives in the settings file; the background process that carried it out is gone with
+// the app, so the saved schedule goes too. Otherwise a reinstall before the next restart would pick it up again.
+procedure ClearSavedSchedule(const DataDir: String);
+var
+  Path: String;
+  Json: AnsiString;
+  Text: String;
+begin
+  Path := DataDir + '\Shutdown.settings.json';
+  if not LoadStringFromFile(Path, Json) then
+    Exit;
+  Text := String(Json);
+  if (StringChangeEx(Text, '"PendingAction": "Hibernate"', '"PendingAction": null', True) +
+    StringChangeEx(Text, '"PendingAction": "Sleep"', '"PendingAction": null', True)) = 0 then
+    Exit;
+  if not SaveStringToFile(Path, AnsiString(Text), False) then
+    Log('Saved schedule not cleared: ' + Path);
+end;
+
 // The files cannot be removed while the app runs, so close it before anything is removed or stop here.
 function InitializeUninstall: Boolean;
 begin
-  Result := CloseRunningApp(ExpandConstant('{app}\Shutdown.exe'));
+  Result := CloseRunningApp(ExpandConstant('{app}\Shutdown.exe'), False);
   if not Result then
     SuppressibleMsgBox(CustomMessage('InstallerCloseFailed'), mbError, MB_OK, IDOK);
 end;
@@ -651,6 +704,7 @@ begin
   if (CurUninstallStep = usUninstall) and not UninstallSilent then
   begin
     CancelPendingTimer(DataDir);
+    ClearSavedSchedule(DataDir);
     // Asked after the standard confirmation, which Inno Setup always shows; data stays unless the user opts in.
     DeleteAppData := MsgBox(CustomMessage('InstallerDeleteAppData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
   end;
