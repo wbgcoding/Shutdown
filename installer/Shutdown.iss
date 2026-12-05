@@ -521,20 +521,84 @@ begin
     Failed := True;
 end;
 
+function GetTickCount64: Int64;
+  external 'GetTickCount64@kernel32.dll stdcall';
+procedure GetSystemTimeAsFileTime(var Time: Int64);
+  external 'GetSystemTimeAsFileTime@kernel32.dll stdcall';
+
+// The number after "Key": in compact JSON text, -1 when it is missing.
+function JsonNumber(const Text, Key: String): Int64;
+var
+  P: Integer;
+  Digits: String;
+begin
+  Result := -1;
+  P := Pos('"' + Key + '":', Text);
+  if P = 0 then
+    Exit;
+  P := P + Length(Key) + 3;
+  Digits := '';
+  while (P <= Length(Text)) and (Text[P] >= '0') and (Text[P] <= '9') do
+  begin
+    Digits := Digits + Text[P];
+    P := P + 1;
+  end;
+  if Digits <> '' then
+    Result := StrToInt64Def(Digits, -1);
+end;
+
+// True when the settings file was last written before Windows started, so its schedule belongs to an earlier
+// session whose Windows timer is gone. Any save in this session drops such a schedule, so a newer file is current.
+function WrittenBeforeBoot(const Path: String): Boolean;
+var
+  Rec: TFindRec;
+  Written, NowTime, Boot: Int64;
+begin
+  Result := False;
+  if not FindFirst(Path, Rec) then
+    Exit;
+  try
+    Written := Int64(Rec.LastWriteTime.dwHighDateTime) * 4294967296 + Int64(Rec.LastWriteTime.dwLowDateTime);
+  finally
+    FindClose(Rec);
+  end;
+  GetSystemTimeAsFileTime(NowTime);
+  // File times count 100 ns steps, the uptime counts milliseconds.
+  Boot := NowTime - GetTickCount64 * 10000;
+  Result := Written < Boot;
+end;
+
 // Shutdown and restart run on the Windows timer. After an interactive uninstall nothing could cancel a pending one,
 // so it is cancelled here. A silent uninstall is skipped: setup runs it for an update, and the new version keeps the schedule.
+// A schedule from before a restart, or one whose time has passed, is not ours any more: cancelling then could stop
+// a shutdown or restart that another program (Windows Update, for example) has started since.
 procedure CancelPendingTimer(const DataDir: String);
 var
+  Path: String;
   Json: AnsiString;
   Text: String;
+  Due: Int64;
   ResultCode: Integer;
 begin
-  if not LoadStringFromFile(DataDir + '\Shutdown.settings.json', Json) then
+  Path := DataDir + '\Shutdown.settings.json';
+  if not LoadStringFromFile(Path, Json) then
     Exit;
   Text := String(Json);
   StringChangeEx(Text, ' ', '', True);
-  if (Pos('"PendingAction":"Shutdown"', Text) > 0) or (Pos('"PendingAction":"Restart"', Text) > 0) then
-    Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if (Pos('"PendingAction":"Shutdown"', Text) = 0) and (Pos('"PendingAction":"Restart"', Text) = 0) then
+    Exit;
+  Due := JsonNumber(Text, 'PendingDue');
+  if (Due >= 0) and (GetTickCount64 >= Due) then
+  begin
+    Log('Saved schedule is past its time, not cancelling');
+    Exit;
+  end;
+  if WrittenBeforeBoot(Path) then
+  begin
+    Log('Saved schedule is from before the last restart, not cancelling');
+    Exit;
+  end;
+  Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 // The files cannot be removed while the app runs, so close it before anything is removed or stop here.

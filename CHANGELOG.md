@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows Keep
 - Pasting a number with leading zeros, such as 00015, into the minutes field gives 15 instead of cutting it to 1.
 - A settings file from a newer version is kept as it is even when this version cannot read it, instead of being reset to defaults.
 - The start time in the log stays correct when the clock changes for daylight saving during startup.
+- Uninstalling no longer cancels a shutdown or restart that another program started, when the schedule saved by Shutdown is from before the last restart or already past its time.
 
 ## [1.3.0] - 2026-11-27
 
