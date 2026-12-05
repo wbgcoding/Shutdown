@@ -9,7 +9,8 @@ $project = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $project
 
 $languages = @{}
-foreach ($language in 'en', 'de') {
+$codes = 'en', 'de', 'es', 'pt', 'it', 'nl', 'pl', 'tr', 'ja', 'zh'
+foreach ($language in $codes) {
     $languages[$language] = @{}
     $resources = [xml](Get-Content -LiteralPath "src\Shutdown\Lang\$language.resx" -Encoding UTF8 -Raw)
     foreach ($entry in $resources.root.data) {
@@ -18,9 +19,11 @@ foreach ($language in 'en', 'de') {
         }
     }
 }
+# Console errors follow the Windows display language (any region), English otherwise.
 $messages = $languages['en']
-if ([Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'de') {
-    $messages = $languages['de']
+$display = [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
+if ($codes -contains $display) {
+    $messages = $languages[$display]
 }
 
 try {
@@ -53,7 +56,7 @@ try {
     $output = Join-Path $dist 'release'
     if ($LocalInstall) { $output = $dist }
     $strings = @('[CustomMessages]')
-    foreach ($language in 'en', 'de') {
+    foreach ($language in $codes) {
         foreach ($key in ($languages[$language].Keys | Sort-Object)) {
             $strings += "$language.$key=$($languages[$language][$key])"
         }
