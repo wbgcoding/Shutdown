@@ -207,21 +207,25 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+            <!-- One filled shape without an outline: a same-coloured outline around the fill leaves a dark
+                 seam inside the rounded corners at display scales above 100 %. The content keeps the outline's
+                 1-unit space so the size does not change when the disabled state adds one. -->
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource ControlBorder}"
+                    BorderThickness="0" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter x:Name="Content" Margin="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHover}"/>
-                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentHover}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DisabledFill}"/>
-                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ControlBorder}"/>
+                <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
+                <Setter TargetName="Content" Property="Margin" Value="0"/>
                 <Setter Property="Foreground" Value="{DynamicResource Disabled}"/>
               </Trigger>
             </ControlTemplate.Triggers>
