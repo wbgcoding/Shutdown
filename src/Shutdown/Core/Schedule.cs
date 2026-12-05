@@ -81,11 +81,16 @@ namespace Shutdown.Core
         {
             if (action == PowerAction.Sleep) throw new ArgumentException("Sleep cannot run through shutdown.exe.", nameof(action));
             if (action == PowerAction.Hibernate) return "/h /f";
+            return (action == PowerAction.Restart ? "/r" : "/s") + " /f /t " + seconds + " /c \"" + CleanComment(comment) + "\"";
+        }
+
+        /// <summary>The notice text Windows shows: no quotes, at most 512 characters, no trailing backslash.</summary>
+        public static string CleanComment(string comment)
+        {
             const int maxCommentLength = 512;
             comment = (comment ?? "").Replace("\"", "");
             if (comment.Length > maxCommentLength) comment = comment.Substring(0, maxCommentLength);
-            comment = comment.TrimEnd('\\');
-            return (action == PowerAction.Restart ? "/r" : "/s") + " /f /t " + seconds + " /c \"" + comment + "\"";
+            return comment.TrimEnd('\\');
         }
 
         public const string AbortArgs = "/a";

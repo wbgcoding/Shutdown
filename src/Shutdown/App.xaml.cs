@@ -173,7 +173,12 @@ namespace Shutdown
                 if (args.Length == 0 || running.HasValue || DateTime.UtcNow >= deadline)
                 {
                     _activate.Set();
-                    if (_ack.WaitOne(AckTimeout)) return CommandNotDeliveredExitCode;
+                    if (_ack.WaitOne(AckTimeout))
+                    {
+                        // A start that only brings the running window forward; logged so a missing window can be traced.
+                        Log.Write("handed over to the running window, pid " + runningPid);
+                        return CommandNotDeliveredExitCode;
+                    }
                 }
                 if (TryOwnMutex(_mutex, RetryWait)) break;
                 if (DateTime.UtcNow > deadline)

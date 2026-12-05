@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace Shutdown.Core
 {
@@ -11,7 +12,17 @@ namespace Shutdown.Core
         int Run(string args);
     }
 
-    public sealed class ShutdownRunner : IShutdownRunner
+    /// <summary>
+    /// Moves a pending shutdown or restart timer to a new time without aborting it first. An abort makes Windows
+    /// show a "cancelled" notice, so a change of time would otherwise show two notices.
+    /// </summary>
+    public interface IShutdownOverride
+    {
+        /// <summary>Returns 0 when the new timer replaced the old one, else a Win32 error code.</summary>
+        int Override(PowerAction action, int seconds, string comment);
+    }
+
+    public sealed class ShutdownRunner : IShutdownRunner, IShutdownOverride
     {
         // Win32 codes shutdown.exe returns.
         public const int ErrorAccessDenied = 5;
@@ -24,6 +35,13 @@ namespace Shutdown.Core
 
         /// <summary>Set by the test suite so no test can ever shut the machine down.</summary>
         public static bool BlockedForTests { get; set; }
+
+        public int Override(PowerAction action, int seconds, string comment)
+        {
+            if (BlockedForTests) throw new InvalidOperationException("Shutdown override is blocked in tests: " + action);
+            if (Schedule.IsAppTimed(action)) throw new ArgumentException("Only shutdown and restart have a Windows timer.", nameof(action));
+            return NativeShutdown.Override(action, seconds, Schedule.CleanComment(comment));
+        }
 
         public int Run(string args)
         {
@@ -51,6 +69,65 @@ namespace Shutdown.Core
             {
                 throw new RunnerException(ExePath, ex);
             }
+        }
+    }
+
+    static class NativeShutdown
+    {
+        const uint ShutdownForceOthers = 0x1;
+        const uint ShutdownRestart = 0x4;
+        const uint ShutdownPowerOff = 0x8;
+        // Lets a new call replace a pending timer; without it Windows answers ERROR_SHUTDOWN_IS_SCHEDULED (1190).
+        const uint ShutdownGraceOverride = 0x20;
+        // SHTDN_REASON_FLAG_PLANNED | SHTDN_REASON_MAJOR_OTHER, as logged for a planned shutdown.
+        const uint ReasonPlannedOther = 0x80000000;
+
+        const uint TokenAdjustPrivileges = 0x20;
+        const uint TokenQuery = 0x8;
+        const uint SePrivilegeEnabled = 0x2;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Luid { public uint Low; public int High; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct TokenPrivileges { public uint Count; public Luid Luid; public uint Attributes; }
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern uint InitiateShutdownW(string machine, string message, uint gracePeriod, uint flags, uint reason);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool LookupPrivilegeValueW(string system, string name, out Luid luid);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TokenPrivileges state, uint length, IntPtr previous, IntPtr returnLength);
+
+        [DllImport("kernel32.dll")]
+        static extern IntPtr GetCurrentProcess();
+
+        [DllImport("kernel32.dll")]
+        static extern bool CloseHandle(IntPtr handle);
+
+        public static int Override(PowerAction action, int seconds, string comment)
+        {
+            EnableShutdownPrivilege();
+            uint flags = ShutdownForceOthers | ShutdownGraceOverride | (action == PowerAction.Restart ? ShutdownRestart : ShutdownPowerOff);
+            return (int)InitiateShutdownW(null, comment, (uint)seconds, flags, ReasonPlannedOther);
+        }
+
+        // shutdown.exe enables the privilege for itself; a direct call has to do the same. Standard users hold it.
+        static void EnableShutdownPrivilege()
+        {
+            if (!OpenProcessToken(GetCurrentProcess(), TokenAdjustPrivileges | TokenQuery, out IntPtr token)) return;
+            try
+            {
+                if (!LookupPrivilegeValueW(null, "SeShutdownPrivilege", out Luid luid)) return;
+                var state = new TokenPrivileges { Count = 1, Luid = luid, Attributes = SePrivilegeEnabled };
+                AdjustTokenPrivileges(token, false, ref state, 0, IntPtr.Zero, IntPtr.Zero);
+            }
+            finally { CloseHandle(token); }
         }
     }
 
