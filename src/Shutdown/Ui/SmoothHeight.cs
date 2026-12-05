@@ -22,13 +22,20 @@ namespace Shutdown.Ui
             "ShownHeight", typeof(double), typeof(SmoothHeight),
             new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-        static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(260));
-        static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(220));
-        static readonly IEasingFunction Ease = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
-        const double RiseDistance = 6;
+        // A quick start that settles softly, close to the Windows "decelerate" curve.
+        static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(340));
+        static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(300));
+        static readonly IEasingFunction Ease = Frozen.Of(new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6 });
+        const double RiseDistance = 8;
 
         /// <summary>Off in tests that need the final layout at once.</summary>
         internal static bool Animations = true;
+
+        /// <summary>A move starts: the old and the new height. The window can make room at once instead of resizing every frame.</summary>
+        public event Action<double, double> Moving;
+
+        /// <summary>The last move has ended and the height follows the content again.</summary>
+        public event EventHandler Settled;
 
         double _target = double.NaN;
         readonly TranslateTransform _rise = new TranslateTransform();
@@ -66,10 +73,12 @@ namespace Shutdown.Ui
                         if (ShownHeight != _target) return;
                         BeginAnimation(ShownHeightProperty, null);
                         ClipToBounds = false;
+                        Settled?.Invoke(this, EventArgs.Empty);
                     };
                     // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
                     ClipToBounds = true;
                     BeginAnimation(ShownHeightProperty, grow);
+                    Moving?.Invoke(from, desired.Height);
                 }
                 else
                 {

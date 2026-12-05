@@ -541,11 +541,11 @@ namespace Shutdown.Tests
 
         [Theory]
         [InlineData("en", "Shutdown", "Schedule shutdown", "")]
-        [InlineData("en", "Restart", "Schedule restart", "")]
-        [InlineData("en", "Hibernate", "Schedule hibernation", "")]
-        [InlineData("en", "Sleep", "Schedule sleep", "\uE945")]
+        [InlineData("en", "Restart", "Schedule restart", "")]
+        [InlineData("en", "Hibernate", "Schedule hibernation", "")]
+        [InlineData("en", "Sleep", "Schedule sleep", "\uE708")]
         [InlineData("de", "Shutdown", "Herunterfahren planen", "")]
-        [InlineData("de", "Sleep", "Energie sparen planen", "\uE945")]
+        [InlineData("de", "Sleep", "Energie sparen planen", "\uE708")]
         public void Start_button_follows_the_action_and_language(string lang, string action, string text, string icon) => Sta.Run(() =>
         {
             var w = Make();
@@ -585,7 +585,7 @@ namespace Shutdown.Tests
 
             Assert.Equal("Reschedule", w.StartText.Text);
             Assert.Equal("Reschedule: Restart", AutomationProperties.GetName(w.StartButton));
-            Assert.Equal("\uE72C", w.StartIcon.Text);
+            Assert.Equal("\uE777", w.StartIcon.Text);
             Assert.Equal(Visibility.Visible, w.StartIcon.Visibility);
 
             Loc.I.Apply("de");
@@ -898,7 +898,7 @@ namespace Shutdown.Tests
             var w = Make();
             w.ModeAt.IsChecked = true;
             w.AtHour.Value = 11;
-            // 12:00:00 now: 12:01 is the first minute with the full one-minute lead.
+            // 12:00:00 now: the next minute on the clock, 12:01, is the earliest.
             Assert.Equal(Loc.I.DateText(_now.Date), w.DateLabel.Text);
             Assert.Equal(12, w.AtHour.Value);
             Assert.Equal(1, w.AtMinute.Value);
@@ -914,7 +914,7 @@ namespace Shutdown.Tests
             w.ModeAt.IsChecked = true;
             w.AtHour.Value = 12;
             w.AtMinute.Value = 5;
-            _now = new DateTime(2026, 10, 16, 12, 4, 30, DateTimeKind.Local);
+            _now = new DateTime(2026, 10, 16, 12, 4, 45, DateTimeKind.Local);
             w.OnTick();
             Assert.Equal(12, w.AtHour.Value);
             Assert.Equal(6, w.AtMinute.Value);
@@ -924,12 +924,13 @@ namespace Shutdown.Tests
         [Fact]
         public void The_earliest_minute_crosses_midnight_with_the_date() => Sta.Run(() =>
         {
-            _now = new DateTime(2026, 10, 16, 23, 59, 30, DateTimeKind.Local);
+            _now = new DateTime(2026, 10, 16, 23, 59, 50, DateTimeKind.Local);
             var w = Make();
             w.ModeAt.IsChecked = true;
-            // Today at the default 01:00 has passed: the earliest valid minute is just after midnight.
+            // Today at the default 01:00 has passed: the earliest valid minute is after midnight.
             Click(ById<Button>(w, "Today"));
             Assert.Equal(Loc.I.DateText(new DateTime(2026, 10, 17)), w.DateLabel.Text);
+            // 00:00 is only 10 s away, under the lead: 00:01 is the earliest.
             Assert.Equal(0, w.AtHour.Value);
             Assert.Equal(1, w.AtMinute.Value);
             Assert.True(w.StartButton.IsEnabled);

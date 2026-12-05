@@ -63,7 +63,7 @@
                          AutomationProperties.HelpText="{Binding [TipRestart], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ActRestart], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE72C;" FontSize="13" Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE777;" FontSize="13" Margin="0,0,5,0"/>
                 <TextBlock Text="{Binding [ActRestart], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
@@ -85,7 +85,7 @@
                   </Style>
                 </RadioButton.Style>
                 <StackPanel Orientation="Horizontal">
-                  <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE708;" FontSize="13" Margin="0,0,5,0"/>
+                  <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE823;" FontSize="13" Margin="0,0,5,0"/>
                   <TextBlock Text="{Binding [ActHibernate], Source={x:Static core:Loc.I}}"/>
                 </StackPanel>
               </RadioButton>
@@ -129,7 +129,7 @@
                   </Style>
                 </RadioButton.Style>
                 <StackPanel Orientation="Horizontal">
-                  <ui:IconGlyph x:Name="SleepIcon" Style="{StaticResource Icon}" Text="&#xE945;" FontSize="13" Margin="0,0,5,0"/>
+                  <ui:IconGlyph x:Name="SleepIcon" Style="{StaticResource Icon}" Text="&#xE708;" FontSize="13" Margin="0,0,5,0"/>
                   <TextBlock Text="{Binding [ActSleep], Source={x:Static core:Loc.I}}"/>
                 </StackPanel>
               </RadioButton>

@@ -87,6 +87,8 @@ namespace Shutdown
             _runner = runner;
             _suspendRunner = suspendRunner;
             InitializeComponent();
+            ModeArea.Moving += OnModeAreaMoving;
+            ModeArea.Settled += OnModeAreaSettled;
 
             InitializeAction(settings.Action);
             (settings.Mode == nameof(TimeMode.At) ? ModeAt : ModeCountdown).IsChecked = true;
@@ -297,8 +299,8 @@ namespace Shutdown
 
             var (startKey, actionKey, icon) = action switch
             {
-                PowerAction.Restart => ("StartRestart", "ActRestart", "\uE72C"),
-                PowerAction.Hibernate => ("StartHibernate", "ActHibernate", "\uE708"),
+                PowerAction.Restart => ("StartRestart", "ActRestart", "\uE777"),
+                PowerAction.Hibernate => ("StartHibernate", "ActHibernate", "\uE823"),
                 PowerAction.Sleep => ("StartSleep", "ActSleep", SleepIcon.Text),
                 _ => ("StartShutdown", "ActShutdown", "")
             };
@@ -329,6 +331,28 @@ namespace Shutdown
         }
 
         bool _keepingAhead;
+        bool _heldHeight;
+
+        // Growing the window every frame makes Windows paint the new strip black for a moment and stutters:
+        // the window takes its new height at once and the rows slide into the room. Shrinking keeps following
+        // the content, since a smaller window uncovers nothing.
+        void OnModeAreaMoving(double from, double to)
+        {
+            if (to <= from || WindowState != WindowState.Normal) return;
+            if (!_heldHeight)
+            {
+                _heldHeight = true;
+                SizeToContent = SizeToContent.Manual;
+            }
+            Height = ActualHeight + (to - from);
+        }
+
+        void OnModeAreaSettled(object sender, EventArgs e)
+        {
+            if (!_heldHeight) return;
+            _heldHeight = false;
+            SizeToContent = SizeToContent.Height;
+        }
         TimeMode? _shownMode;
 
         /// <summary>
@@ -340,7 +364,7 @@ namespace Shutdown
             if (_keepingAhead) return;
             var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
             if (r.Ok || (r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
-            var earliest = now.AddSeconds(Schedule.MinCountdownSeconds);
+            var earliest = now.AddSeconds(Schedule.MinTargetLeadSeconds);
             earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
             // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
             for (int i = 0; i < 120 && !Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now).Ok; i++)
