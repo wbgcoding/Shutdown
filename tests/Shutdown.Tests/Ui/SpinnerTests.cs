@@ -432,6 +432,26 @@ namespace Shutdown.Tests
             Assert.Equal(3, Make().Box.MaxLength);
         });
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(-1)]
+        public void Rolling_to_a_value_sets_it_and_its_text_at_once_and_clamps(int direction) => Sta.Run(() =>
+        {
+            var s = Make(0, 59);
+            int changes = 0;
+            s.ValueChanged += (a, b) => changes++;
+            s.RollTo(42, direction);
+            Assert.Equal(42, s.Value);
+            Assert.Equal("42", s.Box.Text);
+            Assert.Equal(1, changes);
+            s.RollTo(99, direction);
+            Assert.Equal(59, s.Value);
+            Assert.Equal("59", s.Box.Text);
+            // The same value again is no change.
+            s.RollTo(59, direction);
+            Assert.Equal(2, changes);
+        });
+
         [Fact]
         public void Holding_an_arrow_repeats_faster_and_faster() => Sta.Run(() =>
         {

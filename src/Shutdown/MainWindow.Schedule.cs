@@ -6,58 +6,11 @@ namespace Shutdown
 {
     public partial class MainWindow
     {
-        void OnExtend15(object sender, RoutedEventArgs e) => Extend(TimeSpan.FromMinutes(15));
-
-        void OnExtend60(object sender, RoutedEventArgs e) => Extend(TimeSpan.FromHours(1));
-
-        void Extend(TimeSpan span)
-        {
-            var pending = _pending;
-            if (pending == null) return;
-
-            var targetUtc = pending.TargetUtc + span;
-            ScheduleResult ComputeExtension()
-            {
-                double seconds = (targetUtc - NowUtc()).TotalSeconds;
-                if (seconds > Schedule.MaxSeconds) return ScheduleResult.Invalid("ErrTooLong");
-                // Windows can leave a pending card visible past its target.
-                if (!pending.AppTimed && seconds <= 0) return ScheduleResult.Invalid("ErrPast");
-                return ScheduleResult.Valid(targetUtc, (int)Math.Ceiling(seconds));
-            }
-
-            var result = ComputeExtension();
-            if (!result.Ok)
-            {
-                ShowError(result.ErrorKey, null, false);
-                return;
-            }
-
-            if (pending.AppTimed)
-            {
-                // The runner reads the new target from the settings when the old one comes up.
-                HideMessage();
-                var oldDue = _settings.PendingDue;
-                _settings.PendingDue = (long)(pending.Due + span).TotalMilliseconds;
-                if (!Persist())
-                {
-                    _settings.PendingDue = oldDue;
-                    ShowError("ErrRunnerStart", null, true);
-                    return;
-                }
-                pending.TargetUtc = targetUtc;
-                pending.Due += span;
-                pending.Total += span;
-                ResetLastMinuteWarning();
-                UpdateUi();
-                return;
-            }
-
-            ReplaceSchedule(pending.Action, ComputeExtension, pending.Total + span);
-        }
-
         void ReplaceSchedule(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total = null)
         {
+            DropAdjust();
             HideMessage();
+            if (TryOverride(action, compute, total)) return;
             if (!TryRun(Schedule.AbortArgs, out int abortCode)) return;
             if (!AbortSucceeded(abortCode))
             {
@@ -103,6 +56,41 @@ namespace Shutdown
         }
 
         /// <summary>
+        /// A pending Windows timer is moved to the new time in one call, without the abort that makes Windows show
+        /// a "cancelled" notice. Only shutdown or restart onto shutdown or restart; anything else, or a failed call,
+        /// returns false and the caller aborts and schedules anew.
+        /// </summary>
+        bool TryOverride(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total)
+        {
+            if (_pending == null || _pending.AppTimed || Schedule.IsAppTimed(action) || !(_runner is IShutdownOverride over)) return false;
+            var result = compute();
+            if (!result.Ok) return false;
+            int code;
+            try { code = over.Override(action, result.Seconds, Loc.I["ShutdownComment"]); }
+            catch (Exception ex) when (!(ex is InvalidOperationException) || !ShutdownRunner.BlockedForTests)
+            {
+                Log.Write("shutdown override failed", ex);
+                return false;
+            }
+            Log.Write("shutdown override " + action + " " + result.Seconds + " -> " + code);
+            if (code != 0) return false;
+
+            var remaining = result.TargetUtc - NowUtc();
+            _pending = new Pending
+            {
+                Action = action,
+                TargetUtc = result.TargetUtc,
+                Due = Uptime() + remaining,
+                Total = total ?? remaining,
+                AppTimed = false
+            };
+            StoredSchedule.Store(_settings, action, _pending.Due, BootMarker());
+            if (!Persist() && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
+            UpdateUi();
+            return true;
+        }
+
+        /// <summary>
         /// Starts the runner for the schedule just stored. Without a saved schedule or a runner nothing would run it,
         /// so the schedule is dropped again and the error says so.
         /// </summary>
@@ -124,11 +112,21 @@ namespace Shutdown
         Pending RestorePending(Settings settings)
         {
             var stored = StoredSchedule.Read(settings, BootMarker);
-            if (stored == null) return null;
+            if (stored == null)
+            {
+                // Every silent way a saved schedule can vanish leaves a line, so a missing card can be traced.
+                if (settings?.PendingDue != null)
+                    Log.Write("pending " + settings.PendingAction + " not restored: boot " + settings.PendingBoot + " now " + BootMarker());
+                return null;
+            }
 
             var uptime = Uptime();
             double remainingMs = stored.Due.TotalMilliseconds - uptime.TotalMilliseconds;
-            if (remainingMs <= 0 || remainingMs > Schedule.MaxSeconds * 1000d) return null;
+            if (remainingMs <= 0 || remainingMs > Schedule.MaxSeconds * 1000d)
+            {
+                Log.Write("pending " + stored.Action + " not restored: " + (long)remainingMs + " ms left");
+                return null;
+            }
 
             // Hibernate and sleep only count while their runner process waits for them.
             bool appTimed = Schedule.IsAppTimed(stored.Action);

@@ -113,10 +113,12 @@ namespace Shutdown.Tests
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void An_unavailable_action_has_a_disabled_segment_and_an_enabled_info_badge(bool sleep, bool allowed) => Sta.Run(() =>
+        public void An_unavailable_action_is_disabled_and_hidden_without_an_info_badge(bool sleep, bool allowed) => Sta.Run(() =>
         {
             var previousHibernate = MainWindow.HibernateAllowed;
             var previousSleep = MainWindow.SleepAllowed;
+            MainWindow.HibernateAllowed = () => true;
+            MainWindow.SleepAllowed = () => true;
             if (sleep) MainWindow.SleepAllowed = () => allowed;
             else MainWindow.HibernateAllowed = () => allowed;
             try
@@ -124,31 +126,90 @@ namespace Shutdown.Tests
                 string action = sleep ? "Sleep" : "Hibernate";
                 var w = Make(new Settings { Action = action });
                 var segment = sleep ? w.ActSleep : w.ActHibernate;
-                var info = ById<Button>(w, action + "Info");
                 Assert.Equal(allowed, segment.IsEnabled);
+                Assert.Equal(allowed ? Visibility.Visible : Visibility.Collapsed, segment.Visibility);
                 Assert.Equal(allowed, segment.IsChecked == true);
                 Assert.Equal(!allowed, w.ActShutdown.IsChecked == true);
-                string help = Loc.I[allowed ? "Tip" + action : action + "Unavailable"];
+                // The tip is the plain action text in both states; the unavailable text is only for command errors.
+                string help = Loc.I["Tip" + action];
                 Assert.Equal(help, segment.ToolTip);
                 Assert.Equal(help, AutomationProperties.GetHelpText(segment));
-                Assert.Equal(allowed ? Visibility.Collapsed : Visibility.Visible, info.Visibility);
-                if (allowed) return;
+                Assert.DoesNotContain(Walk(w), d => AutomationProperties.GetAutomationId(d) is string id && id.EndsWith("Info") && id.StartsWith(action));
+            }
+            finally
+            {
+                MainWindow.HibernateAllowed = previousHibernate;
+                MainWindow.SleepAllowed = previousSleep;
+            }
+        });
 
-                Assert.True(ToolTipService.GetShowOnDisabled(segment));
-                Assert.True(info.IsEnabled);
-                Assert.True(info.Focusable);
-                Assert.True(info.IsTabStop);
-                Assert.Equal(help, AutomationProperties.GetName(info));
-                Assert.True(info.Width >= 24 && info.Height >= 24);
-                var tip = Assert.IsType<ToolTip>(info.ToolTip);
-                Assert.Equal(help, tip.Content);
+        [Fact]
+        public void The_mode_area_clip_includes_the_card_padding_overhang() => Sta.Run(() =>
+        {
+            var w = Make();
+            var overhang = w.ModeArea.ClipOverhang;
+            Assert.Equal(new Thickness(12, 0, 12, 10), overhang);
+            var rect = w.ModeArea.ClipRect(new Size(200, 80));
+            Assert.Equal(new Rect(-12, 0, 224, 90), rect);
+            Assert.Equal(new Rect(0, 0, 50, 20), new SmoothHeight().ClipRect(new Size(50, 20)));
+        });
 
-                try
-                {
-                    Click(info);
-                    Assert.True(tip.IsOpen);
-                }
-                finally { tip.IsOpen = false; }
+        static (int Row, int Column, int Span) Cell(UIElement e) => (Grid.GetRow(e), Grid.GetColumn(e), Grid.GetColumnSpan(e));
+
+        [Theory]
+        [InlineData(false, "Hibernate")]
+        [InlineData(true, "Sleep")]
+        [InlineData(false, "Sleep")]
+        [InlineData(true, "Hibernate")]
+        public void One_hidden_action_leaves_three_and_the_last_spans_both_columns(bool hideSleep, string stored) => Sta.Run(() =>
+        {
+            var previousHibernate = MainWindow.HibernateAllowed;
+            var previousSleep = MainWindow.SleepAllowed;
+            MainWindow.HibernateAllowed = () => hideSleep;
+            MainWindow.SleepAllowed = () => !hideSleep;
+            try
+            {
+                var w = Make(new Settings { Action = stored });
+                var grid = Assert.IsType<Grid>(w.ActShutdown.Parent);
+                Assert.Same(grid, w.ActionGrid);
+                var hidden = hideSleep ? w.ActSleep : w.ActHibernate;
+                var shown = hideSleep ? w.ActHibernate : w.ActSleep;
+                Assert.Equal(Visibility.Collapsed, hidden.Visibility);
+                Assert.False(hidden.IsEnabled);
+                Assert.Equal(3, grid.Children.Cast<UIElement>().Count(c => c.Visibility == Visibility.Visible));
+                Assert.Equal((0, 0, 1), Cell(w.ActShutdown));
+                Assert.Equal((0, 1, 1), Cell(w.ActRestart));
+                Assert.Equal((1, 0, 2), Cell(shown));
+                // A stored action that is not offered falls back to Shutdown.
+                bool storedHidden = stored == (hideSleep ? "Sleep" : "Hibernate");
+                Assert.Equal(storedHidden, w.ActShutdown.IsChecked == true);
+                Assert.Equal(!storedHidden, shown.IsChecked == true);
+            }
+            finally
+            {
+                MainWindow.HibernateAllowed = previousHibernate;
+                MainWindow.SleepAllowed = previousSleep;
+            }
+        });
+
+        [Fact]
+        public void Both_actions_hidden_leave_shutdown_and_restart_on_one_row() => Sta.Run(() =>
+        {
+            var previousHibernate = MainWindow.HibernateAllowed;
+            var previousSleep = MainWindow.SleepAllowed;
+            MainWindow.HibernateAllowed = () => false;
+            MainWindow.SleepAllowed = () => false;
+            try
+            {
+                var w = Make(new Settings { Action = "Hibernate" });
+                Assert.Equal(Visibility.Collapsed, w.ActHibernate.Visibility);
+                Assert.Equal(Visibility.Collapsed, w.ActSleep.Visibility);
+                Assert.Equal((0, 0, 1), Cell(w.ActShutdown));
+                Assert.Equal((0, 1, 1), Cell(w.ActRestart));
+                Assert.True(w.ActShutdown.IsChecked == true);
+                LayOut(w);
+                // The row below is empty: the card is not taller than the two actions need.
+                Assert.Equal(w.ActShutdown.ActualHeight, w.ActionGrid.ActualHeight, 1);
             }
             finally
             {
@@ -166,21 +227,24 @@ namespace Shutdown.Tests
             Loc.I.Apply("de");
             w.ActHibernate.IsEnabled = available;
             w.ActSleep.IsEnabled = available;
+            w.ActHibernate.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+            w.ActSleep.Visibility = w.ActHibernate.Visibility;
             if (available) w.ActSleep.IsChecked = true;
 
-            var row = Assert.IsType<UniformGrid>(w.ActShutdown.Parent);
-            Assert.Equal(2, row.Rows);
-            Assert.Equal(2, row.Columns);
+            var row = Assert.IsType<Grid>(w.ActShutdown.Parent);
+            Assert.Equal(2, row.ColumnDefinitions.Count);
+            Assert.Equal(2, row.RowDefinitions.Count);
             Assert.Equal(4, row.Children.Count);
             var root = Assert.IsAssignableFrom<FrameworkElement>(w.Content);
             double clientWidth = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
             root.Measure(new Size(clientWidth, double.PositiveInfinity));
             root.Arrange(new Rect(0, 0, clientWidth, root.DesiredSize.Height));
-            double cellWidth = row.ActualWidth / row.Columns;
+            double cellWidth = row.ActualWidth / row.ColumnDefinitions.Count;
 
             double widest = 0;
             foreach (UIElement segment in row.Children)
             {
+                if (segment.Visibility != Visibility.Visible) continue;
                 segment.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 widest = Math.Max(widest, segment.DesiredSize.Width);
             }
@@ -507,13 +571,11 @@ namespace Shutdown.Tests
             AssertHelp(w.ActRestart, restart);
             AssertHelp(w.ModeCountdown, countdown);
             AssertHelp(w.ModeAt, at);
-            AssertHelp(w.ActHibernate, w.ActHibernate.IsEnabled ? hibernate : hibernateUnavailable);
-
-            w.ActHibernate.IsEnabled = true;
+            // The tip is the same whether or not the PC offers the action; an unavailable one is hidden instead.
             AssertHelp(w.ActHibernate, hibernate);
             w.ActHibernate.IsEnabled = false;
-            AssertHelp(w.ActHibernate, hibernateUnavailable);
-            Assert.True(ToolTipService.GetShowOnDisabled(w.ActHibernate));
+            AssertHelp(w.ActHibernate, hibernate);
+            Assert.Equal(hibernateUnavailable, Loc.I["HibernateUnavailable"]);
         });
 
         [Fact]
@@ -726,13 +788,18 @@ namespace Shutdown.Tests
                 typeof(Window).GetMethod("OnActivated", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(w, new object[] { EventArgs.Empty });
                 Assert.False(segment.IsEnabled);
+                Assert.Equal(Visibility.Collapsed, segment.Visibility);
                 Assert.True(w.ActShutdown.IsChecked == true);
+                Assert.Equal((1, 0, 2), Cell(sleep ? w.ActHibernate : w.ActSleep));
 
                 MainWindow.HibernateAllowed = () => true;
                 MainWindow.SleepAllowed = () => true;
                 typeof(Window).GetMethod("OnActivated", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(w, new object[] { EventArgs.Empty });
                 Assert.True(segment.IsEnabled);
+                Assert.Equal(Visibility.Visible, segment.Visibility);
+                Assert.Equal((1, 0, 1), Cell(w.ActHibernate));
+                Assert.Equal((1, 1, 1), Cell(w.ActSleep));
                 Assert.True(w.ActShutdown.IsChecked == true);
             }
             finally
@@ -1075,7 +1142,7 @@ namespace Shutdown.Tests
         public void The_window_has_the_documented_ids() => Sta.Run(() =>
         {
             var w = Make();
-            foreach (var id in new[] { "ActShutdown", "ActRestart", "ActHibernate", "ActSleep", "SleepInfo", "ModeCountdown", "ModeAt", "Start", "Abort",
+            foreach (var id in new[] { "ActShutdown", "ActRestart", "ActHibernate", "ActSleep", "ModeCountdown", "ModeAt", "Start", "Abort",
                 "PrevDay", "NextDay", "Today", "Tomorrow", "DurHours", "DurHoursUp", "DurHoursDown", "DurMinutes",
                 "AtHour", "AtMinute", "ResultText", "PendingCard", "PendingClock", "MessageCard", "MessageText",
                 "CopyMessage", "OpenLog", "DismissMessage" })

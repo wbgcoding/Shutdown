@@ -175,6 +175,7 @@ namespace Shutdown.Tests
             w.OnTick();
             Assert.Equal(25d / 30, w.TaskbarItemInfo.ProgressValue, 8);
             Click(w.Extend15Button);
+            w.CommitAdjust();
 
             Assert.Equal(new[] { "/a", "/s /f /t 2400 /c \"Scheduled with the Shutdown app.\"" }, _runner.Calls);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
@@ -194,6 +195,7 @@ namespace Shutdown.Tests
             var w = Make(s);
             var oldTime = w.PendingWhen.Text;
             Click(w.Extend15Button);
+            w.CommitAdjust();
 
             Assert.Empty(_runner.Calls);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
@@ -209,6 +211,7 @@ namespace Shutdown.Tests
             var w = Make(s);
             _runner.Result = a => ShutdownRunner.ErrorAccessDenied;
             Click(w.Extend15Button);
+            w.CommitAdjust();
 
             Assert.Equal(new[] { "/a" }, _runner.Calls);
             Assert.Equal("0:30:00", w.PendingClock.Text);
@@ -686,6 +689,225 @@ namespace Shutdown.Tests
             Assert.Equal("Sleep", _store.Load().PendingAction);
         });
 
+        Settings WindowsPending(double minutes) =>
+            new Settings { PendingAction = "Shutdown", PendingDue = Due(minutes), PendingBoot = Marker };
+
+        static string TimerArgs(int seconds) => $"/s /f /t {seconds} /c \"Scheduled with the Shutdown app.\"";
+
+        static void RightClick(Button b) =>
+            b.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = UIElement.MouseRightButtonUpEvent });
+
+        [Fact]
+        public void Several_extend_clicks_show_at_once_and_hand_over_one_replacement_with_the_summed_time() => Sta.Run(() =>
+        {
+            var s = WindowsPending(30);
+            var w = Make(s);
+            Click(w.Extend15Button);
+            Click(w.Extend15Button);
+            Click(w.Extend60Button);
+
+            // The card follows every click; Windows and the settings are not touched yet.
+            Assert.Equal("2:00:00", w.PendingClock.Text);
+            Assert.Equal("Today at " + Loc.I.TimeText(_now.AddHours(2)), w.PendingWhen.Text);
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(Due(30), s.PendingDue);
+
+            w.CommitAdjust();
+            Assert.Equal(new[] { "/a", TimerArgs(7200) }, _runner.Calls);
+            Assert.Equal("2:00:00", w.PendingClock.Text);
+            Assert.Equal(Due(120), s.PendingDue);
+
+            // Nothing is left to hand over.
+            w.CommitAdjust();
+            Assert.Equal(2, _runner.Calls.Count);
+        });
+
+        [Theory]
+        [InlineData(false, 30, "0:15:00", 900)]
+        [InlineData(true, 30, "0:05:00", 300)]
+        [InlineData(false, 7, "0:05:00", 300)]
+        [InlineData(false, 5, "0:05:00", 0)]
+        [InlineData(true, 4, "0:04:00", 0)]
+        public void Right_click_takes_time_off_but_never_below_five_minutes_left(bool hour, double minutesLeft, string clock, int seconds) => Sta.Run(() =>
+        {
+            var s = WindowsPending(minutesLeft);
+            var w = Make(s);
+            RightClick(hour ? w.Extend60Button : w.Extend15Button);
+
+            Assert.Equal(clock, w.PendingClock.Text);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            w.CommitAdjust();
+            if (seconds == 0)
+            {
+                // Already at or below the floor: nothing changes and nothing is sent.
+                Assert.Empty(_runner.Calls);
+                Assert.Equal(Due(minutesLeft), s.PendingDue);
+            }
+            else
+            {
+                Assert.Equal(new[] { "/a", TimerArgs(seconds) }, _runner.Calls);
+                Assert.Equal(Due(seconds / 60d), s.PendingDue);
+            }
+        });
+
+        [Fact]
+        public void Repeated_right_clicks_stop_at_five_minutes_and_send_one_replacement() => Sta.Run(() =>
+        {
+            var w = Make(WindowsPending(90));
+            RightClick(w.Extend60Button);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            RightClick(w.Extend60Button);
+            Assert.Equal("0:05:00", w.PendingClock.Text);
+            RightClick(w.Extend15Button);
+            RightClick(w.Extend60Button);
+            Assert.Equal("0:05:00", w.PendingClock.Text);
+
+            w.CommitAdjust();
+            Assert.Equal(new[] { "/a", TimerArgs(300) }, _runner.Calls);
+        });
+
+        [Fact]
+        public void Left_and_right_clicks_that_cancel_out_hand_nothing_over() => Sta.Run(() =>
+        {
+            var s = WindowsPending(30);
+            var w = Make(s);
+            Click(w.Extend15Button);
+            RightClick(w.Extend15Button);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            w.CommitAdjust();
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(Due(30), s.PendingDue);
+        });
+
+        [Fact]
+        public void An_extend_click_shows_the_new_title_and_progress_before_it_is_handed_over() => Sta.Run(() =>
+        {
+            var w = Make(WindowsPending(30));
+            Click(w.Extend60Button);
+            Assert.Equal("1:30:00", w.PendingClock.Text);
+            Assert.Equal("Shut down: 1:30:00", w.Title);
+            Assert.Equal(1d, w.TaskbarItemInfo.ProgressValue, 8);
+            Assert.Empty(_runner.Calls);
+        });
+
+        [Fact]
+        public void A_target_within_fifteen_seconds_is_handed_over_without_waiting() => Sta.Run(() =>
+        {
+            var w = Make(WindowsPending(0.2));
+            Click(w.Extend15Button);
+            Assert.Equal(new[] { "/a", TimerArgs(912) }, _runner.Calls);
+            w.CommitAdjust();
+            Assert.Equal(2, _runner.Calls.Count);
+        });
+
+        [Fact]
+        public void Abort_drops_an_unsent_change() => Sta.Run(() =>
+        {
+            var w = Make(WindowsPending(30));
+            Click(w.Extend15Button);
+            Click(w.AbortButton);
+            w.CommitAdjust();
+
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_new_start_drops_an_unsent_change() => Sta.Run(() =>
+        {
+            var w = Make(WindowsPending(30));
+            Click(w.Extend15Button);
+            Click(w.StartButton);
+            Assert.Equal(new[] { "/a", TimerArgs(3600) }, _runner.Calls);
+            w.CommitAdjust();
+            Assert.Equal(2, _runner.Calls.Count);
+            Assert.Equal("1:00:00", w.PendingClock.Text);
+        });
+
+        [Fact]
+        public void Closing_the_window_hands_over_an_unsent_change() => Sta.Run(() =>
+        {
+            var s = WindowsPending(30);
+            var w = Make(s);
+            Click(w.Extend15Button);
+            Assert.Empty(_runner.Calls);
+            w.Close();
+            Assert.Equal(new[] { "/a", TimerArgs(2700) }, _runner.Calls);
+            Assert.Equal(Due(45), _store.Load().PendingDue);
+        });
+
+        [Fact]
+        public void Hibernate_extended_by_several_clicks_only_rewrites_the_stored_due() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _runner.Calls.Clear();
+
+            Click(w.Extend15Button);
+            Click(w.Extend60Button);
+            Assert.Equal("2:15:00", w.PendingClock.Text);
+            // Net later than what the runner holds, even after a right click in between.
+            RightClick(w.Extend15Button);
+            Assert.Equal("2:00:00", w.PendingClock.Text);
+            Assert.Equal(Due(60), _store.Load().PendingDue);
+
+            w.CommitAdjust();
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(1, _control.Starts);
+            Assert.Equal(0, _control.Cancels);
+            Assert.Equal(Due(120), _store.Load().PendingDue);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Hibernate_shortened_restarts_the_runner_with_the_new_due() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _runner.Calls.Clear();
+
+            RightClick(w.Extend15Button);
+            Assert.Equal("0:45:00", w.PendingClock.Text);
+            // The runner waits for the old, later target and would only see the new one too late.
+            Assert.Equal(Due(60), _store.Load().PendingDue);
+            Assert.Equal(0, _control.Cancels);
+
+            w.CommitAdjust();
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
+            Assert.Equal(1, _control.Cancels);
+            Assert.Equal(2, _control.Starts);
+            Assert.True(_control.Alive);
+            var saved = _store.Load();
+            Assert.Equal("Hibernate", saved.PendingAction);
+            Assert.Equal(Due(45), saved.PendingDue);
+            Assert.Equal("0:45:00", w.PendingClock.Text);
+        });
+
+        [Fact]
+        public void Extend_buttons_carry_the_click_hints_in_every_language() => Sta.Run(() =>
+        {
+            var w = Make();
+            void Check(string key15, string key60)
+            {
+                Assert.Equal(Loc.I[key15], w.Extend15Button.ToolTip);
+                Assert.Equal(Loc.I[key15], AutomationProperties.GetHelpText(w.Extend15Button));
+                Assert.Equal(Loc.I[key60], w.Extend60Button.ToolTip);
+                Assert.Equal(Loc.I[key60], AutomationProperties.GetHelpText(w.Extend60Button));
+            }
+
+            Check("TipExtend15", "TipExtend60");
+            Assert.Equal("Click: 15 minutes later. Right-click or Shift+click: 15 minutes earlier, up to 5 minutes before the end.", w.Extend15Button.ToolTip);
+            Assert.Equal("Click: 1 hour later. Right-click or Shift+click: 1 hour earlier, up to 5 minutes before the end.", w.Extend60Button.ToolTip);
+            Loc.I.Apply("de");
+            Check("TipExtend15", "TipExtend60");
+            Assert.Equal("Klick: 15 Minuten später. Rechtsklick oder Umschalt+Klick: 15 Minuten früher, bis 5 Minuten vor Ablauf.", w.Extend15Button.ToolTip);
+            Assert.Equal("Klick: 1 Stunde später. Rechtsklick oder Umschalt+Klick: 1 Stunde früher, bis 5 Minuten vor Ablauf.", w.Extend60Button.ToolTip);
+            Loc.I.Apply("en");
+        });
+
         [Fact]
         public void Postponing_hibernate_moves_the_stored_due_without_a_second_runner() => Sta.Run(() =>
         {
@@ -694,6 +916,7 @@ namespace Shutdown.Tests
             Click(w.StartButton);
             _runner.Calls.Clear();
             Click(w.Extend60Button);
+            w.CommitAdjust();
 
             Assert.Empty(_runner.Calls);
             Assert.Equal(1, _control.Starts);
@@ -1396,6 +1619,9 @@ namespace Shutdown.Tests
         {
             var w = Make(new Settings { Hours = 0 });
             Assert.Equal(4, w.DurMinutes.Box.MaxLength);
+            Assert.Equal(3, w.DurHours.Box.MaxLength);
+            Assert.Equal(2, w.AtHour.Box.MaxLength);
+            Assert.Equal(2, w.AtMinute.Box.MaxLength);
             CommitMinutes(w, text);
             Assert.Equal(hours, w.DurHours.Value);
             Assert.Equal(minutes, w.DurMinutes.Value);

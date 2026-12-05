@@ -107,19 +107,27 @@ namespace Shutdown
                 return false;
             }
             // A countdown never goes below one minute: stepping down stops there instead of showing an error.
-            SetCountdown(0, Math.Max(1, total));
+            SetCountdown(0, Math.Max(1, total), Math.Sign(delta));
             return true;
         }
 
-        void SetCountdown(int hours, int minutes)
+        void SetCountdown(int hours, int minutes, int direction = 0)
         {
             hours += Math.DivRem(minutes, 60, out int remainingMinutes);
             // Refresh and save once, after both fields show the new duration.
             _updatingCountdown = true;
             try
             {
-                DurHours.Value = hours;
-                DurMinutes.Value = remainingMinutes;
+                if (direction == 0)
+                {
+                    DurHours.Value = hours;
+                    DurMinutes.Value = remainingMinutes;
+                }
+                else
+                {
+                    DurHours.RollTo(hours, direction);
+                    DurMinutes.RollTo(remainingMinutes, direction);
+                }
             }
             finally { _updatingCountdown = false; }
 

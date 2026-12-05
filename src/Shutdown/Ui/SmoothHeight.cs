@@ -13,7 +13,8 @@ namespace Shutdown.Ui
     /// </summary>
     /// <remarks>
     /// The content is measured and arranged at its full height at once; only the height this decorator reports to
-    /// its parent is animated, with the content clipped at the bottom while it moves. Children keep their real visibility at all
+    /// its parent is animated, with the content clipped at the bottom while it moves (<see cref="ClipOverhang"/> past its own
+    /// edge, so new content slides out from under the card border). Children keep their real visibility at all
     /// times, so code and UI automation never see an in-between state.
     /// </remarks>
     public sealed class SmoothHeight : Decorator
@@ -38,6 +39,13 @@ namespace Shutdown.Ui
         public event EventHandler Settled;
 
         double _target = double.NaN;
+        bool _moving;
+
+        /// <summary>
+        /// How far past its own edges the content may draw while the height moves: the padding of the card around it,
+        /// so the cut is the card border, not a line a few pixels inside it.
+        /// </summary>
+        public Thickness ClipOverhang { get; set; }
         readonly TranslateTransform _rise = new TranslateTransform();
 
         bool Animate => Animations && SystemParameters.ClientAreaAnimation && IsLoaded && IsVisible;
@@ -72,18 +80,18 @@ namespace Shutdown.Ui
                     {
                         if (ShownHeight != _target) return;
                         BeginAnimation(ShownHeightProperty, null);
-                        ClipToBounds = false;
+                        SetMoving(false);
                         Settled?.Invoke(this, EventArgs.Empty);
                     };
                     // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
-                    ClipToBounds = true;
+                    SetMoving(true);
                     BeginAnimation(ShownHeightProperty, grow);
                     Moving?.Invoke(from, desired.Height);
                 }
                 else
                 {
                     BeginAnimation(ShownHeightProperty, null);
-                    ClipToBounds = false;
+                    SetMoving(false);
                 }
             }
 
@@ -94,7 +102,19 @@ namespace Shutdown.Ui
         protected override Size ArrangeOverride(Size arrangeSize)
         {
             Child?.Arrange(new Rect(0, 0, arrangeSize.Width, Math.Max(arrangeSize.Height, Child.DesiredSize.Height)));
+            if (_moving) Clip = ClipFor(arrangeSize);
             return arrangeSize;
         }
+
+        void SetMoving(bool moving)
+        {
+            _moving = moving;
+            Clip = moving ? ClipFor(RenderSize) : null;
+        }
+
+        internal Rect ClipRect(Size size) => new Rect(-ClipOverhang.Left, -ClipOverhang.Top,
+            size.Width + ClipOverhang.Left + ClipOverhang.Right, size.Height + ClipOverhang.Top + ClipOverhang.Bottom);
+
+        Geometry ClipFor(Size size) => Frozen.Of(new RectangleGeometry(ClipRect(size)));
     }
 }

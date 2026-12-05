@@ -32,12 +32,12 @@
     <Button x:Name="MinimizeButton" Grid.Column="2" Style="{StaticResource CaptionButton}" Click="OnMinimize"
             AutomationProperties.AutomationId="TitleMinimize"
             AutomationProperties.Name="{Binding [TitleMinimize], Source={x:Static core:Loc.I}}">
-      <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE921;" FontSize="10"/>
+      <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE921;" FontSize="10" Weight="0"/>
     </Button>
     <Button x:Name="CloseButton" Grid.Column="3" Style="{StaticResource CaptionCloseButton}" Click="OnCloseButton"
             AutomationProperties.AutomationId="TitleClose"
             AutomationProperties.Name="{Binding [TitleClose], Source={x:Static core:Loc.I}}">
-      <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE8BB;" FontSize="10"/>
+      <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE8BB;" FontSize="10" Weight="0"/>
     </Button>
   </Grid>
   <StackPanel Margin="12,0,12,10">
@@ -46,14 +46,17 @@
     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8">
       <StackPanel>
         <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8">
-          <ui:SelectionSlider><UniformGrid Rows="2" Columns="2">
+          <!-- Two columns; ActionLayout places the available actions and lets an odd last one span both columns. -->
+          <ui:SelectionSlider><Grid x:Name="ActionGrid">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <RadioButton x:Name="ActShutdown" GroupName="Action" Style="{StaticResource Segment}" Checked="OnInputChanged"
                          AutomationProperties.AutomationId="ActShutdown"
                          ToolTip="{Binding [TipShutdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.HelpText="{Binding [TipShutdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ActShutdown], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE7E8;" FontSize="13" Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE7E8;" FontSize="15" Margin="0,0,6,0"/>
                 <TextBlock Text="{Binding [ActShutdown], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
@@ -63,99 +66,31 @@
                          AutomationProperties.HelpText="{Binding [TipRestart], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ActRestart], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE777;" FontSize="13" Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE777;" FontSize="15" Margin="0,0,6,0"/>
                 <TextBlock Text="{Binding [ActRestart], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
-            <Grid>
-              <RadioButton x:Name="ActHibernate" GroupName="Action" Checked="OnInputChanged"
-                           AutomationProperties.AutomationId="ActHibernate"
-                           AutomationProperties.Name="{Binding [ActHibernate], Source={x:Static core:Loc.I}}">
-                <RadioButton.Style>
-                  <Style TargetType="RadioButton" BasedOn="{StaticResource Segment}">
-                    <Setter Property="ToolTip" Value="{Binding [TipHibernate], Source={x:Static core:Loc.I}}"/>
-                    <Setter Property="AutomationProperties.HelpText" Value="{Binding [TipHibernate], Source={x:Static core:Loc.I}}"/>
-                    <Style.Triggers>
-                      <Trigger Property="IsEnabled" Value="False">
-                        <Setter Property="Padding" Value="4,4,28,4"/>
-                        <Setter Property="ToolTip" Value="{Binding [HibernateUnavailable], Source={x:Static core:Loc.I}}"/>
-                        <Setter Property="AutomationProperties.HelpText" Value="{Binding [HibernateUnavailable], Source={x:Static core:Loc.I}}"/>
-                      </Trigger>
-                    </Style.Triggers>
-                  </Style>
-                </RadioButton.Style>
-                <StackPanel Orientation="Horizontal">
-                  <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE823;" FontSize="13" Margin="0,0,5,0"/>
-                  <TextBlock Text="{Binding [ActHibernate], Source={x:Static core:Loc.I}}"/>
-                </StackPanel>
-              </RadioButton>
-              <Button Width="24" Height="24" MinHeight="24" Padding="0" Margin="0,0,2,0"
-                      HorizontalAlignment="Right" VerticalAlignment="Center"
-                      Click="OnActionInfoClick" MouseLeave="OnActionInfoDismiss"
-                      LostKeyboardFocus="OnActionInfoDismiss" PreviewKeyDown="OnActionInfoKeyDown"
-                      AutomationProperties.AutomationId="HibernateInfo"
-                      AutomationProperties.Name="{Binding [HibernateUnavailable], Source={x:Static core:Loc.I}}">
-                <Button.Style>
-                  <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsEnabled, ElementName=ActHibernate}" Value="False">
-                        <Setter Property="Visibility" Value="Visible"/>
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Button.Style>
-                <Button.ToolTip>
-                  <ToolTip Placement="Bottom" Content="{Binding [HibernateUnavailable], Source={x:Static core:Loc.I}}"/>
-                </Button.ToolTip>
-                <ui:InfoBadge/>
-              </Button>
-            </Grid>
-            <Grid>
-              <RadioButton x:Name="ActSleep" GroupName="Action" Checked="OnInputChanged"
-                           AutomationProperties.AutomationId="ActSleep"
-                           AutomationProperties.Name="{Binding [ActSleep], Source={x:Static core:Loc.I}}">
-                <RadioButton.Style>
-                  <Style TargetType="RadioButton" BasedOn="{StaticResource Segment}">
-                    <Setter Property="ToolTip" Value="{Binding [TipSleep], Source={x:Static core:Loc.I}}"/>
-                    <Setter Property="AutomationProperties.HelpText" Value="{Binding [TipSleep], Source={x:Static core:Loc.I}}"/>
-                    <Style.Triggers>
-                      <Trigger Property="IsEnabled" Value="False">
-                        <Setter Property="Padding" Value="4,4,28,4"/>
-                        <Setter Property="ToolTip" Value="{Binding [SleepUnavailable], Source={x:Static core:Loc.I}}"/>
-                        <Setter Property="AutomationProperties.HelpText" Value="{Binding [SleepUnavailable], Source={x:Static core:Loc.I}}"/>
-                      </Trigger>
-                    </Style.Triggers>
-                  </Style>
-                </RadioButton.Style>
-                <StackPanel Orientation="Horizontal">
-                  <ui:IconGlyph x:Name="SleepIcon" Style="{StaticResource Icon}" Text="&#xE708;" FontSize="13" Margin="0,0,5,0"/>
-                  <TextBlock Text="{Binding [ActSleep], Source={x:Static core:Loc.I}}"/>
-                </StackPanel>
-              </RadioButton>
-              <Button Width="24" Height="24" MinHeight="24" Padding="0" Margin="0,0,2,0"
-                      HorizontalAlignment="Right" VerticalAlignment="Center"
-                      Click="OnActionInfoClick" MouseLeave="OnActionInfoDismiss"
-                      LostKeyboardFocus="OnActionInfoDismiss" PreviewKeyDown="OnActionInfoKeyDown"
-                      AutomationProperties.AutomationId="SleepInfo"
-                      AutomationProperties.Name="{Binding [SleepUnavailable], Source={x:Static core:Loc.I}}">
-                <Button.Style>
-                  <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsEnabled, ElementName=ActSleep}" Value="False">
-                        <Setter Property="Visibility" Value="Visible"/>
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Button.Style>
-                <Button.ToolTip>
-                  <ToolTip Placement="Bottom" Content="{Binding [SleepUnavailable], Source={x:Static core:Loc.I}}"/>
-                </Button.ToolTip>
-                <ui:InfoBadge/>
-              </Button>
-            </Grid>
-          </UniformGrid></ui:SelectionSlider>
+            <RadioButton x:Name="ActHibernate" GroupName="Action" Style="{StaticResource Segment}" Checked="OnInputChanged"
+                         AutomationProperties.AutomationId="ActHibernate"
+                         ToolTip="{Binding [TipHibernate], Source={x:Static core:Loc.I}}"
+                         AutomationProperties.HelpText="{Binding [TipHibernate], Source={x:Static core:Loc.I}}"
+                         AutomationProperties.Name="{Binding [ActHibernate], Source={x:Static core:Loc.I}}">
+              <StackPanel Orientation="Horizontal">
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE823;" FontSize="15" Margin="0,0,6,0"/>
+                <TextBlock Text="{Binding [ActHibernate], Source={x:Static core:Loc.I}}"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="ActSleep" GroupName="Action" Style="{StaticResource Segment}" Checked="OnInputChanged"
+                         AutomationProperties.AutomationId="ActSleep"
+                         ToolTip="{Binding [TipSleep], Source={x:Static core:Loc.I}}"
+                         AutomationProperties.HelpText="{Binding [TipSleep], Source={x:Static core:Loc.I}}"
+                         AutomationProperties.Name="{Binding [ActSleep], Source={x:Static core:Loc.I}}">
+              <StackPanel Orientation="Horizontal">
+                <ui:IconGlyph x:Name="SleepIcon" Style="{StaticResource Icon}" Text="&#xE708;" FontSize="15" Margin="0,0,6,0"/>
+                <TextBlock Text="{Binding [ActSleep], Source={x:Static core:Loc.I}}"/>
+              </StackPanel>
+            </RadioButton>
+          </Grid></ui:SelectionSlider>
         </Border>
 
         <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,10">
@@ -166,7 +101,7 @@
                          AutomationProperties.HelpText="{Binding [TipCountdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ModeCountdown], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE916;" FontSize="13" Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE916;" FontSize="15" Margin="0,0,6,0"/>
                 <TextBlock Text="{Binding [ModeCountdown], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
@@ -176,15 +111,16 @@
                          AutomationProperties.HelpText="{Binding [TipAt], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ModeAt], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE787;" FontSize="13" Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE787;" FontSize="15" Margin="0,0,6,0"/>
                 <TextBlock Text="{Binding [ModeAt], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
           </UniformGrid></ui:SelectionSlider>
         </Border>
 
-        <!-- Everything that differs between countdown and date mode: a switch slides the rows below instead of jumping. -->
-        <ui:SmoothHeight x:Name="ModeArea">
+        <!-- Everything that differs between countdown and date mode: a switch slides the rows below instead of jumping.
+             The overhang is the card padding, so content moving in is cut at the card border. -->
+        <ui:SmoothHeight x:Name="ModeArea" ClipOverhang="12,0,12,10">
           <StackPanel>
             <!-- Day for a date -->
             <!-- Today and Tomorrow share one width, so the date between the arrows sits exactly in the middle. -->
@@ -205,9 +141,14 @@
                 <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="12"/>
               </Button>
               <!-- A long English date ("Wed, 12/30/2026") wraps after the weekday instead of being cut off. -->
-              <TextBlock x:Name="DateLabel" Grid.Column="2" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
-                         HorizontalAlignment="Center" VerticalAlignment="Center"
-                         AutomationProperties.AutomationId="DateLabel"/>
+              <!-- A new day slides in from the side it comes from while the old one (DateGhost) slides out. -->
+              <Grid Grid.Column="2" ClipToBounds="True">
+                <TextBlock x:Name="DateLabel" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           AutomationProperties.AutomationId="DateLabel"/>
+                <ui:Glyph x:Name="DateGhost" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False"/>
+              </Grid>
               <Button x:Name="NextDay" Grid.Column="3" Style="{StaticResource GhostButton}" Click="OnNextDay" MinWidth="32" MinHeight="32"
                       AutomationProperties.AutomationId="NextDay"
                       AutomationProperties.Name="{Binding [NextDay], Source={x:Static core:Loc.I}}"
@@ -235,10 +176,10 @@
 
             <!-- Time of day -->
             <StackPanel x:Name="AtPanel" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center">
-              <ui:NumberSpinner x:Name="AtHour" Maximum="23" Wrap="True" Digits="2" AutomationKey="AtHour"/>
+              <ui:NumberSpinner x:Name="AtHour" Maximum="23" MaxLength="2" Wrap="True" Digits="2" AutomationKey="AtHour"/>
               <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextSub}"
                          VerticalAlignment="Top" Margin="8,22.5,8,0"/>
-              <ui:NumberSpinner x:Name="AtMinute" Maximum="59" Wrap="True" Digits="2" AutomationKey="AtMinute"/>
+              <ui:NumberSpinner x:Name="AtMinute" Maximum="59" MaxLength="2" Wrap="True" Digits="2" AutomationKey="AtMinute"/>
             </StackPanel>
 
             <ui:SelectionSlider HorizontalAlignment="Center" Margin="0,8,0,-6" ItemFill="{DynamicResource Control}"
@@ -274,16 +215,20 @@
                    Margin="10,0,0,0" AutomationProperties.AutomationId="PendingClock" AutomationProperties.LiveSetting="Assertive"/>
         <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
           <Button x:Name="Extend15Button" DockPanel.Dock="Left" Style="{StaticResource ChipButton}" Margin="0,0,6,0"
-                  Click="OnExtend15" AutomationProperties.AutomationId="Extend15"
+                  Click="OnExtend15" MouseRightButtonUp="OnShorten" AutomationProperties.AutomationId="Extend15"
+                  ToolTip="{Binding [TipExtend15], Source={x:Static core:Loc.I}}"
+                  AutomationProperties.HelpText="{Binding [TipExtend15], Source={x:Static core:Loc.I}}"
                   AutomationProperties.Name="{Binding [Postpone15], Source={x:Static core:Loc.I}}"/>
           <Button x:Name="Extend60Button" DockPanel.Dock="Left" Style="{StaticResource ChipButton}" Margin="0"
-                  Click="OnExtend60" AutomationProperties.AutomationId="Extend60"
+                  Click="OnExtend60" MouseRightButtonUp="OnShorten" AutomationProperties.AutomationId="Extend60"
+                  ToolTip="{Binding [TipExtend60], Source={x:Static core:Loc.I}}"
+                  AutomationProperties.HelpText="{Binding [TipExtend60], Source={x:Static core:Loc.I}}"
                   AutomationProperties.Name="{Binding [Postpone60], Source={x:Static core:Loc.I}}"/>
           <Button x:Name="AbortButton" Style="{StaticResource GhostButton}" Click="OnAbort"
                   HorizontalAlignment="Right" AutomationProperties.AutomationId="Abort"
                   AutomationProperties.Name="{Binding [Abort], Source={x:Static core:Loc.I}}">
             <StackPanel Orientation="Horizontal">
-              <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE711;" FontSize="13" Margin="0,2,8,0"/>
+              <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE711;" FontSize="14" Margin="0,1,8,0"/>
               <TextBlock Text="{Binding [Abort], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
@@ -318,7 +263,7 @@
             IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter"
             ToolTip="{Binding [StartTip], Source={x:Static core:Loc.I}}">
       <StackPanel Orientation="Horizontal">
-        <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Text="&#xE7E8;"/>
+        <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" Text="&#xE7E8;"/>
         <TextBlock x:Name="StartText" TextWrapping="Wrap"/>
       </StackPanel>
     </Button>

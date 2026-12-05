@@ -6,6 +6,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Shutdown.Core;
 
@@ -43,22 +45,28 @@ namespace Shutdown.Ui
             Render();
         }
 
+        /// <summary>The shown number; a change from code rolls in from above or below, by which way it went.</summary>
         public int Value
         {
             get => _value;
-            set => SetClamped(value, Maximum);
+            set => SetClamped(value, Maximum, value.CompareTo(_value));
         }
+
+        /// <summary>Sets the value and rolls it in from the given side (1: from below, as when counting up; -1: from above).</summary>
+        public void RollTo(int value, int direction) => SetClamped(value, Maximum, direction);
 
         public int PendingValue => int.TryParse(Box.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int value)
             ? Clamp(value, TypedMaximum ?? Maximum)
             : _value;
 
-        void SetClamped(int value, int maximum)
+        void SetClamped(int value, int maximum, int roll = 0)
         {
             int v = Clamp(value, maximum);
             bool changed = v != _value;
+            string before = Box.Text;
             _value = v;
             Render();
+            if (changed && roll != 0) Roll(before, Math.Sign(roll));
             if (changed) ValueChanged?.Invoke(this, EventArgs.Empty);
         }
 
@@ -114,7 +122,8 @@ namespace Shutdown.Ui
                 int span = Maximum - Minimum + 1;
                 v = ((v - Minimum) % span + span) % span + Minimum;
             }
-            Value = v;
+            // Rolls the way the arrow points, also where the clock wraps from 59 to 00.
+            SetClamped(v, Maximum, delta);
         }
 
         internal bool Commit()
@@ -127,6 +136,35 @@ namespace Shutdown.Ui
             }
             SetClamped(value, TypedMaximum ?? Maximum);
             return true;
+        }
+
+        /// <summary>Off in tests that read the field right after a change.</summary>
+        internal static bool Animations = true;
+
+        static readonly Duration RollTime = new Duration(TimeSpan.FromMilliseconds(170));
+        static readonly IEasingFunction RollEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
+        const double RollDistance = 16;
+
+        readonly TranslateTransform _textShift = new TranslateTransform();
+        readonly TranslateTransform _ghostShift = new TranslateTransform();
+
+        bool AnimateRoll => Animations && SystemParameters.ClientAreaAnimation && IsLoaded && IsVisible;
+
+        /// <summary>
+        /// The old number slides out and fades while the new one slides in from the other side, like a counter
+        /// wheel. Held arrows restart it every step, so fast repeats read as a quick flicker through the numbers.
+        /// </summary>
+        void Roll(string before, int direction)
+        {
+            if (!AnimateRoll || !(Box.Template?.FindName("PART_ContentHost", Box) is FrameworkElement text)) return;
+            double from = RollDistance * direction;
+            text.RenderTransform = _textShift;
+            Ghost.RenderTransform = _ghostShift;
+            Ghost.Text = before;
+            _textShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(from, 0, RollTime) { EasingFunction = RollEase });
+            text.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, RollTime));
+            _ghostShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -from, RollTime) { EasingFunction = RollEase });
+            Ghost.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, RollTime));
         }
 
         void OnUp(object sender, RoutedEventArgs e) => Step(1);

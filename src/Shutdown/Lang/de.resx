@@ -35,6 +35,8 @@
   <data name="ChipOneHourName" xml:space="preserve"><value>1 Stunde</value></data>
   <data name="Postpone15" xml:space="preserve"><value>Um 15 Minuten verschieben</value></data>
   <data name="Postpone60" xml:space="preserve"><value>Um 1 Stunde verschieben</value></data>
+  <data name="TipExtend15" xml:space="preserve"><value>Klick: 15 Minuten später. Rechtsklick oder Umschalt+Klick: 15 Minuten früher, bis 5 Minuten vor Ablauf.</value></data>
+  <data name="TipExtend60" xml:space="preserve"><value>Klick: 1 Stunde später. Rechtsklick oder Umschalt+Klick: 1 Stunde früher, bis 5 Minuten vor Ablauf.</value></data>
   <data name="SummaryAt" xml:space="preserve"><value>{0} um {1}</value></data>
   <data name="SummaryIn" xml:space="preserve"><value>in {0}</value></data>
   <data name="SpanDay" xml:space="preserve"><value>{0} Tag</value></data>

@@ -1,8 +1,8 @@
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Shutdown.Core;
 
 namespace Shutdown
@@ -31,11 +31,32 @@ namespace Shutdown
         }
 
         // The app can stay open in the tray for days while hibernation or sleep gets turned on or off.
+        // An action this PC does not offer is not shown at all; it stays disabled too, so commands are refused.
         void RefreshActionAvailability()
         {
-            ActHibernate.IsEnabled = HibernateAllowed();
-            ActSleep.IsEnabled = SleepAllowed();
+            SetAvailable(ActHibernate, HibernateAllowed());
+            SetAvailable(ActSleep, SleepAllowed());
             if (!ActionButton(SelectedAction).IsEnabled) ActShutdown.IsChecked = true;
+            LayoutActions();
+        }
+
+        static void SetAvailable(RadioButton button, bool available)
+        {
+            button.IsEnabled = available;
+            button.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>Two per row in their fixed order; an odd last one takes the whole row.</summary>
+        void LayoutActions()
+        {
+            var shown = new[] { ActShutdown, ActRestart, ActHibernate, ActSleep }
+                .Where(b => b.Visibility == Visibility.Visible).ToList();
+            for (int i = 0; i < shown.Count; i++)
+            {
+                Grid.SetRow(shown[i], i / 2);
+                Grid.SetColumn(shown[i], i % 2);
+                Grid.SetColumnSpan(shown[i], i == shown.Count - 1 && i % 2 == 0 ? 2 : 1);
+            }
         }
 
         PowerAction SelectedAction =>
@@ -50,24 +71,5 @@ namespace Shutdown
             PowerAction.Sleep => ActSleep,
             _ => ActShutdown
         };
-
-        void OnActionInfoClick(object sender, RoutedEventArgs e)
-        {
-            var button = (Button)sender;
-            var tip = (ToolTip)button.ToolTip;
-            tip.PlacementTarget = button;
-            tip.IsOpen = true;
-        }
-
-        void OnActionInfoDismiss(object sender, RoutedEventArgs e) =>
-            ((ToolTip)((Button)sender).ToolTip).IsOpen = false;
-
-        void OnActionInfoKeyDown(object sender, KeyEventArgs e)
-        {
-            var tip = (ToolTip)((Button)sender).ToolTip;
-            if (e.Key != Key.Escape || !tip.IsOpen) return;
-            tip.IsOpen = false;
-            e.Handled = true;
-        }
     }
 }

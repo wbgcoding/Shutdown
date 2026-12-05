@@ -80,11 +80,20 @@ namespace Shutdown.Tests
             return laidOut <= block.DesiredSize.Height + 0.5;
         }
 
-        static void AssertSegmentsFit(UniformGrid row, string what, string language)
+        static void AssertSegmentsFit(UniformGrid row, string what, string language) =>
+            AssertSegmentsFit(row.Children.OfType<ToggleButton>(), row.ActualWidth, row.Columns, what, language);
+
+        /// <summary>A segment in a grid cell has columnWidth / columns; one that spans both columns has the whole row.</summary>
+        static void AssertSegmentsFit(Grid row, string what, string language) =>
+            AssertSegmentsFit(row.Children.OfType<ToggleButton>().Where(s => s.Visibility == Visibility.Visible),
+                row.ActualWidth, row.ColumnDefinitions.Count, what, language);
+
+        static void AssertSegmentsFit(IEnumerable<ToggleButton> segments, double rowWidth, int columns, string what, string language)
         {
-            double cell = row.ActualWidth / row.Columns;
-            foreach (ToggleButton segment in row.Children.OfType<ToggleButton>())
+            foreach (var segment in segments)
             {
+                int span = Grid.GetColumnSpan(segment);
+                double cell = rowWidth / columns * Math.Max(1, span);
                 double need = NaturalWidth(segment);
                 Assert.True(need <= cell, $"[{language}] {what}: segment {segment.Name} needs {need:F1} px, its cell has {cell:F1} px.");
             }
@@ -94,20 +103,33 @@ namespace Shutdown.Tests
         [MemberData(nameof(AllLanguages))]
         public void Action_segments_fit_the_two_by_two_grid_whichever_is_checked(string language) => Sta.Run(() =>
         {
-            var w = Make(language);
-            var row = Assert.IsType<UniformGrid>(w.ActShutdown.Parent);
-            foreach (bool available in new[] { false, true })
+            var previousHibernate = MainWindow.HibernateAllowed;
+            var previousSleep = MainWindow.SleepAllowed;
+            try
             {
-                w.ActHibernate.IsEnabled = available;
-                w.ActSleep.IsEnabled = available;
-                foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+                var w = Make(language);
+                var row = Assert.IsType<Grid>(w.ActShutdown.Parent);
+                foreach (bool hibernate in new[] { true, false })
+                foreach (bool sleep in new[] { true, false })
                 {
-                    if (!act.IsEnabled) continue;
-                    // The checked segment is semi-bold, the widest state of a segment.
-                    act.IsChecked = true;
-                    LayOut(w);
-                    AssertSegmentsFit(row, (available ? "all actions" : "hibernate and sleep off") + ", " + act.Name + " checked", language);
+                    MainWindow.HibernateAllowed = () => hibernate;
+                    MainWindow.SleepAllowed = () => sleep;
+                    typeof(Window).GetMethod("OnActivated", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(w, new object[] { EventArgs.Empty });
+                    foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+                    {
+                        if (!act.IsEnabled) continue;
+                        // The checked segment is semi-bold, the widest state of a segment.
+                        act.IsChecked = true;
+                        LayOut(w);
+                        AssertSegmentsFit(row, $"hibernate {hibernate}, sleep {sleep}, {act.Name} checked", language);
+                    }
                 }
+            }
+            finally
+            {
+                MainWindow.HibernateAllowed = previousHibernate;
+                MainWindow.SleepAllowed = previousSleep;
             }
         });
 

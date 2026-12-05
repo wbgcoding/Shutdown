@@ -35,6 +35,8 @@
   <data name="ChipOneHourName" xml:space="preserve"><value>1 小时</value></data>
   <data name="Postpone15" xml:space="preserve"><value>推迟 15 分钟</value></data>
   <data name="Postpone60" xml:space="preserve"><value>推迟 1 小时</value></data>
+  <data name="TipExtend15" xml:space="preserve"><value>单击：推迟 15 分钟。右键单击或 Shift+单击：提前 15 分钟，最多到结束前 5 分钟。</value></data>
+  <data name="TipExtend60" xml:space="preserve"><value>单击：推迟 1 小时。右键单击或 Shift+单击：提前 1 小时，最多到结束前 5 分钟。</value></data>
   <data name="SummaryAt" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="SummaryIn" xml:space="preserve"><value>{0}后</value></data>
   <data name="SpanDay" xml:space="preserve"><value>{0} 天</value></data>

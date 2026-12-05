@@ -6,6 +6,8 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
@@ -146,6 +148,7 @@ namespace Shutdown
         {
             _tick.Stop();
             _saveTimer?.Stop();
+            _adjustTimer?.Stop();
             DisposeTrayIcon();
             _pending = null;
             Loc.I.Changed -= OnLanguageChanged;
@@ -267,7 +270,13 @@ namespace Shutdown
             AtPanel.Visibility = SelectedMode == TimeMode.At ? Visibility.Visible : Visibility.Collapsed;
             DateRow.Visibility = AtPanel.Visibility;
 
-            DateLabel.Text = L.DateText(_date);
+            string dateText = L.DateText(_date);
+            if (DateLabel.Text != dateText)
+            {
+                if (_shownDate is DateTime before && before != _date) SlideDate(DateLabel.Text, _date > before ? 1 : -1);
+                DateLabel.Text = dateText;
+            }
+            _shownDate = _date;
             bool prevDay = _date > now.Date;
             // A focused control that turns itself off drops the focus to the window and Tab starts over.
             if (!prevDay && PrevDay.IsKeyboardFocused) NextDay.Focus();
@@ -445,6 +454,7 @@ namespace Shutdown
         /// </summary>
         void ClearPending(bool persist = true)
         {
+            DropAdjust();
             ResetLastMinuteWarning();
             bool runner = _pending?.AppTimed == true;
             _pending = null;
@@ -564,6 +574,27 @@ namespace Shutdown
 
         void OnDismissMessage(object sender, RoutedEventArgs e) => HideMessage();
 
+        DateTime? _shownDate;
+        readonly TranslateTransform _dateShift = new TranslateTransform();
+        readonly TranslateTransform _dateGhostShift = new TranslateTransform();
+        static readonly Duration DateSlideTime = new Duration(TimeSpan.FromMilliseconds(220));
+        static readonly IEasingFunction DateSlideEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
+        const double DateSlideDistance = 36;
+
+        /// <summary>direction 1: a later day, it comes in from the right; -1: an earlier one, from the left.</summary>
+        void SlideDate(string before, int direction)
+        {
+            if (!NumberSpinner.Animations || !SystemParameters.ClientAreaAnimation || !IsLoaded || DateRow.Visibility != Visibility.Visible) return;
+            double from = DateSlideDistance * direction;
+            DateLabel.RenderTransform = _dateShift;
+            DateGhost.RenderTransform = _dateGhostShift;
+            DateGhost.Text = before;
+            _dateShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(from, 0, DateSlideTime) { EasingFunction = DateSlideEase });
+            DateLabel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, DateSlideTime));
+            _dateGhostShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, -from, DateSlideTime) { EasingFunction = DateSlideEase });
+            DateGhost.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, DateSlideTime));
+        }
+
         void OnPrevDay(object sender, RoutedEventArgs e)
         {
             if (_date > Now().Date) _date = _date.AddDays(-1);
@@ -591,6 +622,7 @@ namespace Shutdown
         protected override void OnClosing(CancelEventArgs e)
         {
             DurMinutes.Commit();
+            CommitAdjust();
             Persist();
             base.OnClosing(e);
         }

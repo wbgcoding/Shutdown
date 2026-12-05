@@ -35,6 +35,8 @@
   <data name="ChipOneHourName" xml:space="preserve"><value>1 saat</value></data>
   <data name="Postpone15" xml:space="preserve"><value>15 dakika ertele</value></data>
   <data name="Postpone60" xml:space="preserve"><value>1 saat ertele</value></data>
+  <data name="TipExtend15" xml:space="preserve"><value>Tıklama: 15 dakika sonra. Sağ tıklama veya Shift+tıklama: 15 dakika önce, bitişe en az 5 dakika kalacak şekilde.</value></data>
+  <data name="TipExtend60" xml:space="preserve"><value>Tıklama: 1 saat sonra. Sağ tıklama veya Shift+tıklama: 1 saat önce, bitişe en az 5 dakika kalacak şekilde.</value></data>
   <data name="SummaryAt" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="SummaryIn" xml:space="preserve"><value>{0} sonra</value></data>
   <data name="SpanDay" xml:space="preserve"><value>{0} g</value></data>

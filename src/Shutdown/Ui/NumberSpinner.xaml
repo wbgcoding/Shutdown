@@ -10,6 +10,8 @@
         <Button x:Name="UpButton" Style="{StaticResource GhostButton}" Click="OnUp" ClickMode="Press" IsTabStop="False" MinHeight="20" Padding="6,0">
           <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="10"/>
         </Button>
+        <!-- The old number (Ghost) rolls out while the new one rolls in; the grid keeps both inside the field. -->
+        <Grid ClipToBounds="True">
         <TextBox x:Name="Box" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"
                  HorizontalContentAlignment="Center" Background="Transparent" BorderThickness="0"
                  Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
@@ -32,6 +34,10 @@
             </ControlTemplate>
           </TextBox.Template>
         </TextBox>
+        <ui:Glyph x:Name="Ghost" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"
+                  Foreground="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Margin="0,-1.5,0,1.5" Opacity="0" IsHitTestVisible="False"/>
+        </Grid>
         <Button x:Name="DownButton" Style="{StaticResource GhostButton}" Click="OnDown" ClickMode="Press" IsTabStop="False" MinHeight="20" Padding="6,0">
           <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10"/>
         </Button>
