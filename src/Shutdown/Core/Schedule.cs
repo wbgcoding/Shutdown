@@ -29,6 +29,8 @@ namespace Shutdown.Core
         // Upper bound of shutdown.exe /t (10 years).
         public const int MaxSeconds = 315360000;
         public const int MinCountdownSeconds = 60;
+        // A date and time may be the next minute on the clock; only a few seconds before it is too late to warn.
+        public const int MinTargetLeadSeconds = 20;
 
         public static ScheduleResult FromCountdown(int hours, int minutes, DateTime now)
         {
@@ -59,8 +61,8 @@ namespace Shutdown.Core
             var targetUtc = DateTime.SpecifyKind(local - offset, DateTimeKind.Utc);
             double diff = (targetUtc - now.ToUniversalTime()).TotalSeconds;
             if (diff <= 0) return ScheduleResult.Invalid("ErrPast");
-            // Same lead time as a countdown: a forced shutdown seconds after the click leaves no chance to cancel.
-            if (diff < MinCountdownSeconds) return ScheduleResult.Invalid("ErrTooSoon");
+            // A forced shutdown seconds after the click leaves no chance to cancel.
+            if (diff < MinTargetLeadSeconds) return ScheduleResult.Invalid("ErrTooSoon");
             if (diff > MaxSeconds) return ScheduleResult.Invalid("ErrTooLong");
             return ScheduleResult.Valid(targetUtc, (int)Math.Ceiling(diff));
         }

@@ -409,8 +409,8 @@ namespace Shutdown.Tests
             _runner.Result = a => { if (a == "/a") _now = _now.AddSeconds(10); return 0; };
             Click(w.StartButton);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-            // 65 s ahead passes the first check; the abort call pushes it under the 1 minute floor.
-            _now = new DateTime(2026, 10, 16, 12, 0, 55, DateTimeKind.Local);
+            // 25 s ahead passes the first check; the abort call pushes it under the 20 s floor.
+            _now = new DateTime(2026, 10, 16, 12, 1, 35, DateTimeKind.Local);
             w.AtHour.Value = 12;
             w.AtMinute.Value = 2;
             Click(w.StartButton);

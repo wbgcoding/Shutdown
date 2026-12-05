@@ -77,7 +77,7 @@
   <data name="ErrTooShort" xml:space="preserve"><value>Choose at least 1 minute.</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>Choose at most 10 years.</value></data>
   <data name="ErrPast" xml:space="preserve"><value>This time is in the past.</value></data>
-  <data name="ErrTooSoon" xml:space="preserve"><value>Choose a time at least 1 minute from now.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Choose a later time.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows refused the command.</value></data>
   <data name="ErrSleepFailed" xml:space="preserve"><value>The PC could not go to sleep. Windows refused it.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>This account may not run this action. Ask an administrator for permission.</value></data>

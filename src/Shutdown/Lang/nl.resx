@@ -77,7 +77,7 @@
   <data name="ErrTooShort" xml:space="preserve"><value>Kies minstens 1 minuut.</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>Kies maximaal 10 jaar.</value></data>
   <data name="ErrPast" xml:space="preserve"><value>Dit tijdstip ligt in het verleden.</value></data>
-  <data name="ErrTooSoon" xml:space="preserve"><value>Kies een tijdstip dat minstens 1 minuut in de toekomst ligt.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Kies een later tijdstip.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows heeft de opdracht geweigerd.</value></data>
   <data name="ErrSleepFailed" xml:space="preserve"><value>De pc kon niet in de slaapstand gaan. Windows heeft dit geweigerd.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dit account mag deze actie niet uitvoeren. Vraag een beheerder om toestemming.</value></data>

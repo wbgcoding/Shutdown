@@ -77,7 +77,7 @@
   <data name="ErrTooShort" xml:space="preserve"><value>Elige al menos 1 minuto.</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>Elige 10 años como máximo.</value></data>
   <data name="ErrPast" xml:space="preserve"><value>Esta hora ya ha pasado.</value></data>
-  <data name="ErrTooSoon" xml:space="preserve"><value>Elige una hora que esté al menos 1 minuto en el futuro.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Elige una hora más tarde.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows rechazó el comando.</value></data>
   <data name="ErrSleepFailed" xml:space="preserve"><value>El PC no pudo suspenderse. Windows lo rechazó.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta cuenta no puede ejecutar esta acción. Pide permiso a un administrador.</value></data>

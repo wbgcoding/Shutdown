@@ -77,7 +77,7 @@
   <data name="ErrTooShort" xml:space="preserve"><value>En az 1 dakika seç.</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>En fazla 10 yıl seç.</value></data>
   <data name="ErrPast" xml:space="preserve"><value>Bu saat geçmişte kaldı.</value></data>
-  <data name="ErrTooSoon" xml:space="preserve"><value>En az 1 dakika sonrası için bir saat seç.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Daha sonraki bir saat seç.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows komutu reddetti.</value></data>
   <data name="ErrSleepFailed" xml:space="preserve"><value>Bilgisayar uykuya alınamadı. Windows reddetti.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Bu hesap bu eylemi çalıştıramaz. Bir yöneticiden izin iste.</value></data>

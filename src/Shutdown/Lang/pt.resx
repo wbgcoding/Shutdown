@@ -77,7 +77,7 @@
   <data name="ErrTooShort" xml:space="preserve"><value>Escolha pelo menos 1 minuto.</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>Escolha no máximo 10 anos.</value></data>
   <data name="ErrPast" xml:space="preserve"><value>Este horário está no passado.</value></data>
-  <data name="ErrTooSoon" xml:space="preserve"><value>Escolha um horário com pelo menos 1 minuto de antecedência.</value></data>
+  <data name="ErrTooSoon" xml:space="preserve"><value>Escolha um horário mais tarde.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>O Windows recusou o comando.</value></data>
   <data name="ErrSleepFailed" xml:space="preserve"><value>Não foi possível suspender o PC. O Windows recusou.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta conta não pode executar esta ação. Peça permissão a um administrador.</value></data>

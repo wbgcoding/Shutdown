@@ -116,10 +116,11 @@ namespace Shutdown.Tests
             Assert.Equal(60, ok.Seconds);
             Assert.Equal(Utc(2026, 6, 1, 10, 1), ok.TargetUtc);
 
-            var soon = Schedule.FromTarget(new DateTime(2026, 6, 1), 12, 1, SummerNoonUtc.AddSeconds(1), Berlin);
+            var soon = Schedule.FromTarget(new DateTime(2026, 6, 1), 12, 1, SummerNoonUtc.AddSeconds(41), Berlin);
             Assert.False(soon.Ok);
             Assert.Equal("ErrTooSoon", soon.ErrorKey);
-            Assert.Equal("ErrTooSoon", Schedule.FromTarget(new DateTime(2026, 6, 1), 12, 1, SummerNoonUtc.AddMilliseconds(1), Berlin).ErrorKey);
+            Assert.Equal("ErrTooSoon", Schedule.FromTarget(new DateTime(2026, 6, 1), 12, 1, SummerNoonUtc.AddSeconds(40).AddMilliseconds(1), Berlin).ErrorKey);
+            Assert.True(Schedule.FromTarget(new DateTime(2026, 6, 1), 12, 1, SummerNoonUtc.AddSeconds(40), Berlin).Ok);
         }
 
         [Fact]
@@ -366,9 +367,10 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void Target_needs_a_minute_of_lead_time()
+        public void Target_needs_a_short_lead_time()
         {
-            Assert.Equal("ErrTooSoon", Schedule.FromTarget(Now.Date, 12, 1, Now.AddSeconds(1)).ErrorKey);
+            Assert.True(Schedule.FromTarget(Now.Date, 12, 1, Now.AddSeconds(40)).Ok);
+            Assert.Equal("ErrTooSoon", Schedule.FromTarget(Now.Date, 12, 1, Now.AddSeconds(41)).ErrorKey);
             Assert.True(Schedule.FromTarget(Now.Date, 12, 1, Now).Ok);
         }
 
