@@ -1315,18 +1315,18 @@ namespace Shutdown.Tests
             Assert.Equal(0, w.AtMinute.Value);
             Assert.False(w.PrevDay.IsEnabled);
 
-            w.AtHour.Value = 11;
-            Assert.False(w.StartButton.IsEnabled);
-            Assert.Equal(Loc.I["ErrPast"], w.ResultText.Text);
-
             Click(w.NextDay);
+            w.AtHour.Value = 11;
             Assert.True(w.StartButton.IsEnabled);
             // Date mode shows the time left; the countdown chips are hidden.
             Assert.Equal("in 23 h", w.ResultText.Text);
             Assert.Equal(Visibility.Collapsed, w.Chips.Visibility);
             Assert.True(w.PrevDay.IsEnabled);
+            // Back to today, 11:00 has passed: the time moves up to the earliest valid minute instead.
             Click(w.PrevDay);
-            Assert.False(w.StartButton.IsEnabled);
+            Assert.True(w.StartButton.IsEnabled);
+            Assert.NotEqual(Loc.I["ErrPast"], w.ResultText.Text);
+            Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > _now.Hour * 60 + _now.Minute);
         });
 
         [Fact]

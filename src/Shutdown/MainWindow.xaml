@@ -183,66 +183,71 @@
           </UniformGrid></ui:SelectionSlider>
         </Border>
 
-        <!-- Day for a date -->
-        <!-- Today and Tomorrow share one width, so the date between the arrows sits exactly in the middle. -->
-        <Grid x:Name="DateRow" Visibility="Collapsed" Margin="0,0,0,8" Grid.IsSharedSizeScope="True">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" SharedSizeGroup="DayChip"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto" SharedSizeGroup="DayChip"/>
-          </Grid.ColumnDefinitions>
-          <Button x:Name="TodayChip" Style="{StaticResource ChipButton}" Click="OnToday" AutomationProperties.AutomationId="Today"
-                  Content="{Binding [Today], Source={x:Static core:Loc.I}}" Margin="0,0,6,0"/>
-          <Button x:Name="PrevDay" Grid.Column="1" Style="{StaticResource GhostButton}" Click="OnPrevDay" MinWidth="32" MinHeight="32"
-                  AutomationProperties.AutomationId="PrevDay"
-                  AutomationProperties.Name="{Binding [PrevDay], Source={x:Static core:Loc.I}}"
-                  ToolTip="{Binding [PrevDay], Source={x:Static core:Loc.I}}">
-            <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="12"/>
-          </Button>
-          <!-- A long English date ("Wed, 12/30/2026") wraps after the weekday instead of being cut off. -->
-          <TextBlock x:Name="DateLabel" Grid.Column="2" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
-                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                     AutomationProperties.AutomationId="DateLabel"/>
-          <Button x:Name="NextDay" Grid.Column="3" Style="{StaticResource GhostButton}" Click="OnNextDay" MinWidth="32" MinHeight="32"
-                  AutomationProperties.AutomationId="NextDay"
-                  AutomationProperties.Name="{Binding [NextDay], Source={x:Static core:Loc.I}}"
-                  ToolTip="{Binding [NextDay], Source={x:Static core:Loc.I}}">
-            <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="12"/>
-          </Button>
-          <Button x:Name="TomorrowChip" Grid.Column="4" Style="{StaticResource ChipButton}" Click="OnTomorrow" AutomationProperties.AutomationId="Tomorrow"
-                  Content="{Binding [Tomorrow], Source={x:Static core:Loc.I}}" Margin="6,0,0,0"/>
-        </Grid>
+        <!-- Everything that differs between countdown and date mode: a switch slides the rows below instead of jumping. -->
+        <ui:SmoothHeight x:Name="ModeArea">
+          <StackPanel>
+            <!-- Day for a date -->
+            <!-- Today and Tomorrow share one width, so the date between the arrows sits exactly in the middle. -->
+            <Grid x:Name="DateRow" Visibility="Collapsed" Margin="0,0,0,8" Grid.IsSharedSizeScope="True">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="DayChip"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="DayChip"/>
+              </Grid.ColumnDefinitions>
+              <Button x:Name="TodayChip" Style="{StaticResource ChipButton}" Click="OnToday" AutomationProperties.AutomationId="Today"
+                      Content="{Binding [Today], Source={x:Static core:Loc.I}}" Margin="0,0,6,0"/>
+              <Button x:Name="PrevDay" Grid.Column="1" Style="{StaticResource GhostButton}" Click="OnPrevDay" MinWidth="32" MinHeight="32"
+                      AutomationProperties.AutomationId="PrevDay"
+                      AutomationProperties.Name="{Binding [PrevDay], Source={x:Static core:Loc.I}}"
+                      ToolTip="{Binding [PrevDay], Source={x:Static core:Loc.I}}">
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="12"/>
+              </Button>
+              <!-- A long English date ("Wed, 12/30/2026") wraps after the weekday instead of being cut off. -->
+              <TextBlock x:Name="DateLabel" Grid.Column="2" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         AutomationProperties.AutomationId="DateLabel"/>
+              <Button x:Name="NextDay" Grid.Column="3" Style="{StaticResource GhostButton}" Click="OnNextDay" MinWidth="32" MinHeight="32"
+                      AutomationProperties.AutomationId="NextDay"
+                      AutomationProperties.Name="{Binding [NextDay], Source={x:Static core:Loc.I}}"
+                      ToolTip="{Binding [NextDay], Source={x:Static core:Loc.I}}">
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="12"/>
+              </Button>
+              <Button x:Name="TomorrowChip" Grid.Column="4" Style="{StaticResource ChipButton}" Click="OnTomorrow" AutomationProperties.AutomationId="Tomorrow"
+                      Content="{Binding [Tomorrow], Source={x:Static core:Loc.I}}" Margin="6,0,0,0"/>
+            </Grid>
 
-        <!-- The value the other mode would show: end time for a countdown, time left for a date -->
-        <TextBlock x:Name="ResultText" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                   FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"
-                   Foreground="{DynamicResource Text}"
-                   AutomationProperties.AutomationId="ResultText" AutomationProperties.LiveSetting="Polite"/>
+            <!-- The value the other mode would show: end time for a countdown, time left for a date -->
+            <TextBlock x:Name="ResultText" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"
+                       Foreground="{DynamicResource Text}"
+                       AutomationProperties.AutomationId="ResultText" AutomationProperties.LiveSetting="Polite"/>
 
-        <!-- Countdown -->
-        <StackPanel x:Name="CountdownPanel" Orientation="Horizontal" HorizontalAlignment="Center">
-          <ui:NumberSpinner x:Name="DurHours" Maximum="999" Digits="1" AutomationKey="DurHours"/>
-          <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextSub}"
-                     VerticalAlignment="Top" Margin="8,22.5,8,0"/>
-          <ui:NumberSpinner x:Name="DurMinutes" Maximum="59" TypedMaximum="5999" MaxLength="4"
-                            CarryInsteadOfWrap="True" Digits="2" AutomationKey="DurMinutes"/>
-        </StackPanel>
+            <!-- Countdown -->
+            <StackPanel x:Name="CountdownPanel" Orientation="Horizontal" HorizontalAlignment="Center">
+              <ui:NumberSpinner x:Name="DurHours" Maximum="999" Digits="1" AutomationKey="DurHours"/>
+              <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextSub}"
+                         VerticalAlignment="Top" Margin="8,22.5,8,0"/>
+              <ui:NumberSpinner x:Name="DurMinutes" Maximum="59" TypedMaximum="5999" MaxLength="4"
+                                CarryInsteadOfWrap="True" Digits="2" AutomationKey="DurMinutes"/>
+            </StackPanel>
 
-        <!-- Time of day -->
-        <StackPanel x:Name="AtPanel" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center">
-          <ui:NumberSpinner x:Name="AtHour" Maximum="23" Wrap="True" Digits="2" AutomationKey="AtHour"/>
-          <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextSub}"
-                     VerticalAlignment="Top" Margin="8,22.5,8,0"/>
-          <ui:NumberSpinner x:Name="AtMinute" Maximum="59" Wrap="True" Digits="2" AutomationKey="AtMinute"/>
-        </StackPanel>
+            <!-- Time of day -->
+            <StackPanel x:Name="AtPanel" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center">
+              <ui:NumberSpinner x:Name="AtHour" Maximum="23" Wrap="True" Digits="2" AutomationKey="AtHour"/>
+              <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextSub}"
+                         VerticalAlignment="Top" Margin="8,22.5,8,0"/>
+              <ui:NumberSpinner x:Name="AtMinute" Maximum="59" Wrap="True" Digits="2" AutomationKey="AtMinute"/>
+            </StackPanel>
 
-        <ui:SelectionSlider HorizontalAlignment="Center" Margin="0,8,0,-6" ItemFill="{DynamicResource Control}"
-                            ItemBorder="{DynamicResource ControlBorder}"
-                            Visibility="{Binding Visibility, ElementName=Chips}">
-          <WrapPanel x:Name="Chips" Margin="0,0,-6,0"/>
-        </ui:SelectionSlider>
+            <ui:SelectionSlider HorizontalAlignment="Center" Margin="0,8,0,-6" ItemFill="{DynamicResource Control}"
+                                ItemBorder="{DynamicResource ControlBorder}"
+                                Visibility="{Binding Visibility, ElementName=Chips}">
+              <WrapPanel x:Name="Chips" Margin="0,0,-6,0"/>
+            </ui:SelectionSlider>
+          </StackPanel>
+        </ui:SmoothHeight>
         <Border x:Name="AppTimedNote" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Accent}"
                 BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,8,0,0">
           <Grid>

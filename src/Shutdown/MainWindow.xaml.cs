@@ -274,6 +274,11 @@ namespace Shutdown
             var action = SelectedAction;
             bool appTimed = Schedule.IsAppTimed(action);
 
+            if (SelectedMode == TimeMode.At) KeepTargetAhead(now);
+            // A switch between countdown and date fades the new rows in while the area slides to its new height.
+            if (_shownMode is TimeMode shown && shown != SelectedMode) ModeArea.FadeIn();
+            _shownMode = SelectedMode;
+
             CountdownPanel.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             AtPanel.Visibility = SelectedMode == TimeMode.At ? Visibility.Visible : Visibility.Collapsed;
             DateRow.Visibility = AtPanel.Visibility;
@@ -321,6 +326,33 @@ namespace Shutdown
                 : L.F("SummaryIn", L.Span(WholeMinutesUp(r.TargetUtc - now.ToUniversalTime())));
             UpdatePending(now);
             if (IsInTray) _trayIcon.Show(Title);
+        }
+
+        bool _keepingAhead;
+        TimeMode? _shownMode;
+
+        /// <summary>
+        /// A date and time never lies in the past or inside the minimum lead: stepping back stops at the
+        /// earliest valid minute, and a target the clock catches up with moves along with it.
+        /// </summary>
+        void KeepTargetAhead(DateTime now)
+        {
+            if (_keepingAhead) return;
+            var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
+            if (r.Ok || (r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
+            var earliest = now.AddSeconds(Schedule.MinCountdownSeconds);
+            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
+            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
+            for (int i = 0; i < 120 && !Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now).Ok; i++)
+                earliest = earliest.AddMinutes(1);
+            _keepingAhead = true;
+            try
+            {
+                _date = earliest.Date;
+                AtHour.Value = earliest.Hour;
+                AtMinute.Value = earliest.Minute;
+            }
+            finally { _keepingAhead = false; }
         }
 
         // Runs every second: a new resource reference only when the colour actually changes.

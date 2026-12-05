@@ -893,16 +893,46 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_past_time_runs_nothing_when_start_is_forced() => Sta.Run(() =>
+        public void A_past_time_moves_up_to_the_earliest_valid_minute() => Sta.Run(() =>
         {
             var w = Make();
             w.ModeAt.IsChecked = true;
             w.AtHour.Value = 11;
-            w.AtMinute.Value = 0;
-            Assert.False(w.StartButton.IsEnabled);
-            Assert.Equal(Loc.I["ErrPast"], w.ResultText.Text);
-            Click(w.StartButton);
-            Assert.Empty(_runner.Calls);
+            // 12:00:00 now: 12:01 is the first minute with the full one-minute lead.
+            Assert.Equal(Loc.I.DateText(_now.Date), w.DateLabel.Text);
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.Equal(1, w.AtMinute.Value);
+            Assert.True(w.StartButton.IsEnabled);
+            Assert.NotEqual(Loc.I["ErrPast"], w.ResultText.Text);
+            Assert.NotEqual(Loc.I["ErrTooSoon"], w.ResultText.Text);
+        });
+
+        [Fact]
+        public void A_target_the_clock_catches_up_with_moves_along() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Value = 12;
+            w.AtMinute.Value = 5;
+            _now = new DateTime(2026, 10, 16, 12, 4, 30, DateTimeKind.Local);
+            w.OnTick();
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.Equal(6, w.AtMinute.Value);
+            Assert.True(w.StartButton.IsEnabled);
+        });
+
+        [Fact]
+        public void The_earliest_minute_crosses_midnight_with_the_date() => Sta.Run(() =>
+        {
+            _now = new DateTime(2026, 10, 16, 23, 59, 30, DateTimeKind.Local);
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            // Today at the default 01:00 has passed: the earliest valid minute is just after midnight.
+            Click(ById<Button>(w, "Today"));
+            Assert.Equal(Loc.I.DateText(new DateTime(2026, 10, 17)), w.DateLabel.Text);
+            Assert.Equal(0, w.AtHour.Value);
+            Assert.Equal(1, w.AtMinute.Value);
+            Assert.True(w.StartButton.IsEnabled);
         });
 
         [Fact]
