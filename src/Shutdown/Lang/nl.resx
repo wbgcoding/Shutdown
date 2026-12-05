@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dit account mag deze actie niet uitvoeren. Vraag een beheerder om toestemming.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe reageerde niet.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Een kleine achtergrondtaak wacht op het tijdstip, dus je kunt dit venster sluiten.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestart, dus er is niets gepland.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestopt. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>De timer op de achtergrond is onverwacht gestopt. Er is niets meer gepland.</value></data>

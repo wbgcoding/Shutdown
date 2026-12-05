@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>To konto nie może wykonać tej akcji. Poproś administratora o zgodę.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>Program shutdown.exe nie odpowiedział.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Nie udało się uruchomić programu shutdown.exe.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Małe zadanie w tle czeka na wyznaczoną godzinę, więc możesz zamknąć to okno.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić timera w tle, więc nic nie jest zaplanowane.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać timera w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Timer w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>

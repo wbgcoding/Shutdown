@@ -279,7 +279,8 @@ namespace Shutdown.Tests
         });
 
         [Theory]
-        [InlineData(-3, -1, 0, 0, "ErrTooShort")]
+        [InlineData(-3, -1, 0, 1, null)]
+        [InlineData(0, 0, 0, 1, null)]
         [InlineData(999, 59, 999, 59, null)]
         [InlineData(2, 30, 2, 30, null)]
         [InlineData(2, 90, 3, 30, null)]
@@ -536,11 +537,11 @@ namespace Shutdown.Tests
         });
 
         [Theory]
-        [InlineData("en", "Shutdown", "Schedule shutdown", "")]
-        [InlineData("en", "Restart", "Schedule restart", "")]
-        [InlineData("en", "Hibernate", "Schedule hibernation", "")]
+        [InlineData("en", "Shutdown", "Schedule shutdown", "\uE7E8")]
+        [InlineData("en", "Restart", "Schedule restart", "\uE777")]
+        [InlineData("en", "Hibernate", "Schedule hibernation", "\uE823")]
         [InlineData("en", "Sleep", "Schedule sleep", "\uE708")]
-        [InlineData("de", "Shutdown", "Herunterfahren planen", "")]
+        [InlineData("de", "Shutdown", "Herunterfahren planen", "\uE7E8")]
         [InlineData("de", "Sleep", "Energie sparen planen", "\uE708")]
         public void Start_button_follows_the_action_and_language(string lang, string action, string text, string icon) => Sta.Run(() =>
         {
@@ -551,9 +552,7 @@ namespace Shutdown.Tests
             segment.IsChecked = true;
             Assert.Equal(text, w.StartText.Text);
             Assert.Equal(icon, w.StartIcon.Text);
-            bool power = action == "Shutdown";
-            Assert.Equal(power ? Visibility.Visible : Visibility.Collapsed, w.StartPower.Visibility);
-            Assert.Equal(power ? Visibility.Collapsed : Visibility.Visible, w.StartIcon.Visibility);
+            Assert.Equal(Visibility.Visible, w.StartIcon.Visibility);
             Assert.Equal(text, AutomationProperties.GetName(w.StartButton));
         });
 
@@ -591,26 +590,6 @@ namespace Shutdown.Tests
             Click(w.AbortButton);
             Assert.Equal("Neustart planen", w.StartText.Text);
             Assert.Equal("Neustart planen", AutomationProperties.GetName(w.StartButton));
-        });
-
-        [Fact]
-        public void The_app_timed_note_shows_for_hibernate_and_sleep() => Sta.Run(() =>
-        {
-            var w = Make();
-            Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
-            w.ActRestart.IsChecked = true;
-            Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
-            w.ActHibernate.IsChecked = true;
-            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
-            w.ActSleep.IsEnabled = true;
-            w.ActSleep.IsChecked = true;
-            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
-            Loc.I.Apply("de");
-            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
-            w.ActShutdown.IsChecked = true;
-            Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
         });
 
         [Fact]
@@ -833,18 +812,24 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Time_left_in_date_mode_rounds_up_to_whole_minutes() => Sta.Run(() =>
+        public void Time_left_in_date_mode_reads_the_nearest_whole_minute() => Sta.Run(() =>
         {
             _now = new DateTime(2026, 10, 16, 11, 59, 59, 500, DateTimeKind.Local);
             var w = Make();
             w.ModeAt.IsChecked = true;
             w.AtHour.Value = 12;
             w.AtMinute.Value = 1;
-            // 60.5 s left shows as 2 min, never as 1.
+            Assert.Equal("in 1 min", w.ResultText.Text);
+            w.AtMinute.Value = 2;
             Assert.Equal("in 2 min", w.ResultText.Text);
-            _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
+            // 89 s before 12:02 still reads as one minute: the earliest choice never shows less.
+            _now = new DateTime(2026, 10, 16, 12, 0, 31, DateTimeKind.Local);
             w.OnTick();
             Assert.Equal("in 1 min", w.ResultText.Text);
+            // 3 h 0 min 29 s reads as the three hours picked on the clock.
+            w.AtHour.Value = 15;
+            w.AtMinute.Value = 1;
+            Assert.Equal("in 3 h", w.ResultText.Text);
         });
 
         [Fact]
@@ -861,28 +846,43 @@ namespace Shutdown.Tests
         // ---- invalid input ----
 
         [Fact]
-        public void A_zero_countdown_shows_the_reason_and_a_forced_click_runs_nothing() => Sta.Run(() =>
+        public void A_countdown_stops_at_one_minute_without_an_error() => Sta.Run(() =>
+        {
+            var w = Make();
+            // Hours stepped down to 0 with 0 minutes, then minutes stepped down below 1.
+            w.DurMinutes.Value = 0;
+            w.DurHours.Value = 0;
+            Assert.Equal(0, w.DurHours.Value);
+            Assert.Equal(1, w.DurMinutes.Value);
+            Click(w.DurMinutes.DownButton);
+            Assert.Equal(0, w.DurHours.Value);
+            Assert.Equal(1, w.DurMinutes.Value);
+            Assert.True(w.StartButton.IsEnabled);
+            Assert.Equal("", AutomationProperties.GetHelpText(w.StartButton));
+            Assert.Same(w.FindResource("Text"), w.ResultText.Foreground);
+        });
+
+        [Fact]
+        public void A_typed_zero_minutes_reads_as_one_minute() => Sta.Run(() =>
         {
             var w = Make();
             w.DurHours.Value = 0;
-            w.DurMinutes.Value = 0;
-            Assert.False(w.StartButton.IsEnabled);
-            Assert.Equal(Loc.I["ErrTooShort"], w.ResultText.Text);
-            Assert.Same(w.FindResource("Danger"), w.ResultText.Foreground);
-            Assert.Equal(Loc.I["ErrTooShort"], AutomationProperties.GetHelpText(w.StartButton));
-            Click(w.StartButton);
-            Assert.Empty(_runner.Calls);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.False(File.Exists(SettingsFile) && _store.Load().PendingAction != null);
+            w.DurMinutes.Value = 5;
+            w.DurMinutes.Box.Text = "0";
+            Assert.True(w.StartButton.IsEnabled);
+            Assert.NotEqual(Loc.I["ErrTooShort"], w.ResultText.Text);
+            Assert.True(w.DurMinutes.Commit());
+            Assert.Equal(1, w.DurMinutes.Value);
         });
 
         [Fact]
         public void A_valid_input_clears_the_reason() => Sta.Run(() =>
         {
             var w = Make();
-            w.DurHours.Value = 0;
-            w.DurMinutes.Value = 0;
-            w.DurMinutes.Value = 1;
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Value = 3;
+            w.AtMinute.Value = 0;
+            Click(w.NextDay);
             Assert.True(w.StartButton.IsEnabled);
             Assert.Equal("", AutomationProperties.GetHelpText(w.StartButton));
             Assert.Same(w.FindResource("Text"), w.ResultText.Foreground);
@@ -910,11 +910,17 @@ namespace Shutdown.Tests
             w.ModeAt.IsChecked = true;
             w.AtHour.Value = 12;
             w.AtMinute.Value = 5;
-            _now = new DateTime(2026, 10, 16, 12, 4, 45, DateTimeKind.Local);
+            // 31 s ahead still reads "in 1 min" and stays.
+            _now = new DateTime(2026, 10, 16, 12, 4, 29, DateTimeKind.Local);
+            w.OnTick();
+            Assert.Equal(5, w.AtMinute.Value);
+            // 29 s ahead would read less than a minute: the next minute instead.
+            _now = new DateTime(2026, 10, 16, 12, 4, 31, DateTimeKind.Local);
             w.OnTick();
             Assert.Equal(12, w.AtHour.Value);
             Assert.Equal(6, w.AtMinute.Value);
             Assert.True(w.StartButton.IsEnabled);
+            Assert.Equal("in 1 min", w.ResultText.Text);
         });
 
         [Fact]
@@ -930,17 +936,6 @@ namespace Shutdown.Tests
             Assert.Equal(0, w.AtHour.Value);
             Assert.Equal(1, w.AtMinute.Value);
             Assert.True(w.StartButton.IsEnabled);
-        });
-
-        [Fact]
-        public void The_reason_is_shown_in_german_after_a_switch() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.DurHours.Value = 0;
-            w.DurMinutes.Value = 0;
-            Loc.I.Apply("de");
-            Assert.Equal(Loc.I["ErrTooShort"], w.ResultText.Text);
-            Assert.NotEqual("Choose at least 1 minute.", w.ResultText.Text);
         });
 
         // ---- start outcomes ----

@@ -398,15 +398,15 @@ namespace Shutdown.Tests
         {
             var w = Make();
             w.ModeAt.IsChecked = true;
-            _runner.Result = a => { if (a == "/a") _now = _now.AddSeconds(10); return 0; };
+            _runner.Result = a => { if (a == "/a") _now = _now.AddSeconds(15); return 0; };
             Click(w.StartButton);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-            // 25 s ahead passes the first check; the abort call pushes it under the 20 s floor.
-            _now = new DateTime(2026, 10, 16, 12, 1, 35, DateTimeKind.Local);
+            // 31 s ahead is still offered; the slow abort call pushes it under the 20 s floor.
+            _now = new DateTime(2026, 10, 16, 12, 1, 29, DateTimeKind.Local);
             w.AtHour.Value = 12;
             w.AtMinute.Value = 2;
             Click(w.StartButton);
-            Assert.Equal(new[] { "/a", "/s /f /t 3590 /c \"Scheduled with the Shutdown app.\"", "/a" }, _runner.Calls);
+            Assert.Equal(new[] { "/a", "/s /f /t 3585 /c \"Scheduled with the Shutdown app.\"", "/a" }, _runner.Calls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Equal(Loc.I["MsgOldCancelled"], w.MessageText.Text);
             Assert.Null(_store.Load().PendingAction);
@@ -648,8 +648,6 @@ namespace Shutdown.Tests
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
-            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
             Click(w.StartButton);
             Assert.Equal(new[] { "/a" }, _runner.Calls);
             Assert.Equal(1, _control.Starts);
@@ -673,8 +671,6 @@ namespace Shutdown.Tests
             var w = Make();
             w.ActSleep.IsEnabled = true;
             w.ActSleep.IsChecked = true;
-            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-
             Click(w.StartButton);
             Assert.Equal("Sleep scheduled", w.PendingTitle.Text);
             Assert.Equal("Sleep: 1:00:00", w.Title);
@@ -882,7 +878,6 @@ namespace Shutdown.Tests
         {
             var w = Make();
             w.ActRestart.IsChecked = true;
-            Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
             Click(w.StartButton);
             Assert.Equal(new[] { "/a", "/r /f /t 3600 /c \"Scheduled with the Shutdown app.\"" }, _runner.Calls);
             Assert.Equal(0, _control.Starts);
@@ -1331,16 +1326,6 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Zero_countdown_disables_start() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.DurHours.Value = 0;
-            w.DurMinutes.Value = 0;
-            Assert.False(w.StartButton.IsEnabled);
-            Assert.Equal(Loc.I["ErrTooShort"], w.ResultText.Text);
-        });
-
-        [Fact]
         public void Only_the_preset_that_matches_the_countdown_is_checked() => Sta.Run(() =>
         {
             var w = Make();
@@ -1382,7 +1367,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Date_mode_summary_rounds_the_time_left_up() => Sta.Run(() =>
+        public void Date_mode_summary_reads_the_time_left_in_whole_minutes() => Sta.Run(() =>
         {
             var w = Make();
             w.ModeAt.IsChecked = true;
@@ -1426,7 +1411,8 @@ namespace Shutdown.Tests
         public void Countdown_summary_previews_the_full_uncommitted_minutes() => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = 0, Minutes = 0 });
-            Assert.False(w.StartButton.IsEnabled);
+            // A stored 0 min loads as the shortest countdown.
+            Assert.Equal(1, w.DurMinutes.Value);
             w.DurMinutes.Box.Text = "9";
             Assert.Equal("Today at " + Loc.I.TimeText(_now.AddMinutes(9)), w.ResultText.Text);
             w.DurMinutes.Box.Text = "90";
@@ -1466,7 +1452,7 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData(0, 59, true, 1, 0)]
         [InlineData(1, 0, false, 0, 59)]
-        [InlineData(0, 0, false, 0, 0)]
+        [InlineData(0, 1, false, 0, 1)]
         public void Minute_arrows_carry_or_borrow_hours(int hours, int minutes, bool up, int expectedHours, int expectedMinutes) => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = hours, Minutes = minutes });
@@ -1479,7 +1465,7 @@ namespace Shutdown.Tests
         [InlineData(0, 55, Key.PageUp, 1, 5)]
         [InlineData(0, 59, Key.PageUp, 1, 9)]
         [InlineData(1, 0, Key.PageDown, 0, 50)]
-        [InlineData(0, 5, Key.PageDown, 0, 0)]
+        [InlineData(0, 5, Key.PageDown, 0, 1)]
         public void Minute_page_keys_carry_or_borrow_the_full_step(int hours, int minutes, Key key, int expectedHours, int expectedMinutes) => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = hours, Minutes = minutes });

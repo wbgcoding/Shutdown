@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Bu hesap bu eylemi çalıştıramaz. Bir yöneticiden izin iste.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe yanıt vermedi.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Küçük bir arka plan görevi saati bekliyor, bu pencere kapatılabilir.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan zamanlayıcısı başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan zamanlayıcısı durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan zamanlayıcısı beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>

@@ -19,6 +19,7 @@
 ## Features
 
 - **Shut down, restart, hibernate or sleep** after a countdown with presets from 15 minutes to 3 hours, or at a chosen date and time.
+- **Set the time quickly:** hold an arrow to step faster and faster, or use the mouse wheel or arrow keys. The shortest choice is one minute ahead.
 - **See when it will happen** above the time fields. Once scheduled, the card and window title show the time left, and the taskbar shows progress.
 - **Extend or cancel** a pending schedule from its card. Add 15 minutes or an hour with one click.
 - Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit and, while a schedule is pending, +15 min and Cancel schedule.
@@ -49,7 +50,7 @@ certutil -hashfile Shutdown.exe SHA256
 | Hibernate | A small background process of the app waits, then runs `shutdown /h /f` | Yes |
 | Sleep | A small background process of the app waits, then puts Windows to sleep | Yes |
 
-Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the schedule is cancelled. Opening the app again shows the pending schedule. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
+Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the schedule is cancelled. Task Manager lists it as Shutdown under background processes. Signing out or restarting Windows ends it together with the schedule. Opening the app again shows the pending schedule with its time left, and you can cancel it there. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
 
 Starting the app a second time brings the open window to the front.
 

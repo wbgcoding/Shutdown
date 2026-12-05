@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Questo account non può eseguire questa azione. Chiedi l'autorizzazione a un amministratore.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe non ha risposto.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Impossibile avviare shutdown.exe.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Una piccola attività in background attende l'orario, quindi puoi chiudere questa finestra.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il timer in background, quindi non è pianificato nulla.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il timer in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Il timer in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>

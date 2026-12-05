@@ -31,6 +31,9 @@ namespace Shutdown.Core
         public const int MinCountdownSeconds = 60;
         // A date and time may be the next minute on the clock; only a few seconds before it is too late to warn.
         public const int MinTargetLeadSeconds = 20;
+        // The window offers a date and time at least this far ahead, so the earliest choice reads "in 1 min"
+        // and still has room before MinTargetLeadSeconds when Start is clicked a few seconds later.
+        public const int MinPickLeadSeconds = 30;
 
         public static ScheduleResult FromCountdown(int hours, int minutes, DateTime now)
         {

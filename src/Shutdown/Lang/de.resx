@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dieses Konto darf diese Aktion nicht ausführen. Frag einen Administrator nach der Berechtigung.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe hat nicht reagiert.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe konnte nicht gestartet werden.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Ein kleiner Hintergrundprozess wartet auf die Zeit, du kannst dieses Fenster schließen.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Der Hintergrund-Timer konnte nicht gestartet werden, es ist nichts geplant.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Der Hintergrund-Timer konnte nicht beendet werden. Er läuft eventuell zur geplanten Zeit noch.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Der Hintergrund-Timer wurde unerwartet beendet. Es ist nichts mehr geplant.</value></data>

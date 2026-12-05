@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>このアカウントではこの操作を実行できません。管理者に許可を依頼してください。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exeが応答しませんでした。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>小さなバックグラウンドタスクが時刻を待つので、このウィンドウは閉じても構いません。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>バックグラウンドタイマーを開始できなかったため、何も予約されていません。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>バックグラウンドタイマーを停止できませんでした。予約時刻に実行される可能性があります。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>バックグラウンドタイマーが予期せず停止しました。予約は残っていません。</value></data>

@@ -276,14 +276,12 @@ namespace Shutdown.Tests
 
         [Theory]
         [MemberData(nameof(AllLanguages))]
-        public void The_app_timed_note_and_messages_wrap_inside_the_window(string language) => Sta.Run(() =>
+        public void Runner_messages_wrap_inside_the_window(string language) => Sta.Run(() =>
         {
             var w = Make(language);
             w.ActSleep.IsChecked = true;
             LayOut(w);
-            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
             double client = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
-            Assert.True(w.AppTimedNote.ActualWidth <= client, $"[{language}] the note is wider than the window.");
             foreach (string key in new[] { "NewerBuildWaitsUnsaved", "MsgNotSaved", "ElevatedRunning", "ErrRunnerStart", "ErrRunnerStop", "MsgRunnerGone" })
             {
                 w.ShowError(key, null, false);

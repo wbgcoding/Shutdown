@@ -284,18 +284,14 @@ namespace Shutdown
                 PowerAction.Restart => ("StartRestart", "ActRestart", "\uE777"),
                 PowerAction.Hibernate => ("StartHibernate", "ActHibernate", "\uE823"),
                 PowerAction.Sleep => ("StartSleep", "ActSleep", SleepIcon.Text),
-                _ => ("StartShutdown", "ActShutdown", "")
+                _ => ("StartShutdown", "ActShutdown", "\uE7E8")
             };
             bool pending = _pending != null;
             StartText.Text = L[pending ? "StartReschedule" : startKey];
             System.Windows.Automation.AutomationProperties.SetName(StartButton,
                 pending ? L.F("StartRescheduleFmt", L[actionKey]) : StartText.Text);
-            bool power = action == PowerAction.Shutdown;
-            StartPower.Visibility = power ? Visibility.Visible : Visibility.Collapsed;
-            StartIcon.Visibility = power ? Visibility.Collapsed : Visibility.Visible;
             StartIcon.Text = icon;
 
-            AppTimedNote.Visibility = appTimed ? Visibility.Visible : Visibility.Collapsed;
             Chips.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             UpdatePresetChips();
 
@@ -306,7 +302,7 @@ namespace Shutdown
             // Show what the inputs do not: the end time for a countdown, the time left for a date.
             ResultText.Text = !r.Ok ? L[r.ErrorKey] : SelectedMode == TimeMode.Countdown
                 ? L.F("SummaryAt", L.RelativeDateText(r.Target, now), L.TimeText(r.Target))
-                : L.F("SummaryIn", L.Span(WholeMinutesUp(r.TargetUtc - now.ToUniversalTime())));
+                : L.F("SummaryIn", L.Span(NearestMinute(r.TargetUtc - now.ToUniversalTime())));
             UpdatePending(now);
             if (IsInTray) _trayIcon.Show(Title);
         }
@@ -336,19 +332,27 @@ namespace Shutdown
         }
         TimeMode? _shownMode;
 
+        // A date and time is a whole minute on the clock while now is not: 30 s to 89 s left reads "in 1 min",
+        // and 2:59:30 left before a time three hours ahead reads "in 3 h".
+        static TimeSpan NearestMinute(TimeSpan t) =>
+            TimeSpan.FromMinutes(Math.Max(1, Math.Round(t.TotalMinutes, MidpointRounding.AwayFromZero)));
+
+        static bool FarEnough(ScheduleResult r, DateTime now) =>
+            r.Ok && (r.TargetUtc - now.ToUniversalTime()).TotalSeconds >= Schedule.MinPickLeadSeconds;
+
         /// <summary>
-        /// A date and time never lies in the past or inside the minimum lead: stepping back stops at the
-        /// earliest valid minute, and a target the clock catches up with moves along with it.
+        /// A date and time never lies in the past or closer than the pick lead: stepping back stops at the
+        /// earliest minute that reads "in 1 min", and a target the clock catches up with moves along with it.
         /// </summary>
         void KeepTargetAhead(DateTime now)
         {
             if (_keepingAhead) return;
             var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
-            if (r.Ok || (r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
-            var earliest = now.AddSeconds(Schedule.MinTargetLeadSeconds);
+            if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
+            var earliest = now.AddSeconds(Schedule.MinPickLeadSeconds);
             earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
             // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
-            for (int i = 0; i < 120 && !Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now).Ok; i++)
+            for (int i = 0; i < 120 && !FarEnough(Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now), now); i++)
                 earliest = earliest.AddMinutes(1);
             _keepingAhead = true;
             try
@@ -376,10 +380,6 @@ namespace Shutdown
             _lastInputError = errorKey;
             if (errorKey != null && !_loading) AnnounceChange(ResultText);
         }
-
-        // 59:59.6 left reads "in 1 h", not "in 59 min".
-        static TimeSpan WholeMinutesUp(TimeSpan t) =>
-            t >= TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(Math.Ceiling(t.TotalMinutes)) : t;
 
         internal void OnTick()
         {
@@ -458,6 +458,7 @@ namespace Shutdown
         void StopRunner()
         {
             bool stopped;
+            Log.Write("runner: cancel sent");
             try { stopped = _control.Cancel(); }
             catch (InvalidOperationException ex) { Log.Write("runner stop failed", ex); stopped = false; }
             if (!stopped) ShowError("ErrRunnerStop", null, true);

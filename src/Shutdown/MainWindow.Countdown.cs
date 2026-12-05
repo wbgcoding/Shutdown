@@ -68,7 +68,7 @@ namespace Shutdown
             if (settings.Hours > DurHours.Maximum) AllowLongCountdown();
             DurHours.Value = settings.Hours;
             long total = DurHours.Value * 60L + Math.Max(DurMinutes.Minimum, settings.Minutes);
-            SetCountdown(0, (int)Math.Min(total, MaxCountdownMinutes));
+            SetCountdown(0, (int)Math.Max(1, Math.Min(total, MaxCountdownMinutes)));
             if (total > MaxCountdownMinutes) ShowInfo("ErrTooLong");
 
             DurHours.ValueChanged += OnCountdownChanged;
@@ -81,6 +81,12 @@ namespace Shutdown
         void OnCountdownChanged(object sender, EventArgs e)
         {
             if (_updatingCountdown) return;
+            // 0 h 0 min (hours stepped down to 0, or a typed 0) becomes the shortest countdown instead of an error.
+            if (DurHours.Value == 0 && DurMinutes.Value == 0)
+            {
+                SetCountdown(0, 1);
+                return;
+            }
             DropTooLongNote();
             OnInputChanged(sender, null);
         }
@@ -100,7 +106,8 @@ namespace Shutdown
                 if (_msgKind != MessageKind.Info || _msgKey != "ErrTooLong") ShowInfo("ErrTooLong");
                 return false;
             }
-            SetCountdown(0, Math.Max(0, total));
+            // A countdown never goes below one minute: stepping down stops there instead of showing an error.
+            SetCountdown(0, Math.Max(1, total));
             return true;
         }
 
@@ -123,6 +130,8 @@ namespace Shutdown
         ScheduleResult ComputeCountdown(DateTime now)
         {
             int minutes = DurMinutes.PendingValue;
+            // A 0 typed into 0 h becomes 1 min once committed; the summary shows that already while typing.
+            if (DurHours.Value == 0 && minutes < 1) minutes = 1;
             return DurHours.Value * 60 + minutes > MaxCountdownMinutes
                 ? ScheduleResult.Invalid("ErrTooLong")
                 : Schedule.FromCountdown(DurHours.Value, minutes, now);

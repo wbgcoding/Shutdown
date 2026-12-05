@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>此账户无权执行该操作。请向管理员申请权限。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe 没有响应。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>一个小型后台任务会等待设定的时间，因此可以关闭此窗口。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>无法启动后台定时器，因此没有任何计划。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>无法停止后台定时器，它仍可能在计划时间运行。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>后台定时器意外停止，已没有任何计划。</value></data>

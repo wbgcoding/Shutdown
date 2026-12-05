@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta conta não pode executar esta ação. Peça permissão a um administrador.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>O shutdown.exe não respondeu.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>Uma pequena tarefa em segundo plano aguarda o horário, então você pode fechar esta janela.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Não foi possível iniciar o temporizador em segundo plano, então nada está agendado.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Não foi possível parar o temporizador em segundo plano. Ele ainda pode ser executado no horário agendado.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>O temporizador em segundo plano parou inesperadamente. Nada está mais agendado.</value></data>

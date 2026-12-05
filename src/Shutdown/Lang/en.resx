@@ -79,7 +79,6 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>This account may not run this action. Ask an administrator for permission.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe did not respond.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe could not be started.</value></data>
-  <data name="AppTimedBackground" xml:space="preserve"><value>A small background task waits for the time, so you can close this window.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>The background timer could not be started, so nothing is scheduled.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>The background timer could not be stopped. It may still run at the scheduled time.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>The background timer stopped unexpectedly. Nothing is scheduled any more.</value></data>

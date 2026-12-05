@@ -53,7 +53,7 @@
                          AutomationProperties.HelpText="{Binding [TipShutdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ActShutdown], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
-                <ui:PowerGlyph Margin="0,0,5,0"/>
+                <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE7E8;" FontSize="13" Margin="0,0,5,0"/>
                 <TextBlock Text="{Binding [ActShutdown], Source={x:Static core:Loc.I}}"/>
               </StackPanel>
             </RadioButton>
@@ -248,19 +248,6 @@
             </ui:SelectionSlider>
           </StackPanel>
         </ui:SmoothHeight>
-        <Border x:Name="AppTimedNote" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Accent}"
-                BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,8,0,0">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <ui:InfoBadge Margin="0,0,10,0"/>
-            <TextBlock x:Name="AppTimedText" Grid.Column="1" FontSize="12" Foreground="{DynamicResource Text}"
-                       VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.AutomationId="AppTimedNote"
-                       Text="{Binding [AppTimedBackground], Source={x:Static core:Loc.I}}"/>
-          </Grid>
-        </Border>
       </StackPanel>
     </Border>
 
@@ -331,8 +318,7 @@
             IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter"
             ToolTip="{Binding [StartTip], Source={x:Static core:Loc.I}}">
       <StackPanel Orientation="Horizontal">
-        <ui:PowerGlyph x:Name="StartPower" Margin="0,0,8,0"/>
-        <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Visibility="Collapsed"/>
+        <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Text="&#xE7E8;"/>
         <TextBlock x:Name="StartText" TextWrapping="Wrap"/>
       </StackPanel>
     </Button>
