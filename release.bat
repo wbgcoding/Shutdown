@@ -1,5 +1,5 @@
 @echo off
-rem Builds the portable exe, the installer and SHA256SUMS.txt in dist\release.
+rem Builds the portable exe (x64 and arm64 name), the installer and SHA256SUMS.txt in dist\release.
 rem The version comes from src\Shutdown\Shutdown.csproj. Publishing stays a manual step.
 setlocal
 cd /d "%~dp0"
@@ -20,8 +20,12 @@ if exist "%OUT%" rmdir /s /q "%OUT%"
 mkdir "%OUT%"
 if errorlevel 1 exit /b 1
 set "NAME=Shutdown.exe"
+set "ARM=Shutdown-arm64.exe"
 set "SETUP=Shutdown-Setup-%VERSION%.exe"
 copy /y dist\Shutdown.exe "%OUT%\%NAME%" >nul
+if errorlevel 1 exit /b 1
+rem AnyCPU without 32-bit preference runs natively on ARM64, so the ARM file is the same build.
+copy /y dist\Shutdown.exe "%OUT%\%ARM%" >nul
 if errorlevel 1 exit /b 1
 
 rem The shipped exe must not carry a debug path from the build machine.
@@ -34,7 +38,7 @@ if not errorlevel 1 (
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0tools\build-installer.ps1" -AppVersion "%VERSION%"
 if errorlevel 1 exit /b 1
 
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $lines = foreach ($name in '%NAME%', '%SETUP%') { (Get-FileHash -LiteralPath ('%OUT%\' + $name) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $name }; Set-Content -LiteralPath '%OUT%\SHA256SUMS.txt' -Value $lines -Encoding ASCII"
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $lines = foreach ($name in '%NAME%', '%ARM%', '%SETUP%') { (Get-FileHash -LiteralPath ('%OUT%\' + $name) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $name }; Set-Content -LiteralPath '%OUT%\SHA256SUMS.txt' -Value $lines -Encoding ASCII"
 if errorlevel 1 exit /b 1
 
 echo Release files in %OUT%:
