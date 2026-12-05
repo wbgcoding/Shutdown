@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows has no timer for hibernation, so Shutdown runs the countdown itself:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows has no timer for sleep, so Shutdown runs the countdown itself:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Schedule shutdown</value></data>
   <data name="StartTip" xml:space="preserve"><value>Schedules the action (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Scheduled with the Shutdown app.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Sleep: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>{0} left</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Less than a minute left.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Keep this window open.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>The scheduled time passed while the PC was asleep or hibernating. Nothing was run.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>Nothing is scheduled.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Choose at least 1 minute.</value></data>
@@ -79,19 +76,18 @@
   <data name="ErrPast" xml:space="preserve"><value>This time is in the past.</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>Choose a later time.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows refused the command.</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>The PC could not go to sleep. Windows refused it.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>This account may not run this action. Ask an administrator for permission.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe did not respond.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe could not be started.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>A small background task waits for the time, so you can close this window.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>The background timer could not be started, so nothing is scheduled.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>The background timer could not be stopped. It may still run at the scheduled time.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>The background timer stopped unexpectedly. Nothing is scheduled any more.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>The command line contains invalid arguments.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Something went wrong. Details are in the log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Open log folder</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>The countdown runs in this window. Closing it cancels the countdown.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Close anyway</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Keep open</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>A newer version was started. This window stays open so the scheduled action can run.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>A newer version of Shutdown was started. The schedule in this window could not be saved, so the new version would not show it. Start the new version again once this schedule is cancelled.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>The previous schedule was cancelled and no new one was set.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>This time does not exist on that day because the clocks go forward.</value></data>
@@ -114,7 +110,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 compiler (ISCC.exe) was not found.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Could not compile the Shutdown installer.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown is still running. Close it and try again.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still open, for example because hibernation or sleep is scheduled. Close it anyway? The schedule is then cancelled.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The schedule is then cancelled.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
 </root>

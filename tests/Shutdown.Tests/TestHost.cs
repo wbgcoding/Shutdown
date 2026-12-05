@@ -23,6 +23,35 @@ namespace Shutdown.Tests
         public string Run() { Calls++; return Result; }
     }
 
+    sealed class FakeRunnerControl : IRunnerControl
+    {
+        /// <summary>What the runner lock says; Start sets it, Cancel clears it.</summary>
+        public bool Alive;
+        public int Starts;
+        public int Cancels;
+        public bool StartWorks = true;
+        public bool CancelWorks = true;
+        /// <summary>The settings file as it was when the runner was started (a real runner reads it then).</summary>
+        public Action OnStart = () => { };
+
+        public bool IsAlive() => Alive;
+
+        public bool Start()
+        {
+            Starts++;
+            OnStart();
+            if (StartWorks) Alive = true;
+            return StartWorks;
+        }
+
+        public bool Cancel()
+        {
+            Cancels++;
+            if (CancelWorks) Alive = false;
+            return CancelWorks;
+        }
+    }
+
     static class TestEnvironment
     {
         /// <summary>Runs before any test: nothing a test does may reach the real log or shut the PC down.</summary>
@@ -31,6 +60,7 @@ namespace Shutdown.Tests
         {
             ShutdownRunner.BlockedForTests = true;
             SuspendRunner.BlockedForTests = true;
+            RunnerControl.BlockedForTests = true;
             MainWindow.Flash = _ => { };
             MainWindow.ShowNoActivate = _ => { };
             MainWindow.InputSaveDelay = TimeSpan.Zero;

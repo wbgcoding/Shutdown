@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windows no tiene temporizador para la hibernación, así que Shutdown hace la cuenta atrás por sí mismo:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windows no tiene temporizador para la suspensión, así que Shutdown hace la cuenta atrás por sí mismo:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Programar apagado</value></data>
   <data name="StartTip" xml:space="preserve"><value>Programa la acción (Intro).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Programado con la aplicación Shutdown.</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>Suspender: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>quedan {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Queda menos de un minuto.</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>Deja esta ventana abierta.</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>La hora programada pasó mientras el PC estaba suspendido o hibernando. No se ejecutó nada.</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>No hay nada programado.</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>Elige al menos 1 minuto.</value></data>
@@ -79,19 +76,18 @@
   <data name="ErrPast" xml:space="preserve"><value>Esta hora ya ha pasado.</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>Elige una hora más tarde.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows rechazó el comando.</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>El PC no pudo suspenderse. Windows lo rechazó.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta cuenta no puede ejecutar esta acción. Pide permiso a un administrador.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe no respondió.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>No se pudo iniciar shutdown.exe.</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>Una pequeña tarea en segundo plano espera la hora, así que puedes cerrar esta ventana.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>No se pudo iniciar el temporizador en segundo plano, así que no hay nada programado.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>No se pudo detener el temporizador en segundo plano. Puede que aún se ejecute a la hora programada.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>El temporizador en segundo plano se detuvo de forma inesperada. Ya no hay nada programado.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>La línea de comandos contiene argumentos no válidos.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Algo salió mal. Los detalles están en el registro.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Abrir carpeta de registros</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>La cuenta atrás se ejecuta en esta ventana. Si la cierras, se cancela.</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>Cerrar de todos modos</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>Mantener abierta</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>Se ha iniciado una versión más reciente. Esta ventana sigue abierta para que se ejecute la acción programada.</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Se ha iniciado una versión más reciente de Shutdown. La programación de esta ventana no se pudo guardar, así que la nueva versión no la mostraría. Vuelve a iniciar la nueva versión cuando se cancele esta programación.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>La programación anterior se canceló y no se estableció ninguna nueva.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Esta hora no existe ese día porque los relojes se adelantan.</value></data>
@@ -114,7 +110,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>No se encontró el compilador de Inno Setup 6 (ISCC.exe).</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>No se pudo compilar el instalador de Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown sigue en ejecución. Ciérrelo e inténtelo de nuevo.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown sigue abierto, por ejemplo porque hay una hibernación o suspensión programada. ¿Cerrarlo de todos modos? La programación se cancelará.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown sigue esperando una acción programada, por ejemplo hibernación o suspensión. ¿Cerrarlo de todos modos? La programación se cancelará.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>No se pudo instalar Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>No se pudo iniciar la copia instalada de Shutdown.</value></data>
 </root>

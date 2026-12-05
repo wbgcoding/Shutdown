@@ -34,7 +34,16 @@ namespace Shutdown
 
             if (pending.AppTimed)
             {
+                // The runner reads the new target from the settings when the old one comes up.
                 HideMessage();
+                var oldDue = _settings.PendingDue;
+                _settings.PendingDue = (long)(pending.Due + span).TotalMilliseconds;
+                if (!Persist())
+                {
+                    _settings.PendingDue = oldDue;
+                    ShowError("ErrRunnerStart", null, true);
+                    return;
+                }
                 pending.TargetUtc = targetUtc;
                 pending.Due += span;
                 pending.Total += span;
@@ -56,6 +65,7 @@ namespace Shutdown
                 return;
             }
             bool replaced = _pending != null;
+            bool stopRunner = _pending?.AppTimed == true;
             ClearPending(persist: false);
 
             // Recompute after the abort so its runtime does not count toward the new timer.
@@ -64,6 +74,7 @@ namespace Shutdown
             {
                 if (replaced) ShowInfo("MsgOldCancelled");
                 Persist();
+                if (stopRunner) StopRunner();
                 UpdateUi();
                 return;
             }
@@ -81,42 +92,53 @@ namespace Shutdown
                     Total = total ?? remaining,
                     AppTimed = appTimed
                 };
-                if (appTimed) SyncKeepAwake();
-                else
-                {
-                    _settings.PendingAction = action.ToString();
-                    _settings.PendingDue = (long)_pending.Due.TotalMilliseconds;
-                    _settings.PendingBoot = BootMarker() ?? UnknownBoot;
-                }
+                StoredSchedule.Store(_settings, action, _pending.Due, BootMarker());
             }
             bool saved = Persist();
-            if (!saved && _pending?.AppTimed == false && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
+            // The old runner goes only now: the settings no longer hold its schedule.
+            if (stopRunner) StopRunner();
+            if (_pending?.AppTimed == true) StartRunner(saved);
+            else if (!saved && _pending != null && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
             UpdateUi();
+        }
+
+        /// <summary>
+        /// Starts the runner for the schedule just stored. Without a saved schedule or a runner nothing would run it,
+        /// so the schedule is dropped again and the error says so.
+        /// </summary>
+        void StartRunner(bool saved)
+        {
+            bool started = false;
+            if (saved)
+            {
+                try { started = _control.Start(); }
+                catch (InvalidOperationException ex) { Log.Write("runner start failed", ex); }
+            }
+            if (started) return;
+            _pending = null;
+            _settings.ClearPending();
+            Persist();
+            ShowError("ErrRunnerStart", null, true);
         }
 
         Pending RestorePending(Settings settings)
         {
-            // Only Windows-timed actions are stored.
-            if (!settings.PendingDue.HasValue || !SameBoot(settings.PendingBoot) ||
-                !Enum.TryParse(settings.PendingAction, out PowerAction action) ||
-                !Enum.IsDefined(typeof(PowerAction), action) || Schedule.IsAppTimed(action)) return null;
+            var stored = StoredSchedule.Read(settings, BootMarker);
+            if (stored == null) return null;
 
             var uptime = Uptime();
-            double remainingMs = settings.PendingDue.Value - uptime.TotalMilliseconds;
+            double remainingMs = stored.Due.TotalMilliseconds - uptime.TotalMilliseconds;
             if (remainingMs <= 0 || remainingMs > Schedule.MaxSeconds * 1000d) return null;
 
-            var due = TimeSpan.FromMilliseconds(settings.PendingDue.Value);
-            var remaining = due - uptime;
-            return new Pending { Action = action, Due = due, Total = remaining, TargetUtc = NowUtc() + remaining };
-        }
+            // Hibernate and sleep only count while their runner process waits for them.
+            bool appTimed = Schedule.IsAppTimed(stored.Action);
+            if (appTimed && !_control.IsAlive()) return null;
 
-        static bool SameBoot(string stored)
-        {
-            if (string.IsNullOrEmpty(stored)) return false;
-            string current = BootMarker();
-            // Keep the Abort button available when the boot marker cannot be verified.
-            if (stored == UnknownBoot || current == null) return true;
-            return stored == current;
+            var remaining = stored.Due - uptime;
+            return new Pending
+            {
+                Action = stored.Action, Due = stored.Due, Total = remaining, TargetUtc = NowUtc() + remaining, AppTimed = appTimed
+            };
         }
     }
 }

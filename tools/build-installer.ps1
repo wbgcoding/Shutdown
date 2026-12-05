@@ -69,6 +69,8 @@ try {
     if (!$LocalInstall) { exit 0 }
 
     $failure = $messages['InstallerCloseFailed']
+    # No /f: this only closes windows. A background process that waits for a hibernate or sleep schedule has none and
+    # stays, so the script stops there instead of ending a schedule the user may still want.
     if (Get-Process -Name Shutdown -ErrorAction SilentlyContinue) {
         $timer = [Diagnostics.Stopwatch]::StartNew()
         & "$env:SystemRoot\System32\taskkill.exe" /im Shutdown.exe

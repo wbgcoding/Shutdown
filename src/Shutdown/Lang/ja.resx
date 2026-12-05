@@ -44,8 +44,6 @@
   <data name="SpanSeconds" xml:space="preserve"><value>{0}秒</value></data>
   <data name="ClockDay" xml:space="preserve"><value>{0}日 {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0}日 {1}</value></data>
-  <data name="AppTimedHibernate" xml:space="preserve"><value>Windowsには休止状態のタイマーがないため、Shutdownが自分でカウントダウンします:</value></data>
-  <data name="AppTimedSleep" xml:space="preserve"><value>Windowsにはスリープのタイマーがないため、Shutdownが自分でカウントダウンします:</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>シャットダウンを予約</value></data>
   <data name="StartTip" xml:space="preserve"><value>操作を予約します (Enter)。</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Shutdownアプリで予約されました。</value></data>
@@ -71,7 +69,6 @@
   <data name="TitlePendingSleep" xml:space="preserve"><value>スリープ: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>残り{0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>残り1分未満です。</value></data>
-  <data name="PendingKeepOpen" xml:space="preserve"><value>このウィンドウは開いたままにしてください。</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>PCがスリープまたは休止状態の間に予約時刻を過ぎました。何も実行されていません。</value></data>
   <data name="NothingScheduled" xml:space="preserve"><value>予約はありません。</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>1分以上を指定してください。</value></data>
@@ -79,19 +76,18 @@
   <data name="ErrPast" xml:space="preserve"><value>この時刻はすでに過ぎています。</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>もっと後の時刻を選んでください。</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windowsがコマンドを拒否しました。</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>PCをスリープにできませんでした。Windowsに拒否されました。</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>このアカウントではこの操作を実行できません。管理者に許可を依頼してください。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exeが応答しませんでした。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
+  <data name="AppTimedBackground" xml:space="preserve"><value>小さなバックグラウンドタスクが時刻を待つので、このウィンドウは閉じても構いません。</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>バックグラウンドタイマーを開始できなかったため、何も予約されていません。</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>バックグラウンドタイマーを停止できませんでした。予約時刻に実行される可能性があります。</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>バックグラウンドタイマーが予期せず停止しました。予約は残っていません。</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>コマンドラインに無効な引数が含まれています。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>問題が発生しました。詳細はログに記録されています。</value></data>
   <data name="Copy" xml:space="preserve"><value>コピー</value></data>
   <data name="OpenLog" xml:space="preserve"><value>ログフォルダーを開く</value></data>
   <data name="Dismiss" xml:space="preserve"><value>閉じる</value></data>
-  <data name="CloseGuard" xml:space="preserve"><value>カウントダウンはこのウィンドウで動いています。閉じるとカウントダウンは取り消されます。</value></data>
-  <data name="CloseAnyway" xml:space="preserve"><value>閉じる</value></data>
-  <data name="KeepOpen" xml:space="preserve"><value>開いたままにする</value></data>
-  <data name="NewerBuildWaits" xml:space="preserve"><value>新しいバージョンが起動されました。予約した操作を実行するため、このウィンドウは開いたままになります。</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdownの新しいバージョンが起動されました。このウィンドウの予約は保存できなかったため、新しいバージョンには表示されません。この予約が取り消された後で、新しいバージョンをもう一度起動してください。</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>以前の予約は取り消され、新しい予約は設定されていません。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>時計が進むため、この日にこの時刻は存在しません。</value></data>
@@ -114,7 +110,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6のコンパイラ (ISCC.exe) が見つかりません。</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdownのインストーラーをコンパイルできませんでした。</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdownがまだ実行中です。閉じてからもう一度お試しください。</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>休止状態やスリープが予約されているなどの理由で、Shutdownがまだ開いています。それでも閉じますか? 予約は取り消されます。</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>休止状態やスリープなど、予約された操作をShutdownがまだ待っています。それでも閉じますか? 予約は取り消されます。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdownをインストールできませんでした。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>インストールしたShutdownを起動できませんでした。</value></data>
 </root>
