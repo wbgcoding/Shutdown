@@ -38,9 +38,6 @@ namespace Shutdown.Ui
         static readonly Duration SlideTime = new Duration(TimeSpan.FromMilliseconds(200));
         static readonly IEasingFunction Ease = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
 
-        /// <summary>Off in tests that need the shape at its target at once.</summary>
-        internal static bool Animations = true;
-
         readonly List<Rect> _itemRects = new List<Rect>();
         readonly List<Rect> _scan = new List<Rect>();
         double _radius;
@@ -134,7 +131,7 @@ namespace Shutdown.Ui
                 bool wasShown = !_target.IsEmpty;
                 _target = target;
                 // A move caused by layout (language, window, mode) jumps; only a new selection slides.
-                bool animate = selectionChanged && Animations && SystemParameters.ClientAreaAnimation && IsLoaded;
+                bool animate = selectionChanged && Motion.On(this);
                 if (target.IsEmpty) SetOpacity(0, animate);
                 else if (!wasShown || !animate)
                 {
@@ -156,7 +153,7 @@ namespace Shutdown.Ui
             if (animate && !_rect.IsEmpty)
             {
                 _rectFrom = CurrentRect();
-                var slide = new RectAnimation(_rectFrom, end, SlideTime) { EasingFunction = Ease };
+                var slide = Motion.Paced(new RectAnimation(_rectFrom, end, SlideTime) { EasingFunction = Ease });
                 slide.Freeze();
                 _rectClock = slide.CreateClock();
             }
@@ -169,7 +166,7 @@ namespace Shutdown.Ui
             if (animate)
             {
                 _opacityFrom = CurrentOpacity();
-                var fade = new DoubleAnimation(_opacityFrom, end, SlideTime) { EasingFunction = Ease };
+                var fade = Motion.Move(_opacityFrom, end, SlideTime, Ease);
                 fade.Freeze();
                 _opacityClock = fade.CreateClock();
             }

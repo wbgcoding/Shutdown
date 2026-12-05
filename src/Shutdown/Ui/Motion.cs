@@ -1,0 +1,167 @@
+using System;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
+
+namespace Shutdown.Ui
+{
+    /// <summary>
+    /// Shared settings for every animation in the window: whether to animate at all, and how many frames per
+    /// second to draw. WPF draws animations at 60 frames per second unless a timeline asks for more, so on a
+    /// faster monitor each animation asks for the refresh rate of the monitor the window is on.
+    /// </summary>
+    internal static class Motion
+    {
+        /// <summary>Off in tests that need the end state at once.</summary>
+        internal static bool Animations = true;
+
+        /// <summary>Never fewer frames than WPF's own default.</summary>
+        internal const int MinFrameRate = 60;
+
+        /// <summary>A sane upper bound: no monitor sold today refreshes faster.</summary>
+        internal const int MaxFrameRate = 500;
+
+        /// <summary>Frames per second every new animation asks for.</summary>
+        internal static int FrameRate { get; private set; } = MinFrameRate;
+
+        /// <summary>The Windows setting "Show animations in Windows"; off means reduced motion.</summary>
+        internal static Func<bool> SystemAllows = () => SystemParameters.ClientAreaAnimation;
+
+        /// <summary>Whether an element animates now: motion is on, Windows allows it, and the element can be seen.</summary>
+        internal static bool On(UIElement element) =>
+            Animations && SystemAllows() && element.IsVisible &&
+            (!(element is FrameworkElement fe) || fe.IsLoaded);
+
+        /// <summary>
+        /// The frame rate to ask for on a monitor that refreshes <paramref name="hertz"/> times a second (as Windows
+        /// reports it; 0 or 1 when it does not know). Windows rounds rates such as 59.94 or 143.86 down, so one
+        /// frame more is asked for: WPF never draws faster than the monitor shows anyway.
+        /// </summary>
+        internal static int FrameRateFor(int hertz)
+        {
+            if (hertz <= 1) return MinFrameRate;
+            return Math.Max(MinFrameRate, Math.Min(MaxFrameRate, hertz + 1));
+        }
+
+        /// <summary>Sets the current frame rate on a timeline before it starts (or is frozen) and returns it.</summary>
+        internal static T Paced<T>(T timeline) where T : Timeline
+        {
+            Timeline.SetDesiredFrameRate(timeline, FrameRate);
+            return timeline;
+        }
+
+        /// <summary>A move from <paramref name="from"/> to <paramref name="to"/>, paced to the monitor.</summary>
+        internal static DoubleAnimation Move(double from, double to, Duration time, IEasingFunction ease = null) =>
+            Paced(new DoubleAnimation(from, to, time) { EasingFunction = ease });
+
+        /// <summary>
+        /// Keeps <see cref="FrameRate"/> at the refresh rate of the monitor the window is on: read when the window
+        /// gets its handle, again when it moves to another monitor or the display settings change.
+        /// </summary>
+        internal static void Follow(Window window)
+        {
+            IntPtr monitor = IntPtr.Zero;
+
+            void Update(bool force)
+            {
+                var hwnd = new WindowInteropHelper(window).Handle;
+                if (hwnd == IntPtr.Zero) return;
+                var current = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
+                if (current == monitor && !force) return;
+                monitor = current;
+                FrameRate = FrameRateFor(RefreshRate(current));
+            }
+
+            void Hook()
+            {
+                Update(true);
+                // A changed display mode arrives as a window message; it ends with the window, nothing to unhook.
+                HwndSource.FromHwnd(new WindowInteropHelper(window).Handle)?.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
+                {
+                    if (msg == WmDisplayChange) Update(true);
+                    return IntPtr.Zero;
+                });
+            }
+
+            if (new WindowInteropHelper(window).Handle == IntPtr.Zero) window.SourceInitialized += (s, e) => Hook();
+            else Hook();
+            // Fires while the window is dragged; only a different monitor reads the rate again.
+            window.LocationChanged += (s, e) => Update(false);
+            window.DpiChanged += (s, e) => Update(false);
+        }
+
+        /// <summary>The refresh rate of a monitor in hertz, 0 when Windows does not tell.</summary>
+        static int RefreshRate(IntPtr monitor)
+        {
+            var info = new MonitorInfoEx { Size = Marshal.SizeOf(typeof(MonitorInfoEx)) };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return 0;
+            var mode = new DevMode { Size = (short)Marshal.SizeOf(typeof(DevMode)) };
+            return EnumDisplaySettings(info.Device, EnumCurrentSettings, ref mode) ? mode.DisplayFrequency : 0;
+        }
+
+        const int WmDisplayChange = 0x007E;
+        const uint MonitorDefaultToNearest = 2;
+        const int EnumCurrentSettings = -1;
+
+        [DllImport("user32.dll")]
+        static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfoEx info);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern bool EnumDisplaySettings(string device, int mode, ref DevMode devMode);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct MonitorInfoEx
+        {
+            public int Size;
+            public Rect32 Monitor;
+            public Rect32 Work;
+            public uint Flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string Device;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Rect32 { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct DevMode
+        {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string DeviceName;
+            public short SpecVersion;
+            public short DriverVersion;
+            public short Size;
+            public short DriverExtra;
+            public int Fields;
+            public int PositionX;
+            public int PositionY;
+            public int DisplayOrientation;
+            public int DisplayFixedOutput;
+            public short Color;
+            public short Duplex;
+            public short YResolution;
+            public short TTOption;
+            public short Collate;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string FormName;
+            public short LogPixels;
+            public int BitsPerPel;
+            public int PelsWidth;
+            public int PelsHeight;
+            public int DisplayFlags;
+            public int DisplayFrequency;
+            public int IcmMethod;
+            public int IcmIntent;
+            public int MediaType;
+            public int DitherType;
+            public int Reserved1;
+            public int Reserved2;
+            public int PanningWidth;
+            public int PanningHeight;
+        }
+    }
+}
