@@ -29,7 +29,7 @@
   <data name="IncreaseFmt" xml:space="preserve"><value>Zwiększ: {0}</value></data>
   <data name="DecreaseFmt" xml:space="preserve"><value>Zmniejsz: {0}</value></data>
   <data name="ChipMinutes" xml:space="preserve"><value>{0} min</value></data>
-  <data name="ChipHours" xml:space="preserve"><value>{0} godz.</value></data>
+  <data name="ChipHours" xml:space="preserve"><value>{0} h</value></data>
   <data name="ChipMinutesName" xml:space="preserve"><value>{0} minut</value></data>
   <data name="ChipHoursName" xml:space="preserve"><value>{0} godziny</value></data>
   <data name="ChipOneHourName" xml:space="preserve"><value>1 godzina</value></data>

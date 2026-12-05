@@ -1,0 +1,305 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using Shutdown.Core;
+using Shutdown.Ui;
+using Xunit;
+
+namespace Shutdown.Tests
+{
+    /// <summary>
+    /// The window is a fixed 360 units wide, so every translation has to fit its control in every language.
+    /// A string that does not fit is shortened in its resx file; the layout never changes.
+    /// </summary>
+    [Collection("window")]
+    [Trait("Layer", "Ui")]
+    public class LanguageFitTests : IDisposable
+    {
+        readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownFitTests-" + Guid.NewGuid().ToString("N"));
+        DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
+        readonly FakeRunner _runner = new FakeRunner();
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        readonly List<MainWindow> _windows = new List<MainWindow>();
+
+        public static IEnumerable<object[]> AllLanguages => Loc.Languages.Select(l => new object[] { l });
+
+        public LanguageFitTests() { Directory.CreateDirectory(_dir); }
+
+        public void Dispose()
+        {
+            var allowClose = typeof(MainWindow).GetField("_allowClose", BindingFlags.NonPublic | BindingFlags.Instance);
+            Sta.Run(() =>
+            {
+                foreach (var w in _windows)
+                {
+                    allowClose.SetValue(w, true);
+                    w.Close();
+                }
+                Loc.I.Apply("en");
+            });
+            try { Directory.Delete(_dir, true); } catch { }
+        }
+
+        MainWindow Make(string language)
+        {
+            Loc.I.Apply("en");
+            MainWindow.Uptime = () => _now.ToUniversalTime() - Boot;
+            MainWindow.BootMarker = () => "boot:7";
+            MainWindow.KeepAwake = on => { };
+            var w = new MainWindow(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)), new Settings(), _runner, () => _now);
+            _windows.Add(w);
+            Loc.I.Apply(language);
+            return w;
+        }
+
+        static void LayOut(MainWindow w)
+        {
+            var root = Assert.IsAssignableFrom<FrameworkElement>(w.Content);
+            double clientWidth = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
+            root.Measure(new Size(clientWidth, double.PositiveInfinity));
+            root.Arrange(new Rect(0, 0, clientWidth, root.DesiredSize.Height));
+            root.UpdateLayout();
+            // Runs the slider's deferred selection update.
+            w.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            root.UpdateLayout();
+        }
+
+        static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
+
+        static double NaturalWidth(UIElement e)
+        {
+            e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return e.DesiredSize.Width;
+        }
+
+        /// <summary>True when the text block is laid out on a single line (its wrapped height equals one line).</summary>
+        static bool OnOneLine(TextBlock block)
+        {
+            double laidOut = block.ActualHeight;
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return laidOut <= block.DesiredSize.Height + 0.5;
+        }
+
+        static void AssertSegmentsFit(UniformGrid row, string what, string language)
+        {
+            double cell = row.ActualWidth / row.Columns;
+            foreach (ToggleButton segment in row.Children.OfType<ToggleButton>())
+            {
+                double need = NaturalWidth(segment);
+                Assert.True(need <= cell, $"[{language}] {what}: segment {segment.Name} needs {need:F1} px, its cell has {cell:F1} px.");
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void Action_segments_fit_the_two_by_two_grid_whichever_is_checked(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            var row = Assert.IsType<UniformGrid>(w.ActShutdown.Parent);
+            foreach (bool available in new[] { false, true })
+            {
+                w.ActHibernate.IsEnabled = available;
+                w.ActSleep.IsEnabled = available;
+                foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+                {
+                    if (!act.IsEnabled) continue;
+                    // The checked segment is semi-bold, the widest state of a segment.
+                    act.IsChecked = true;
+                    LayOut(w);
+                    AssertSegmentsFit(row, (available ? "all actions" : "hibernate and sleep off") + ", " + act.Name + " checked", language);
+                }
+            }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void Mode_segments_fit_their_row_whichever_is_checked(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            var row = Assert.IsType<UniformGrid>(w.ModeCountdown.Parent);
+            foreach (var mode in new[] { w.ModeCountdown, w.ModeAt })
+            {
+                mode.IsChecked = true;
+                LayOut(w);
+                AssertSegmentsFit(row, mode.Name + " checked", language);
+            }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void Preset_chips_stay_on_one_row_in_every_language(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            LayOut(w);
+            var tops = w.Chips.Children.Cast<FrameworkElement>().Select(c => c.TranslatePoint(new Point(0, 0), w.Chips).Y).Distinct().ToList();
+            Assert.True(w.Chips.Children.Count >= 5);
+            Assert.True(tops.Count == 1, $"[{language}] the preset chips wrap onto {tops.Count} rows.");
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void Day_chips_and_the_date_label_fit_for_every_day_of_a_fortnight(string language) => Sta.Run(() =>
+        {
+            string culture = new Dictionary<string, string>
+            {
+                ["en"] = "en-US", ["de"] = "de-DE", ["es"] = "es-ES", ["pt"] = "pt-BR", ["it"] = "it-IT",
+                ["nl"] = "nl-NL", ["pl"] = "pl-PL", ["tr"] = "tr-TR", ["ja"] = "ja-JP", ["zh"] = "zh-CN"
+            }[language];
+            var previous = System.Threading.Thread.CurrentThread.CurrentCulture;
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(culture);
+            try
+            {
+                // Late December: two-digit months and days, and every weekday within the fortnight.
+                _now = new DateTime(2026, 12, 24, 12, 0, 0, DateTimeKind.Local);
+                var w = Make(language);
+                w.ModeAt.IsChecked = true;
+                LayOut(w);
+                double column = w.DateRow.ColumnDefinitions[2].ActualWidth;
+                for (int day = 0; day < 14; day++)
+                {
+                    Click(w.NextDay);
+                    LayOut(w);
+                    foreach (string word in w.DateLabel.Text.Split(' ').Where(s => s.Length > 0))
+                    {
+                        double need = NaturalWidth(new TextBlock
+                        {
+                            Text = word, FontFamily = w.DateLabel.FontFamily, FontSize = w.DateLabel.FontSize,
+                            FontWeight = w.DateLabel.FontWeight,
+                        });
+                        Assert.True(need <= column, $"[{language}] \"{word}\" of \"{w.DateLabel.Text}\" needs {need:F1} px, the column has {column:F1} px.");
+                    }
+                }
+                // The two day chips share one width, so the longer word sets both.
+                foreach (var chip in new[] { w.TodayChip, w.TomorrowChip })
+                {
+                    var text = Assert.IsType<string>(chip.Content);
+                    Assert.True(chip.ActualWidth <= 100, $"[{language}] the day chip \"{text}\" is {chip.ActualWidth:F1} px wide.");
+                }
+            }
+            finally { System.Threading.Thread.CurrentThread.CurrentCulture = previous; }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_start_button_text_stays_on_one_line_for_every_action(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+            {
+                act.IsChecked = true;
+                LayOut(w);
+                Assert.True(OnOneLine(w.StartText), $"[{language}] the start button text \"{w.StartText.Text}\" wraps ({act.Name}).");
+            }
+            // The same button reads "Reschedule" while a schedule is pending.
+            w.ActShutdown.IsChecked = true;
+            Click(w.StartButton);
+            LayOut(w);
+            Assert.True(OnOneLine(w.StartText), $"[{language}] the start button text \"{w.StartText.Text}\" wraps (pending).");
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_pending_card_fits_for_every_action(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+            {
+                act.IsChecked = true;
+                w.DurHours.Value = 23;
+                w.DurMinutes.Value = 59;
+                if (w.PendingCard.Visibility == Visibility.Visible) Click(w.AbortButton);
+                Click(w.StartButton);
+                LayOut(w);
+                Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+
+                string where = $"[{language}] pending {act.Name}";
+                Assert.True(OnOneLine(w.PendingTitle), $"{where}: the title \"{w.PendingTitle.Text}\" wraps next to the clock \"{w.PendingClock.Text}\".");
+                Assert.True(OnOneLine(w.PendingWhen), $"{where}: \"{w.PendingWhen.Text}\" wraps.");
+                var abortText = ((Panel)w.AbortButton.Content).Children.OfType<TextBlock>().Single();
+                Assert.True(OnOneLine(abortText), $"{where}: the button \"{abortText.Text}\" wraps.");
+                double card = ((FrameworkElement)w.Extend15Button.Parent).ActualWidth;
+                double used = w.Extend15Button.ActualWidth + 6 + w.Extend60Button.ActualWidth + w.AbortButton.ActualWidth;
+                Assert.True(used <= card + 0.5, $"{where}: the postpone and cancel buttons need {used:F1} px of {card:F1} px.");
+            }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_title_shows_the_whole_pending_text_with_a_clock_under_a_day(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+            {
+                act.IsChecked = true;
+                w.DurHours.Value = 23;
+                w.DurMinutes.Value = 59;
+                if (w.PendingCard.Visibility == Visibility.Visible) Click(w.AbortButton);
+                Click(w.StartButton);
+                LayOut(w);
+
+                var title = w.TitleBar.Children.OfType<TitleGlyph>().Single();
+                double available = title.ActualWidth;
+                double need = NaturalWidth(new TextBlock
+                {
+                    Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight,
+                });
+                Assert.True(need <= available + 0.5, $"[{language}] the title \"{title.Text}\" needs {need:F1} px, the title bar has {available:F1} px.");
+            }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void Message_buttons_fit_their_panel(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            w.ShowError("ErrStart", "shutdown.exe: detail", true);
+            LayOut(w);
+            AssertOneRow(w, language, "error");
+
+            // The close warning offers Close anyway and Keep open instead.
+            w.ShowError("ErrStart", null, false);
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            w.Close();
+            LayOut(w);
+            Assert.Equal(Visibility.Visible, w.CloseAnywayButton.Visibility);
+            AssertOneRow(w, language, "close warning");
+        });
+
+        /// <summary>The message buttons sit in a wrapping panel; each one must fit the panel and read on one line.</summary>
+        static void AssertOneRow(MainWindow w, string language, string what)
+        {
+            var visible = w.MessageActions.Children.Cast<Button>().Where(c => c.Visibility == Visibility.Visible).ToList();
+            Assert.NotEmpty(visible);
+            foreach (var button in visible)
+            {
+                Assert.True(button.ActualWidth <= w.MessageActions.ActualWidth + 0.5, $"[{language}] the {what} button \"{button.Content}\" is wider than its panel.");
+                var text = button.Content as string;
+                Assert.True(text == null || NaturalWidth(new TextBlock { Text = text, FontSize = button.FontSize, FontFamily = button.FontFamily }) <= button.ActualWidth, $"[{language}] the {what} button \"{text}\" is clipped.");
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_app_timed_note_and_messages_wrap_inside_the_window(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            w.ActSleep.IsChecked = true;
+            LayOut(w);
+            Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
+            double client = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
+            Assert.True(w.AppTimedNote.ActualWidth <= client, $"[{language}] the note is wider than the window.");
+            foreach (string key in new[] { "NewerBuildWaitsUnsaved", "MsgNotSaved", "ElevatedRunning" })
+            {
+                w.ShowError(key, null, false);
+                LayOut(w);
+                Assert.True(w.MessageText.ActualWidth <= client, $"[{language}] {key} is wider than the window.");
+            }
+        });
+    }
+}
