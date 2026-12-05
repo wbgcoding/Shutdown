@@ -81,6 +81,8 @@
     <!-- Icons are drawn as shapes (IconGlyph), so round outlines stay smooth at small sizes. -->
     <Style x:Key="Icon" TargetType="ui:IconGlyph">
       <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+      <!-- The icon font's lines are hairline thin next to semibold text; a light outline makes them match. -->
+      <Setter Property="Weight" Value="0.03"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>

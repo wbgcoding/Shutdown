@@ -28,7 +28,16 @@ namespace Shutdown.Ui
         public static readonly DependencyProperty ForegroundProperty = TextElement.ForegroundProperty.AddOwner(typeof(IconGlyph),
             new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
 
+        /// <summary>
+        /// Extra line weight as a share of the font size: the outline is traced with a pen this wide, so thin icon
+        /// font lines read heavier without switching fonts. 0 draws the glyph as the font has it.
+        /// </summary>
+        public static readonly DependencyProperty WeightProperty = DependencyProperty.Register(
+            nameof(Weight), typeof(double), typeof(IconGlyph),
+            new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
         public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+        public double Weight { get => (double)GetValue(WeightProperty); set => SetValue(WeightProperty, value); }
         public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
         public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
         public Brush Foreground { get => (Brush)GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
@@ -48,7 +57,9 @@ namespace Shutdown.Ui
         protected override void OnRender(DrawingContext dc)
         {
             if (string.IsNullOrEmpty(Text)) return;
-            dc.DrawGeometry(Foreground, null, Format().BuildGeometry(new Point(0, 0)));
+            double weight = Weight * FontSize;
+            var pen = weight > 0 ? new Pen(Foreground, weight) { LineJoin = PenLineJoin.Round } : null;
+            dc.DrawGeometry(Foreground, pen, Format().BuildGeometry(new Point(0, 0)));
         }
 
         protected override AutomationPeer OnCreateAutomationPeer() => null;
