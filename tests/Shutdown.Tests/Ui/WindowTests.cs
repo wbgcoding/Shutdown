@@ -25,9 +25,8 @@ namespace Shutdown.Tests
         readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownTests-" + Guid.NewGuid().ToString("N"));
         DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
         readonly FakeRunner _runner = new FakeRunner();
-        readonly FakeSuspendRunner _suspendRunner = new FakeSuspendRunner();
+        readonly FakeRunnerControl _control = new FakeRunnerControl();
         SettingsStore _store;
-        readonly List<bool> _awake = new List<bool>();
         static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
         const string Marker = "boot:42";
         string _marker = Marker;
@@ -43,14 +42,9 @@ namespace Shutdown.Tests
         public void Dispose()
         {
             // Windows left open keep their process-wide event subscriptions and stall the test host at exit.
-            var allowClose = typeof(MainWindow).GetField("_allowClose", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             Sta.Run(() =>
             {
-                foreach (var w in _windows)
-                {
-                    allowClose.SetValue(w, true);
-                    w.Close();
-                }
+                foreach (var w in _windows) w.Close();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }
@@ -62,9 +56,8 @@ namespace Shutdown.Tests
             Loc.I.Apply("en");
             MainWindow.Uptime = () => UptimeNow;
             MainWindow.BootMarker = () => _marker;
-            MainWindow.KeepAwake = on => _awake.Add(on);
             _store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
-            var w = new MainWindow(_store, s, _runner, _suspendRunner, () => _now);
+            var w = new MainWindow(_store, s, _runner, _control, () => _now);
             _windows.Add(w);
             return w;
         }
@@ -168,7 +161,6 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
             Assert.Equal("Shutdown scheduled", w.PendingTitle.Text);
             Assert.Equal("1:00:00", w.PendingClock.Text);
-            Assert.Equal(Visibility.Collapsed, w.PendingKeepOpen.Visibility);
             var saved = _store.Load();
             Assert.Equal("Shutdown", saved.PendingAction);
         });
@@ -652,62 +644,54 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Hibernate_runs_in_the_app_and_tells_to_keep_the_window_open() => Sta.Run(() =>
+        public void Hibernate_is_handed_to_the_background_runner() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedHibernate"] + "\n" + Loc.I["PendingKeepOpen"], UiWindowTests.InlineText(w.AppTimedText));
+            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
             Click(w.StartButton);
             Assert.Equal(new[] { "/a" }, _runner.Calls);
+            Assert.Equal(1, _control.Starts);
             Assert.Equal("Hibernation scheduled", w.PendingTitle.Text);
-            Assert.Equal(Visibility.Visible, w.PendingKeepOpen.Visibility);
-            Assert.Null(_store.Load().PendingAction);
+            var saved = _store.Load();
+            Assert.Equal("Hibernate", saved.PendingAction);
+            Assert.Equal(Due(60), saved.PendingDue);
+            Assert.Equal(Marker, saved.PendingBoot);
 
+            // At the target the runner acts; the window only drops the card and runs nothing.
             _now = _now.AddHours(1).AddSeconds(1);
             w.OnTick();
-            Assert.Equal(new[] { "/a", "/h /f" }, _runner.Calls);
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
         });
 
         [Fact]
-        public void Sleep_stays_pending_until_due_and_runs_once_through_the_suspend_runner() => Sta.Run(() =>
+        public void Sleep_is_handed_to_the_background_runner_and_the_window_may_close() => Sta.Run(() =>
         {
             var w = Make();
             w.ActSleep.IsEnabled = true;
             w.ActSleep.IsChecked = true;
             Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedSleep"] + "\n" + Loc.I["PendingKeepOpen"], UiWindowTests.InlineText(w.AppTimedText));
 
             Click(w.StartButton);
             Assert.Equal("Sleep scheduled", w.PendingTitle.Text);
             Assert.Equal("Sleep: 1:00:00", w.Title);
-            Assert.Equal(Visibility.Visible, w.PendingKeepOpen.Visibility);
-            Assert.Equal(new[] { true }, _awake);
             var saved = _store.Load();
             Assert.Equal("Sleep", saved.Action);
-            Assert.Null(saved.PendingAction);
+            Assert.Equal("Sleep", saved.PendingAction);
+            Assert.Equal(1, _control.Starts);
 
-            Assert.False(w.CloseForNewerBuild());
-            Assert.Equal(Loc.I["NewerBuildWaits"], w.MessageText.Text);
-            Click(w.CloseButton);
-            Assert.Equal(Loc.I["CloseGuard"], w.MessageText.Text);
-            Assert.Equal(Visibility.Visible, w.CloseAnywayButton.Visibility);
-
-            w.OnTick();
-            Assert.Equal(0, _suspendRunner.Calls);
-            _now = _now.AddHours(1);
-            w.OnTick();
-            w.OnTick();
-            Assert.Equal(1, _suspendRunner.Calls);
-            Assert.Equal(new[] { "/a" }, _runner.Calls);
-            Assert.Equal(new[] { true, false }, _awake);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            // Nothing holds the window open and nothing ends the runner with it.
+            Assert.True(w.CloseForNewerBuild());
+            Assert.Equal(0, _control.Cancels);
+            Assert.True(_control.Alive);
+            Assert.Equal("Sleep", _store.Load().PendingAction);
         });
 
         [Fact]
-        public void Postponing_hibernate_moves_its_due_uptime_without_calling_the_runner() => Sta.Run(() =>
+        public void Postponing_hibernate_moves_the_stored_due_without_a_second_runner() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
@@ -716,26 +700,27 @@ namespace Shutdown.Tests
             Click(w.Extend60Button);
 
             Assert.Empty(_runner.Calls);
+            Assert.Equal(1, _control.Starts);
+            Assert.Equal(0, _control.Cancels);
             Assert.Equal("2:00:00", w.PendingClock.Text);
             Assert.Equal("Hibernate: 2:00:00", w.Title);
-            Assert.Null(_store.Load().PendingDue);
+            Assert.Equal(Due(120), _store.Load().PendingDue);
 
             _now = _now.AddHours(1);
             w.OnTick();
-            Assert.Empty(_runner.Calls);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
             Assert.Equal(0.5, w.TaskbarItemInfo.ProgressValue, 8);
 
             _now = _now.AddHours(1);
             w.OnTick();
-            Assert.Equal(new[] { "/h /f" }, _runner.Calls);
+            Assert.Empty(_runner.Calls);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
         });
 
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void App_timed_run_missed_during_sleep_is_skipped(bool sleep) => Sta.Run(() =>
+        public void App_timed_run_missed_during_sleep_is_reported(bool sleep) => Sta.Run(() =>
         {
             var w = Make();
             var action = sleep ? w.ActSleep : w.ActHibernate;
@@ -745,37 +730,128 @@ namespace Shutdown.Tests
             _now = _now.AddHours(1).AddMinutes(10);
             w.OnTick();
             Assert.Equal(new[] { "/a" }, _runner.Calls);
-            Assert.Equal(0, _suspendRunner.Calls);
             Assert.Equal(Loc.I["MsgMissed"], w.MessageText.Text);
         });
 
         [Fact]
-        public void App_timed_pending_keeps_the_system_awake_until_it_ends() => Sta.Run(() =>
+        public void App_timed_run_that_woke_the_pc_late_is_not_reported_as_missed() => Sta.Run(() =>
         {
             var w = Make();
+            w.ActSleep.IsEnabled = true;
+            w.ActSleep.IsChecked = true;
             Click(w.StartButton);
-            Assert.Empty(_awake);
-
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            Assert.Equal(new[] { true }, _awake);
-            Click(w.AbortButton);
-            Assert.Equal(new[] { true, false }, _awake);
-
-            Click(w.StartButton);
-            _now = _now.AddHours(1);
+            // The window ticked until the target, then the PC slept for ten minutes.
+            _now = _now.AddHours(1).AddSeconds(-1);
             w.OnTick();
-            Assert.Equal(new[] { true, false, true, false }, _awake);
+            _now = _now.AddMinutes(10);
+            w.OnTick();
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
         });
 
         [Fact]
-        public void Closing_releases_the_awake_request() => Sta.Run(() =>
+        public void Aborting_an_app_timed_schedule_clears_it_and_stops_the_runner() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Click(w.StartButton);
-            Click(w.CloseAnywayButton);
-            Assert.Equal(new[] { true, false }, _awake);
+            _runner.Calls.Clear();
+            Click(w.AbortButton);
+
+            Assert.Equal(1, _control.Cancels);
+            Assert.False(_control.Alive);
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+        });
+
+        [Fact]
+        public void Replacing_an_app_timed_schedule_stops_the_old_runner_first() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            w.ActShutdown.IsChecked = true;
+            Click(w.StartButton);
+
+            Assert.Equal(1, _control.Cancels);
+            Assert.Equal(1, _control.Starts);
+            Assert.False(_control.Alive);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Failing_to_start_the_runner_leaves_nothing_scheduled() => Sta.Run(() =>
+        {
+            var w = Make();
+            _control.StartWorks = false;
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Failing_to_stop_the_runner_is_reported_but_the_schedule_is_gone() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.CancelWorks = false;
+            Click(w.AbortButton);
+
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["ErrRunnerStop"], w.MessageText.Text);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_runner_that_disappears_drops_the_card_and_says_so() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.Alive = false;
+            _now = _now.AddMinutes(1);
+            w.OnTick();
+
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Equal(Loc.I["MsgRunnerGone"], w.MessageText.Text);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Opening_shows_an_app_timed_schedule_only_while_its_runner_lives() => Sta.Run(() =>
+        {
+            _control.Alive = true;
+            var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal("Sleep scheduled", w.PendingTitle.Text);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            Assert.Equal(0, _control.Cancels);
+
+            _control.Alive = false;
+            var gone = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
+            var w2 = Make(gone);
+            Assert.Equal(Visibility.Collapsed, w2.PendingCard.Visibility);
+            Assert.Null(gone.PendingDue);
+        });
+
+        [Fact]
+        public void Closing_the_window_leaves_the_runner_alone() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            w.Close();
+
+            Assert.Equal(0, _control.Cancels);
+            Assert.True(_control.Alive);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
         });
 
         [Fact]
@@ -809,7 +885,7 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
             Click(w.StartButton);
             Assert.Equal(new[] { "/a", "/r /f /t 3600 /c \"Scheduled with the Shutdown app.\"" }, _runner.Calls);
-            Assert.Equal(Visibility.Collapsed, w.PendingKeepOpen.Visibility);
+            Assert.Equal(0, _control.Starts);
         });
 
         [Fact]
@@ -950,18 +1026,16 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Closing_with_app_timed_countdown_asks_first() => Sta.Run(() =>
+        public void Closing_with_an_app_timed_schedule_does_not_ask() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Click(w.StartButton);
-            var e = new CancelEventArgs();
-            typeof(MainWindow).GetMethod("OnClosing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(w, new object[] { e });
-            Assert.True(e.Cancel);
-            Assert.Equal(Loc.I["CloseGuard"], w.MessageText.Text);
-            Assert.Equal(Visibility.Visible, w.CloseAnywayButton.Visibility);
-            Assert.Equal(Loc.I["KeepOpen"], w.DismissButton.Content);
+            bool closed = false;
+            w.Closed += (o, e) => closed = true;
+            Click(w.CloseButton);
+            Assert.True(closed);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
         });
 
         [Fact]
@@ -1009,7 +1083,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Tray_exit_restores_the_hibernate_guard_and_closes_once_the_schedule_is_cancelled() => Sta.Run(() =>
+        public void Tray_menu_extends_and_aborts_a_hibernate_and_exit_closes_at_once() => Sta.Run(() =>
         {
             var w = Make(new Settings { Action = "Hibernate" });
             var tray = new FakeTray();
@@ -1030,23 +1104,32 @@ namespace Shutdown.Tests
             Assert.True(w.IsInTray);
             Assert.Equal("Hibernate: 1:10:00", tray.Tooltip);
 
-            ClickTrayItem(menu, "TrayExit");
-            FlushDispatcher();
-            Assert.Equal(Loc.I["CloseGuard"], w.MessageText.Text);
-            Assert.True(w.IsVisible);
-            Assert.Equal(WindowState.Normal, w.WindowState);
-            Assert.False(tray.Visible);
-            Assert.False(tray.Disposed);
-
-            w.WindowState = WindowState.Minimized;
-            FlushDispatcher();
-            Assert.True(tray.Visible);
-            ClickTrayItem(tray.CreateMenu(), "TrayAbort");
+            ClickTrayItem(menu, "TrayAbort");
             Assert.Equal("Shutdown", tray.Tooltip);
+            Assert.Equal(1, _control.Cancels);
+            Assert.Null(_store.Load().PendingAction);
             ClickTrayItem(tray.CreateMenu(), "TrayExit");
             Assert.True(tray.Disposed);
             Assert.False(tray.Visible);
             Assert.False(w.IsInTray);
+        });
+
+        [Fact]
+        public void Tray_exit_with_a_hibernate_pending_closes_the_window_and_keeps_the_runner() => Sta.Run(() =>
+        {
+            var w = Make(new Settings { Action = "Hibernate" });
+            var tray = new FakeTray();
+            w.CreateTrayIcon = tray.Create;
+            w.ShowActivated = false;
+            w.Show();
+            Click(w.StartButton);
+            w.WindowState = WindowState.Minimized;
+
+            ClickTrayItem(tray.CreateMenu(), "TrayExit");
+            Assert.True(tray.Disposed);
+            Assert.Equal(0, _control.Cancels);
+            Assert.True(_control.Alive);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
         });
 
         [Fact]
@@ -1114,7 +1197,6 @@ namespace Shutdown.Tests
                 {
                     _now = _now.AddMinutes(10);
                     w.OnTick();
-                    Assert.Equal(0, _suspendRunner.Calls);
                 }
                 else
                 {
@@ -1138,18 +1220,17 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_newer_build_is_refused_while_a_hibernate_needs_the_window() => Sta.Run(() =>
+        public void A_newer_build_takes_over_while_a_hibernate_waits_in_the_runner() => Sta.Run(() =>
         {
             var w = Make();
             w.ActHibernate.IsChecked = true;
             Click(w.StartButton);
             bool closed = false;
             w.Closed += (s, e) => closed = true;
-            Assert.False(w.CloseForNewerBuild());
-            Assert.Equal(Loc.I["NewerBuildWaits"], w.MessageText.Text);
-            // The newer copy has already given up: "Close anyway" would leave no window open.
-            Assert.Equal(Visibility.Collapsed, w.CloseAnywayButton.Visibility);
-            Assert.False(closed);
+            Assert.True(w.CloseForNewerBuild());
+            Assert.True(closed);
+            Assert.Equal(0, _control.Cancels);
+            Assert.True(_control.Alive);
         });
 
         [Fact]
@@ -1182,19 +1263,6 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Title_bar_close_goes_through_the_close_guard() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            bool closed = false;
-            w.Closed += (s, e) => closed = true;
-            Click(w.CloseButton);
-            Assert.False(closed);
-            Assert.Equal(Loc.I["CloseGuard"], w.MessageText.Text);
-        });
-
-        [Fact]
         public void Title_bar_buttons_carry_ids_and_names_but_stay_out_of_the_tab_order() => Sta.Run(() =>
         {
             var w = Make();
@@ -1206,22 +1274,6 @@ namespace Shutdown.Tests
             Assert.False(w.MinimizeButton.IsTabStop);
             Assert.False(w.CloseButton.IsTabStop);
             Assert.Null(w.CloseButton.ToolTip);
-        });
-
-        [Fact]
-        public void Close_warning_goes_once_the_countdown_has_run() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            var e = new CancelEventArgs();
-            typeof(MainWindow).GetMethod("OnClosing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(w, new object[] { e });
-            Assert.Equal(Visibility.Visible, w.MessageCard.Visibility);
-            _now = _now.AddHours(1).AddSeconds(1);
-            w.OnTick();
-            Assert.Equal(new[] { "/a", "/h /f" }, _runner.Calls);
-            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
         });
 
         [Fact]
@@ -1636,10 +1688,8 @@ namespace Shutdown.Tests
             Assert.Throws<InvalidOperationException>(() => new ShutdownRunner().Run("/a"));
         }
 
-        [Theory]
-        [InlineData("ErrSleepFailed")]
-        [InlineData(null)]
-        public void Due_sleep_only_restores_the_window_from_the_tray_on_failure(string error) => Sta.Run(() =>
+        [Fact]
+        public void Due_app_timed_schedule_leaves_a_tray_window_alone() => Sta.Run(() =>
         {
             var previousShow = MainWindow.ShowNoActivate;
             var previousFlash = MainWindow.Flash;
@@ -1655,30 +1705,18 @@ namespace Shutdown.Tests
                 w.Show();
                 w.ActSleep.IsEnabled = true;
                 w.ActSleep.IsChecked = true;
-                _suspendRunner.Result = error;
                 Click(w.StartButton);
                 w.WindowState = WindowState.Minimized;
                 Assert.True(w.IsInTray);
 
+                // The runner process suspends the PC; the window has nothing to run or report.
                 _now = _now.AddHours(1);
                 w.OnTick();
 
-                Assert.Equal(1, _suspendRunner.Calls);
                 Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-                if (error == null)
-                {
-                    Assert.True(w.IsInTray);
-                    Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
-                    Assert.Empty(flashes);
-                }
-                else
-                {
-                    Assert.False(w.IsInTray);
-                    Assert.True(w.IsVisible);
-                    Assert.Equal(Visibility.Visible, w.MessageCard.Visibility);
-                    Assert.Equal(Loc.I["ErrSleepFailed"], w.MessageText.Text);
-                    Assert.Same(w, Assert.Single(flashes));
-                }
+                Assert.True(w.IsInTray);
+                Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+                Assert.Empty(flashes);
             }
             finally
             {

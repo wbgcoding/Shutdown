@@ -76,7 +76,6 @@
   <data name="ErrPast" xml:space="preserve"><value>Este horário está no passado.</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>Escolha um horário com pelo menos 1 minuto de antecedência.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>O Windows recusou o comando.</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>Não foi possível suspender o PC. O Windows recusou.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta conta não pode executar esta ação. Peça permissão a um administrador.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>O shutdown.exe não respondeu.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>

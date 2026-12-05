@@ -32,18 +32,15 @@ namespace Shutdown.Tests
         long Due(double minutesFromNow) => (long)(UptimeNow + TimeSpan.FromMinutes(minutesFromNow)).TotalMilliseconds;
         string SettingsFile => Path.Combine(_dir, SettingsStore.FileName);
 
+        readonly FakeRunnerControl _control = new FakeRunnerControl();
+
         public UiWindowTests() { Directory.CreateDirectory(_dir); }
 
         public void Dispose()
         {
-            var allowClose = typeof(MainWindow).GetField("_allowClose", BindingFlags.NonPublic | BindingFlags.Instance);
             Sta.Run(() =>
             {
-                foreach (var w in _windows)
-                {
-                    allowClose.SetValue(w, true);
-                    w.Close();
-                }
+                foreach (var w in _windows) w.Close();
                 Loc.I.Apply("en");
             });
             try { Directory.Delete(_dir, true); } catch { }
@@ -55,9 +52,8 @@ namespace Shutdown.Tests
             Loc.I.Apply("en");
             MainWindow.Uptime = () => UptimeNow;
             MainWindow.BootMarker = () => _marker;
-            MainWindow.KeepAwake = on => { };
             _store = new SettingsStore(SettingsFile);
-            var w = new MainWindow(_store, s, _runner, () => _now);
+            var w = new MainWindow(_store, s, _runner, _control, () => _now);
             _windows.Add(w);
             return w;
         }
@@ -606,13 +602,13 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
             w.ActHibernate.IsChecked = true;
             Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedHibernate"] + "\n" + Loc.I["PendingKeepOpen"], UiWindowTests.InlineText(w.AppTimedText));
+            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
             w.ActSleep.IsEnabled = true;
             w.ActSleep.IsChecked = true;
             Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
-            Assert.Equal(Loc.I["AppTimedSleep"] + "\n" + Loc.I["PendingKeepOpen"], UiWindowTests.InlineText(w.AppTimedText));
+            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
             Loc.I.Apply("de");
-            Assert.Equal(Loc.I["AppTimedSleep"] + "\n" + Loc.I["PendingKeepOpen"], UiWindowTests.InlineText(w.AppTimedText));
+            Assert.Equal(Loc.I["AppTimedBackground"], UiWindowTests.InlineText(w.AppTimedText));
             w.ActShutdown.IsChecked = true;
             Assert.Equal(Visibility.Collapsed, w.AppTimedNote.Visibility);
         });
@@ -1013,7 +1009,6 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Collapsed, w.MessageDetail.Visibility);
             Assert.Equal(Visibility.Visible, w.CopyButton.Visibility);
             Assert.Equal(Visibility.Collapsed, w.OpenLogButton.Visibility);
-            Assert.Equal(Visibility.Collapsed, w.CloseAnywayButton.Visibility);
             Assert.Equal("Dismiss", w.DismissButton.Content);
             Assert.Same(w.FindResource("DangerSoft"), w.MessageCard.Background);
             Assert.Same(w.FindResource("Danger"), w.MessageText.Foreground);
@@ -1027,7 +1022,6 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Visible, w.MessageDetail.Visibility);
             Assert.Equal("some detail", w.MessageDetail.Text);
             Assert.Equal(Visibility.Visible, w.OpenLogButton.Visibility);
-            Assert.Equal(Visibility.Collapsed, w.CloseAnywayButton.Visibility);
         });
 
         [Fact]
@@ -1041,7 +1035,6 @@ namespace Shutdown.Tests
             Assert.Equal(Loc.I["MsgMissed"], w.MessageText.Text);
             Assert.Equal(Visibility.Collapsed, w.CopyButton.Visibility);
             Assert.Equal(Visibility.Collapsed, w.OpenLogButton.Visibility);
-            Assert.Equal(Visibility.Collapsed, w.CloseAnywayButton.Visibility);
             Assert.Same(w.FindResource("Control"), w.MessageCard.Background);
             Assert.Same(w.FindResource("Text"), w.MessageText.Foreground);
         });
@@ -1067,32 +1060,6 @@ namespace Shutdown.Tests
             Assert.Equal("kept", w.MessageDetail.Text);
         });
 
-        [Fact]
-        public void The_close_warning_offers_keep_open_and_close_anyway() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            w.Close();
-            Assert.Equal(Loc.I["CloseGuard"], w.MessageText.Text);
-            Assert.Equal(Visibility.Visible, w.CloseAnywayButton.Visibility);
-            Assert.Equal("Keep open", w.DismissButton.Content);
-            Assert.Equal(Visibility.Collapsed, w.CopyButton.Visibility);
-            Assert.Equal(Visibility.Collapsed, w.OpenLogButton.Visibility);
-            Assert.Same(w.FindResource("Control"), w.MessageCard.Background);
-
-            Click(w.DismissButton);
-            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
-            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-
-            bool closed = false;
-            w.Closed += (s, e) => closed = true;
-            w.Close();
-            Click(w.CloseAnywayButton);
-            Assert.True(closed);
-            _windows.Remove(w);
-        });
-
         // ---- conventions ----
 
         [Fact]
@@ -1115,7 +1082,7 @@ namespace Shutdown.Tests
             foreach (var id in new[] { "ActShutdown", "ActRestart", "ActHibernate", "ActSleep", "SleepInfo", "ModeCountdown", "ModeAt", "Start", "Abort",
                 "PrevDay", "NextDay", "Today", "Tomorrow", "DurHours", "DurHoursUp", "DurHoursDown", "DurMinutes",
                 "AtHour", "AtMinute", "ResultText", "PendingCard", "PendingClock", "MessageCard", "MessageText",
-                "CopyMessage", "OpenLog", "CloseAnyway", "DismissMessage" })
+                "CopyMessage", "OpenLog", "DismissMessage" })
                 Assert.Contains(Walk(w), d => AutomationProperties.GetAutomationId(d) == id);
         });
 

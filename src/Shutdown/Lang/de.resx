@@ -76,7 +76,6 @@
   <data name="ErrPast" xml:space="preserve"><value>Dieser Zeitpunkt liegt in der Vergangenheit.</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>Wähle einen Zeitpunkt, der mindestens 1 Minute in der Zukunft liegt.</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows hat den Befehl abgelehnt.</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>Der PC konnte nicht in „Energie sparen“ wechseln. Windows hat es abgelehnt.</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dieses Konto darf diese Aktion nicht ausführen. Frag einen Administrator nach der Berechtigung.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe hat nicht reagiert.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe konnte nicht gestartet werden.</value></data>

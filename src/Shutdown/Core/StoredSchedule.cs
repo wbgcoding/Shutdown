@@ -34,7 +34,10 @@ namespace Shutdown.Core
         /// </summary>
         public static StoredSchedule Read(Settings settings, Func<string> bootMarker)
         {
-            if (settings == null || !settings.PendingDue.HasValue || !SameBoot(settings.PendingBoot, bootMarker) ||
+            // A value outside the time span range is a damaged file, not a schedule.
+            if (settings == null || !settings.PendingDue.HasValue || settings.PendingDue.Value < 0 ||
+                settings.PendingDue.Value > (long)TimeSpan.MaxValue.TotalMilliseconds ||
+                !SameBoot(settings.PendingBoot, bootMarker) ||
                 !Enum.TryParse(settings.PendingAction, out PowerAction action) ||
                 !Enum.IsDefined(typeof(PowerAction), action)) return null;
             return new StoredSchedule(action, TimeSpan.FromMilliseconds(settings.PendingDue.Value));

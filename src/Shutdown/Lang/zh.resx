@@ -76,7 +76,6 @@
   <data name="ErrPast" xml:space="preserve"><value>这个时间已经过去了。</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>请选择至少 1 分钟之后的时间。</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windows 拒绝了该命令。</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>无法让电脑进入睡眠。Windows 拒绝了请求。</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>此账户无权执行该操作。请向管理员申请权限。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe 没有响应。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>

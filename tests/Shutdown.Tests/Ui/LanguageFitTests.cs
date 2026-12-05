@@ -32,14 +32,9 @@ namespace Shutdown.Tests
 
         public void Dispose()
         {
-            var allowClose = typeof(MainWindow).GetField("_allowClose", BindingFlags.NonPublic | BindingFlags.Instance);
             Sta.Run(() =>
             {
-                foreach (var w in _windows)
-                {
-                    allowClose.SetValue(w, true);
-                    w.Close();
-                }
+                foreach (var w in _windows) w.Close();
                 Loc.I.Apply("en");
             });
             try { Directory.Delete(_dir, true); } catch { }
@@ -50,8 +45,8 @@ namespace Shutdown.Tests
             Loc.I.Apply("en");
             MainWindow.Uptime = () => _now.ToUniversalTime() - Boot;
             MainWindow.BootMarker = () => "boot:7";
-            MainWindow.KeepAwake = on => { };
-            var w = new MainWindow(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)), new Settings(), _runner, () => _now);
+            var w = new MainWindow(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)), new Settings(), _runner,
+                new FakeRunnerControl(), () => _now);
             _windows.Add(w);
             Loc.I.Apply(language);
             return w;
@@ -261,14 +256,9 @@ namespace Shutdown.Tests
             LayOut(w);
             AssertOneRow(w, language, "error");
 
-            // The close warning offers Close anyway and Keep open instead.
             w.ShowError("ErrStart", null, false);
-            w.ActHibernate.IsChecked = true;
-            Click(w.StartButton);
-            w.Close();
             LayOut(w);
-            Assert.Equal(Visibility.Visible, w.CloseAnywayButton.Visibility);
-            AssertOneRow(w, language, "close warning");
+            AssertOneRow(w, language, "error without detail");
         });
 
         /// <summary>The message buttons sit in a wrapping panel; each one must fit the panel and read on one line.</summary>
@@ -294,7 +284,7 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Visible, w.AppTimedNote.Visibility);
             double client = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
             Assert.True(w.AppTimedNote.ActualWidth <= client, $"[{language}] the note is wider than the window.");
-            foreach (string key in new[] { "NewerBuildWaitsUnsaved", "MsgNotSaved", "ElevatedRunning" })
+            foreach (string key in new[] { "NewerBuildWaitsUnsaved", "MsgNotSaved", "ElevatedRunning", "ErrRunnerStart", "ErrRunnerStop", "MsgRunnerGone" })
             {
                 w.ShowError(key, null, false);
                 LayOut(w);

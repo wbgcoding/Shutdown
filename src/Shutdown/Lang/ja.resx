@@ -76,7 +76,6 @@
   <data name="ErrPast" xml:space="preserve"><value>この時刻はすでに過ぎています。</value></data>
   <data name="ErrTooSoon" xml:space="preserve"><value>現在から1分以上先の時刻を指定してください。</value></data>
   <data name="ErrRunFailed" xml:space="preserve"><value>Windowsがコマンドを拒否しました。</value></data>
-  <data name="ErrSleepFailed" xml:space="preserve"><value>PCをスリープにできませんでした。Windowsに拒否されました。</value></data>
   <data name="ErrAccessDenied" xml:space="preserve"><value>このアカウントではこの操作を実行できません。管理者に許可を依頼してください。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exeが応答しませんでした。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
