@@ -22,10 +22,10 @@ namespace Shutdown.Ui
             "ShownHeight", typeof(double), typeof(SmoothHeight),
             new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-        // A quick start that settles softly, close to the Windows "decelerate" curve.
-        static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(340));
-        static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(300));
-        static readonly IEasingFunction Ease = Frozen.Of(new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6 });
+        // Speeds up gently and slows down softly at the end; long enough to follow, short enough not to wait for.
+        static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(460));
+        static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(420));
+        static readonly IEasingFunction Ease = Frozen.Of(new SineEase { EasingMode = EasingMode.EaseInOut });
         const double RiseDistance = 8;
 
         /// <summary>Off in tests that need the final layout at once.</summary>
