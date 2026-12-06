@@ -146,6 +146,7 @@ namespace Shutdown
         // Loc and the system theme events are process-wide and would keep a closed window alive.
         protected override void OnClosed(EventArgs e)
         {
+            _isClosed = true;
             _tick.Stop();
             _saveTimer?.Stop();
             _adjustTimer?.Stop();

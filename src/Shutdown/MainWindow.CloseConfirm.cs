@@ -20,6 +20,11 @@ namespace Shutdown
 
         bool IsHiddenOrMinimized => !IsVisible || IsInTray || WindowState == WindowState.Minimized;
 
+        /// <summary>The remembered cancel waits for the next dispatcher turn.</summary>
+        bool _cancelQueued;
+
+        bool _isClosed;
+
         /// <summary>
         /// True when the window has to stay: the question is shown, or the remembered "cancel" failed and its error
         /// is shown. Without the question the exit chosen with "Don't ask again" applies.
@@ -31,8 +36,17 @@ namespace Shutdown
             {
                 if (!_settings.CloseCancelsPlan) return false;
                 // Hide() is not allowed while Closing runs, so this close stops and the cancel follows one turn later
-                // with the window already gone, as with the question's own cancel button.
-                Dispatcher.BeginInvoke(new Action(CancelPlanAndClose));
+                // with the window already gone, as with the question's own cancel button. A second close meanwhile
+                // queues nothing more, and a close that needs no answer (a newer build) comes first.
+                if (_cancelQueued) return true;
+                _cancelQueued = true;
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _cancelQueued = false;
+                    if (_isClosed || _closeAnswered) return;
+                    if (_pending == null) CloseWithoutAsking();
+                    else CancelPlanAndClose();
+                }));
                 return true;
             }
             // Closing from the tray menu: the question needs a visible window, which cannot be shown while it closes.

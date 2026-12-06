@@ -199,6 +199,39 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_remembered_cancel_runs_once_for_a_double_close() => Sta.Run(() =>
+        {
+            var w = Make(new Settings { ConfirmClose = false, CloseCancelsPlan = true });
+            ShowOffScreen(w);
+            Click(w.StartButton);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            _runner.Calls.Clear();
+            w.Close();
+            w.Close();
+            FlushDispatcher();
+
+            Assert.True(closed);
+            Assert.Equal(new[] { "/a", "/a" }, _runner.Calls);
+        });
+
+        [Fact]
+        public void A_close_without_asking_before_the_remembered_cancel_keeps_the_schedule() => Sta.Run(() =>
+        {
+            var w = Make(new Settings { ConfirmClose = false, CloseCancelsPlan = true });
+            ShowOffScreen(w);
+            Click(w.StartButton);
+            _runner.Calls.Clear();
+            w.Close();
+            // A newer build takes over before the queued cancel runs.
+            w.CloseWithoutAsking();
+            FlushDispatcher();
+
+            Assert.Empty(_runner.Calls);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
         public void A_remembered_cancel_that_fails_keeps_the_window_with_the_error() => Sta.Run(() =>
         {
             var w = Make(new Settings { ConfirmClose = false, CloseCancelsPlan = true });
