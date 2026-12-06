@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Ripianifica: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Riduci a icona</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Chiudi</value></data>
-  <data name="Abort" xml:space="preserve"><value>Annulla pianificazione</value></data>
+  <data name="Abort" xml:space="preserve"><value>Annulla timer</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Apri</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Esci</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Chiedi prima di chiudere</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Questo account non può eseguire questa azione. Chiedi l'autorizzazione a un amministratore.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe non ha risposto.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Impossibile avviare shutdown.exe.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il timer in background, quindi non è pianificato nulla.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il timer in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Impossibile annullare la pianificazione con certezza. Potrebbe ancora essere eseguita all'orario pianificato.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>Il timer in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il processo in background, quindi non è pianificato nulla.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il processo in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Impossibile annullare il timer con certezza. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Il processo in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>La riga di comando contiene argomenti non validi.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Qualcosa è andato storto. I dettagli sono nel log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copia</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Apri cartella dei log</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Ignora</value></data>
   <data name="Retry" xml:space="preserve"><value>Riprova</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>È stata avviata una versione più recente di Shutdown. La pianificazione in questa finestra non è stata salvata, quindi la nuova versione non la mostrerebbe. Avvia di nuovo la nuova versione dopo aver annullato questa pianificazione.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>La pianificazione precedente è stata annullata e non ne è stata impostata una nuova.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>È stata avviata una versione più recente di Shutdown. Il timer in questa finestra non è stato salvato, quindi la nuova versione non lo mostrerebbe. Avvia di nuovo la nuova versione dopo aver annullato questo timer.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>Il timer precedente è stato annullato e non ne è stato impostato uno nuovo.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Questo orario non esiste in quel giorno a causa del passaggio all'ora legale.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>codice di uscita {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>non salvato</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>La pianificazione è attiva ma non è stato possibile salvarla, quindi Shutdown non la mostrerà dopo la chiusura.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Il timer è attivo ma non è stato possibile salvarlo, quindi Shutdown non lo mostrerà dopo la chiusura.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Taglia</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Incolla</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Seleziona tutto</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Compilatore di Inno Setup 6 (ISCC.exe) non trovato.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Impossibile compilare il programma di installazione di Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown è ancora in esecuzione. Chiuderlo e riprovare.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown è ancora in attesa di un'azione pianificata, ad esempio ibernazione o sospensione. Chiuderlo comunque? La pianificazione verrà annullata.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown è ancora in attesa di un'azione pianificata, ad esempio ibernazione o sospensione. Chiuderlo comunque? Il timer verrà annullato.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installazione di Shutdown non riuscita.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Impossibile avviare la copia installata di Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Chiudere la finestra?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Chiudi, resta pianificato</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Chiudi, il timer resta</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Chiudi, annulla timer</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Non chiedere più</value></data>
 </root>

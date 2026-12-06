@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Opnieuw plannen: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Minimaliseren</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Sluiten</value></data>
-  <data name="Abort" xml:space="preserve"><value>Planning annuleren</value></data>
+  <data name="Abort" xml:space="preserve"><value>Timer annuleren</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Openen</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Afsluiten</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Vragen voor het sluiten</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Dit account mag deze actie niet uitvoeren. Vraag een beheerder om toestemming.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe reageerde niet.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestart, dus er is niets gepland.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>De timer op de achtergrond kon niet worden gestopt. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>De planning kon niet zeker worden geannuleerd. Ze kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>De timer op de achtergrond is onverwacht gestopt. Er is niets meer gepland.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestart, dus er is niets gepland.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestopt. Het kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>De timer kon niet zeker worden geannuleerd. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Het achtergrondproces is onverwacht gestopt. Er is niets meer gepland.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Logmap openen</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Negeren</value></data>
   <data name="Retry" xml:space="preserve"><value>Opnieuw proberen</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Er is een nieuwere versie van Shutdown gestart. De planning in dit venster kon niet worden opgeslagen, dus de nieuwe versie zou die niet tonen. Start de nieuwe versie opnieuw zodra deze planning is geannuleerd.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige planning is geannuleerd en er is geen nieuwe ingesteld.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Er is een nieuwere versie van Shutdown gestart. De timer in dit venster kon niet worden opgeslagen, dus de nieuwe versie zou die niet tonen. Start de nieuwe versie opnieuw zodra deze timer is geannuleerd.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>De vorige timer is geannuleerd en er is geen nieuwe ingesteld.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>afsluitcode {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>niet opgeslagen</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>De planning is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je het hebt gesloten.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>De timer is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je het hebt gesloten.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Knippen</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Plakken</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>De compiler van Inno Setup 6 (ISCC.exe) is niet gevonden.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Het installatieprogramma van Shutdown kon niet worden gecompileerd.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown draait nog. Sluit het en probeer het opnieuw.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De timer wordt dan geannuleerd.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Venster sluiten?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Sluiten, planning blijft</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Sluiten, timer blijft</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Sluiten, timer annuleren</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Terug</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Niet meer vragen</value></data>
 </root>

@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Yeniden planla: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Simge durumuna küçült</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Kapat</value></data>
-  <data name="Abort" xml:space="preserve"><value>Planı iptal et</value></data>
+  <data name="Abort" xml:space="preserve"><value>Zamanlayıcıyı iptal et</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Aç</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Çık</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Kapatmadan önce sor</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Bu hesap bu eylemi çalıştıramaz. Bir yöneticiden izin iste.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe yanıt vermedi.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan zamanlayıcısı başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan zamanlayıcısı durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Plan kesin olarak iptal edilemedi. Planlanan saatte yine de çalışabilir.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan zamanlayıcısı beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan işlemi başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan işlemi durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Zamanlayıcı kesin olarak iptal edilemedi. Planlanan saatte yine de çalışabilir.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan işlemi beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Komut satırında geçersiz bağımsız değişkenler var.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Bir şeyler ters gitti. Ayrıntılar günlükte.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
   <data name="Retry" xml:space="preserve"><value>Yeniden dene</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki plan kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu plan iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki plan iptal edildi ve yenisi ayarlanmadı.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki zamanlayıcı kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu zamanlayıcı iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki zamanlayıcı iptal edildi ve yenisi ayarlanmadı.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>çıkış kodu {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>kaydedilemedi</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>Plan ayarlandı ama kaydedilemedi, bu yüzden Shutdown'ı kapattıktan sonra göstermez.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Zamanlayıcı ayarlandı ama kaydedilemedi, bu yüzden Shutdown'ı kapattıktan sonra göstermez.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Kes</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Yapıştır</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 derleyicisi (ISCC.exe) bulunamadı.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdown yükleyicisi derlenemedi.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown hâlâ çalışıyor. Kapatıp yeniden deneyin.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir işlemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Plan iptal edilir.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir işlemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Zamanlayıcı iptal edilir.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Pencere kapatılsın mı?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Kapat, plan kalsın</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Kapat, zamanlayıcı kalsın</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Kapat, zamanlayıcıyı iptal et</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Geri</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Bir daha sorma</value></data>
 </root>

@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Reschedule: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Close</value></data>
-  <data name="Abort" xml:space="preserve"><value>Cancel schedule</value></data>
+  <data name="Abort" xml:space="preserve"><value>Cancel timer</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Ask before closing</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>This account may not run this action. Ask an administrator for permission.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe did not respond.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe could not be started.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>The background timer could not be started, so nothing is scheduled.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>The background timer could not be stopped. It may still run at the scheduled time.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>The schedule could not be cancelled for sure. It may still run at the scheduled time.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>The background timer stopped unexpectedly. Nothing is scheduled any more.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>The background process could not be started, so nothing is scheduled.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>The background process could not be stopped. It may still run at the scheduled time.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>The timer could not be cancelled for sure. It may still run at the scheduled time.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>The background process stopped unexpectedly. Nothing is scheduled any more.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>The command line contains invalid arguments.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Something went wrong. Details are in the log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Open log folder</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>A newer version of Shutdown was started. The schedule in this window could not be saved, so the new version would not show it. Start the new version again once this schedule is cancelled.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>The previous schedule was cancelled and no new one was set.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>A newer version of Shutdown was started. The timer in this window could not be saved, so the new version would not show it. Start the new version again once this timer is cancelled.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>The previous timer was cancelled and no new one was set.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>This time does not exist on that day because the clocks go forward.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>exit code {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>not saved</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>The schedule is set but could not be saved, so Shutdown will not show it after you close it.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>The timer is set but could not be saved, so Shutdown will not show it after you close it.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cut</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Paste</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Select all</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 compiler (ISCC.exe) was not found.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Could not compile the Shutdown installer.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown is still running. Close it and try again.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The schedule is then cancelled.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The timer is then cancelled.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Close the window?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Close, keep schedule</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Close, keep timer</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Close, cancel timer</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Back</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Don't ask again</value></data>
 </root>

@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>重新安排: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>最小化</value></data>
   <data name="TitleClose" xml:space="preserve"><value>关闭</value></data>
-  <data name="Abort" xml:space="preserve"><value>取消计划</value></data>
+  <data name="Abort" xml:space="preserve"><value>取消定时器</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>打开</value></data>
   <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>关闭前询问</value></data>
@@ -73,7 +73,7 @@
   <data name="PendingRemaining" xml:space="preserve"><value>剩余 {0}</value></data>
   <data name="LastMinute" xml:space="preserve"><value>剩余不到一分钟。</value></data>
   <data name="MsgMissed" xml:space="preserve"><value>计划的时间已在电脑睡眠或休眠期间过去，没有执行任何操作。</value></data>
-  <data name="NothingScheduled" xml:space="preserve"><value>没有任何计划。</value></data>
+  <data name="NothingScheduled" xml:space="preserve"><value>没有设置任何定时器。</value></data>
   <data name="ErrTooShort" xml:space="preserve"><value>请至少选择 1 分钟。</value></data>
   <data name="ErrTooLong" xml:space="preserve"><value>请最多选择 10 年。</value></data>
   <data name="ErrPast" xml:space="preserve"><value>这个时间已经过去了。</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>此账户无权执行该操作。请向管理员申请权限。</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe 没有响应。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>无法启动后台定时器，因此没有任何计划。</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>无法停止后台定时器，它仍可能在计划时间运行。</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>无法确定已取消计划，它仍可能在计划时间运行。</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>后台定时器意外停止，已没有任何计划。</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>无法启动后台进程，因此没有设置任何定时器。</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>无法停止后台进程，它仍可能在计划时间运行。</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>无法确定已取消定时器，它仍可能在计划时间运行。</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>后台进程意外停止，已没有任何定时器。</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>命令行包含无效参数。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>出了点问题。详细信息在日志中。</value></data>
   <data name="Copy" xml:space="preserve"><value>复制</value></data>
   <data name="OpenLog" xml:space="preserve"><value>打开日志文件夹</value></data>
   <data name="Dismiss" xml:space="preserve"><value>忽略</value></data>
   <data name="Retry" xml:space="preserve"><value>重试</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>已启动更新版本的 Shutdown。此窗口中的计划无法保存，所以新版本不会显示它。请在取消此计划后再次启动新版本。</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>之前的计划已取消，也没有设置新的计划。</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>已启动更新版本的 Shutdown。此窗口中的定时器无法保存，所以新版本不会显示它。请在取消此定时器后再次启动新版本。</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>之前的定时器已取消，也没有设置新的定时器。</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>因为时钟拨快，这一天不存在这个时间。</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>退出代码 {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>未能保存</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>计划已设置，但无法保存，所以关闭 Shutdown 后将不再显示。</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>定时器已设置，但无法保存，所以关闭 Shutdown 后将不再显示。</value></data>
   <data name="MenuCut" xml:space="preserve"><value>剪切</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>粘贴</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>全选</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>找不到 Inno Setup 6 编译器 (ISCC.exe)。</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>无法编译 Shutdown 安装程序。</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown 仍在运行。请将其关闭后重试。</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍在等待已计划的操作，例如休眠或睡眠。仍要关闭吗？计划将被取消。</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍在等待已计划的操作，例如休眠或睡眠。仍要关闭吗？定时器将被取消。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>关闭窗口？</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>关闭，保留计划</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>关闭，保留定时器</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>关闭，取消定时器</value></data>
   <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
 </root>

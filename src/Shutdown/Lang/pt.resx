@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Reagendar: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Minimizar</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Fechar</value></data>
-  <data name="Abort" xml:space="preserve"><value>Cancelar agendamento</value></data>
+  <data name="Abort" xml:space="preserve"><value>Cancelar temporizador</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Abrir</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Sair</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Perguntar antes de fechar</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>Esta conta não pode executar esta ação. Peça permissão a um administrador.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>O shutdown.exe não respondeu.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>Não foi possível iniciar o temporizador em segundo plano, então nada está agendado.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>Não foi possível parar o temporizador em segundo plano. Ele ainda pode ser executado no horário agendado.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Não foi possível cancelar o agendamento com certeza. Ele ainda pode ser executado no horário agendado.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>O temporizador em segundo plano parou inesperadamente. Nada está mais agendado.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Não foi possível iniciar o processo em segundo plano, então nada está agendado.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Não foi possível parar o processo em segundo plano. Ele ainda pode ser executado no horário agendado.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Não foi possível cancelar o temporizador com certeza. Ele ainda pode ser executado no horário agendado.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>O processo em segundo plano parou inesperadamente. Nada está mais agendado.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>A linha de comando contém argumentos inválidos.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Algo deu errado. Os detalhes estão no log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Abrir pasta de logs</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dispensar</value></data>
   <data name="Retry" xml:space="preserve"><value>Tentar novamente</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uma versão mais recente do Shutdown foi iniciada. O agendamento desta janela não pôde ser salvo, então a nova versão não o mostraria. Inicie a nova versão novamente depois que este agendamento for cancelado.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>O agendamento anterior foi cancelado e nenhum novo foi definido.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uma versão mais recente do Shutdown foi iniciada. O temporizador desta janela não pôde ser salvo, então a nova versão não o mostraria. Inicie a nova versão novamente depois que este temporizador for cancelado.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>O temporizador anterior foi cancelado e nenhum novo foi definido.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Este horário não existe nesse dia porque os relógios são adiantados.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>código de saída {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>não salvo</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>O agendamento está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você o fechar.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>O temporizador está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você o fechar.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Recortar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Colar</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>O compilador do Inno Setup 6 (ISCC.exe) não foi encontrado.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Não foi possível compilar o instalador do Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>O Shutdown ainda está em execução. Feche-o e tente novamente.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>O Shutdown ainda está aguardando uma ação agendada, por exemplo hibernação ou suspensão. Fechar mesmo assim? O agendamento será cancelado.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>O Shutdown ainda está aguardando uma ação agendada, por exemplo hibernação ou suspensão. Fechar mesmo assim? O temporizador será cancelado.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Falha na instalação do Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Não foi possível iniciar a cópia instalada do Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Fechar a janela?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Fechar, mantém agendamento</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Fechar, manter temporizador</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Fechar, cancelar temporizador</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Voltar</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Não perguntar novamente</value></data>
 </root>

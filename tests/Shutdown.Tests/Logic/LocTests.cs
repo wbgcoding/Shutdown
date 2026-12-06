@@ -474,16 +474,16 @@ namespace Shutdown.Tests
     public class LocTests
     {
         [Theory]
-        [InlineData("en", "Shut down in 30 minutes", "Shut down in 1 hour", "Cancel schedule")]
-        [InlineData("de", "In 30 Minuten herunterfahren", "In 1 Stunde herunterfahren", "Planung abbrechen")]
-        [InlineData("es", "Apagar en 30 minutos", "Apagar en 1 hora", "Cancelar programación")]
-        [InlineData("pt", "Desligar em 30 minutos", "Desligar em 1 hora", "Cancelar agendamento")]
-        [InlineData("it", "Spegni tra 30 minuti", "Spegni tra 1 ora", "Annulla pianificazione")]
-        [InlineData("nl", "Over 30 minuten afsluiten", "Over 1 uur afsluiten", "Planning annuleren")]
-        [InlineData("pl", "Wyłącz za 30 minut", "Wyłącz za 1 godzinę", "Anuluj plan")]
-        [InlineData("tr", "30 dakika sonra kapat", "1 saat sonra kapat", "Planı iptal et")]
-        [InlineData("ja", "30分後にシャットダウン", "1時間後にシャットダウン", "予約を取り消す")]
-        [InlineData("zh", "30 分钟后关机", "1 小时后关机", "取消计划")]
+        [InlineData("en", "Shut down in 30 minutes", "Shut down in 1 hour", "Cancel timer")]
+        [InlineData("de", "In 30 Minuten herunterfahren", "In 1 Stunde herunterfahren", "Timer abbrechen")]
+        [InlineData("es", "Apagar en 30 minutos", "Apagar en 1 hora", "Cancelar temporizador")]
+        [InlineData("pt", "Desligar em 30 minutos", "Desligar em 1 hora", "Cancelar temporizador")]
+        [InlineData("it", "Spegni tra 30 minuti", "Spegni tra 1 ora", "Annulla timer")]
+        [InlineData("nl", "Over 30 minuten afsluiten", "Over 1 uur afsluiten", "Timer annuleren")]
+        [InlineData("pl", "Wyłącz za 30 minut", "Wyłącz za 1 godzinę", "Anuluj timer")]
+        [InlineData("tr", "30 dakika sonra kapat", "1 saat sonra kapat", "Zamanlayıcıyı iptal et")]
+        [InlineData("ja", "30分後にシャットダウン", "1時間後にシャットダウン", "タイマーを取り消す")]
+        [InlineData("zh", "30 分钟后关机", "1 小时后关机", "取消定时器")]
         public void Jump_list_has_three_localized_tasks(string language, string in30, string in60, string abort)
         {
             var loc = Loc.I;

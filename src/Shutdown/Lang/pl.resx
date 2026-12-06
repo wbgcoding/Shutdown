@@ -56,7 +56,7 @@
   <data name="StartRescheduleFmt" xml:space="preserve"><value>Zmień termin: {0}</value></data>
   <data name="TitleMinimize" xml:space="preserve"><value>Minimalizuj</value></data>
   <data name="TitleClose" xml:space="preserve"><value>Zamknij</value></data>
-  <data name="Abort" xml:space="preserve"><value>Anuluj plan</value></data>
+  <data name="Abort" xml:space="preserve"><value>Anuluj timer</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Otwórz</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Zakończ</value></data>
   <data name="TrayAskOnClose" xml:space="preserve"><value>Pytaj przed zamknięciem</value></data>
@@ -82,22 +82,22 @@
   <data name="ErrAccessDenied" xml:space="preserve"><value>To konto nie może wykonać tej akcji. Poproś administratora o zgodę.</value></data>
   <data name="ErrTimeout" xml:space="preserve"><value>Program shutdown.exe nie odpowiedział.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Nie udało się uruchomić programu shutdown.exe.</value></data>
-  <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić timera w tle, więc nic nie jest zaplanowane.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać timera w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się na pewno anulować planu. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
-  <data name="MsgRunnerGone" xml:space="preserve"><value>Timer w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>
+  <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić procesu w tle, więc nic nie jest zaplanowane.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać procesu w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się na pewno anulować timera. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
+  <data name="MsgRunnerGone" xml:space="preserve"><value>Proces w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Wiersz polecenia zawiera nieprawidłowe argumenty.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Coś poszło nie tak. Szczegóły są w dzienniku.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiuj</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Otwórz folder dzienników</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Odrzuć</value></data>
   <data name="Retry" xml:space="preserve"><value>Spróbuj ponownie</value></data>
-  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uruchomiono nowszą wersję programu Shutdown. Planu z tego okna nie udało się zapisać, więc nowa wersja by go nie pokazała. Uruchom nową wersję ponownie po anulowaniu tego planu.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>Poprzedni plan został anulowany i nie ustawiono nowego.</value></data>
+  <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Uruchomiono nowszą wersję programu Shutdown. Timera z tego okna nie udało się zapisać, więc nowa wersja by go nie pokazała. Uruchom nową wersję ponownie po anulowaniu tego timera.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>Poprzedni timer został anulowany i nie ustawiono nowego.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Tej godziny nie ma w tym dniu, ponieważ zegar przesuwa się do przodu.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>kod wyjścia {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>nie zapisano</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>Plan jest ustawiony, ale nie udało się go zapisać, więc Shutdown nie pokaże go po zamknięciu.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Timer jest ustawiony, ale nie udało się go zapisać, więc Shutdown nie pokaże go po zamknięciu.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Wytnij</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Wklej</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Zaznacz wszystko</value></data>
@@ -115,11 +115,12 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Nie znaleziono kompilatora Inno Setup 6 (ISCC.exe).</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Nie udało się skompilować instalatora programu Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Program Shutdown nadal działa. Zamknij go i spróbuj ponownie.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Plan zostanie anulowany.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Timer zostanie anulowany.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Nie udało się zainstalować programu Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Nie udało się uruchomić zainstalowanej kopii programu Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Zamknąć okno?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Zamknij, plan zostaje</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Zamknij, timer zostaje</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Zamknij, anuluj timer</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Wstecz</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nie pytaj ponownie</value></data>
 </root>
