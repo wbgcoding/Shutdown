@@ -121,7 +121,7 @@ namespace Shutdown.Ui
         internal bool Rolling { get; private set; }
 
         /// <summary>
-        /// How long a roll across this many days takes at this frame rate (as <see cref="Motion.FrameRate"/>: one
+        /// How long a roll across this many days takes at this frame rate (as <see cref="Motion.ShownRate"/>: one
         /// above the monitor's refresh rate): long enough that the fastest frame moves over no more than one day.
         /// </summary>
         internal static TimeSpan Duration(double days, int frameRate)
@@ -152,7 +152,7 @@ namespace Shutdown.Ui
             var next = Strip.Toward(day, Position);
             Seek(next);
             double distance = Math.Abs(next.Count - next.Position);
-            var roll = Motion.Move(next.Position, next.Count, new Duration(Duration(distance, Motion.FrameRate)), Ease);
+            var roll = Motion.Move(next.Position, next.Count, new Duration(Duration(distance, Motion.ShownRate)), Ease);
             roll.Completed += (s, e) =>
             {
                 // A newer roll replaced this one.

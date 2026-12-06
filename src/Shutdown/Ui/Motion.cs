@@ -8,8 +8,10 @@ namespace Shutdown.Ui
 {
     /// <summary>
     /// Shared settings for every animation in the window: whether to animate at all, and how many frames per
-    /// second to draw. WPF draws animations at 60 frames per second unless a timeline asks for more, so on a
-    /// faster monitor each animation asks for the refresh rate of the monitor the window is on.
+    /// second to draw. WPF draws animations at 60 frames per second unless a timeline asks for more. Its render
+    /// clock follows the desktop's composition, which runs at the fastest monitor's rate when monitors differ, so
+    /// each animation asks for that rate: asking for a slower monitor's rate there gives frames of uneven length
+    /// (8, 17, 25 ms on a 60 Hz screen beside a 120 Hz one), which reads as stutter.
     /// </summary>
     internal static class Motion
     {
@@ -22,8 +24,11 @@ namespace Shutdown.Ui
         /// <summary>A sane upper bound: no monitor sold today refreshes faster.</summary>
         internal const int MaxFrameRate = 500;
 
-        /// <summary>Frames per second every new animation asks for.</summary>
+        /// <summary>Frames per second every new animation asks for: the fastest monitor's rate.</summary>
         internal static int FrameRate { get; private set; } = MinFrameRate;
+
+        /// <summary>Frames per second the monitor the window is on can show; never more than <see cref="FrameRate"/>.</summary>
+        internal static int ShownRate { get; private set; } = MinFrameRate;
 
         /// <summary>The Windows setting "Show animations in Windows"; off means reduced motion.</summary>
         internal static Func<bool> SystemAllows = () => SystemParameters.ClientAreaAnimation;
@@ -56,8 +61,9 @@ namespace Shutdown.Ui
             Paced(new DoubleAnimation(from, to, time) { EasingFunction = ease });
 
         /// <summary>
-        /// Keeps <see cref="FrameRate"/> at the refresh rate of the monitor the window is on: read when the window
-        /// gets its handle, again when it moves to another monitor or the display settings change.
+        /// Keeps <see cref="FrameRate"/> at the fastest monitor's refresh rate and <see cref="ShownRate"/> at the rate
+        /// of the monitor the window is on: read when the window gets its handle, again when it moves to another
+        /// monitor or the display settings change.
         /// </summary>
         internal static void Follow(Window window)
         {
@@ -70,7 +76,9 @@ namespace Shutdown.Ui
                 var current = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
                 if (current == monitor && !force) return;
                 monitor = current;
-                FrameRate = FrameRateFor(RefreshRate(current));
+                int shown = FrameRateFor(RefreshRate(current));
+                FrameRate = Math.Max(shown, FrameRateFor(FastestRefreshRate()));
+                ShownRate = shown;
             }
 
             void Hook()
@@ -91,6 +99,18 @@ namespace Shutdown.Ui
             window.DpiChanged += (s, e) => Update(false);
         }
 
+        /// <summary>The highest refresh rate of all monitors in hertz, 0 when Windows does not tell.</summary>
+        static int FastestRefreshRate()
+        {
+            int fastest = 0;
+            EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr m, IntPtr dc, IntPtr rect, IntPtr data) =>
+            {
+                fastest = Math.Max(fastest, RefreshRate(m));
+                return true;
+            }, IntPtr.Zero);
+            return fastest;
+        }
+
         /// <summary>The refresh rate of a monitor in hertz, 0 when Windows does not tell.</summary>
         static int RefreshRate(IntPtr monitor)
         {
@@ -106,6 +126,11 @@ namespace Shutdown.Ui
 
         [DllImport("user32.dll")]
         static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        delegate bool MonitorEnumProc(IntPtr monitor, IntPtr dc, IntPtr rect, IntPtr data);
+
+        [DllImport("user32.dll")]
+        static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfoEx info);

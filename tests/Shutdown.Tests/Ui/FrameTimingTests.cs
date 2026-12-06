@@ -52,8 +52,11 @@ namespace Shutdown.Tests
             try { Directory.Delete(_dir, true); } catch { }
         }
 
-        static void SetFrameRate(int rate) =>
-            typeof(Motion).GetField("<FrameRate>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic)?.SetValue(null, rate);
+        static void SetFrameRate(int rate)
+        {
+            foreach (var name in new[] { "<FrameRate>k__BackingField", "<ShownRate>k__BackingField" })
+                typeof(Motion).GetField(name, BindingFlags.Static | BindingFlags.NonPublic)?.SetValue(null, rate);
+        }
 
         // ---- window ----
 
@@ -571,7 +574,7 @@ namespace Shutdown.Tests
                 if (k == 0 || leg[k] != leg[k - 1])
                 {
                     double r = Math.Abs(rem[k]);
-                    cur = r > 0 ? SineSlope * r / DayRoll.Duration(r, Motion.FrameRate).TotalMilliseconds : 0;
+                    cur = r > 0 ? SineSlope * r / DayRoll.Duration(r, Motion.ShownRate).TotalMilliseconds : 0;
                 }
                 v[k] = cur;
             }
@@ -737,7 +740,7 @@ namespace Shutdown.Tests
             var rec = DayCase("16 x next day, 33 ms apart", w, next, Day.AddDays(16), 1, script);
             // Trailing: after the last click the strip ends within one more roll of the remaining days.
             double tail = rec.Frames[rec.Frames.Count - 1].Wall - rec.Frames[rec.Events.Last()].Wall;
-            Assert.True(tail < 33 + DayRoll.Duration(16, Motion.FrameRate).TotalMilliseconds + 300, $"the strip needed {tail:0} ms after the last click");
+            Assert.True(tail < 33 + DayRoll.Duration(16, Motion.ShownRate).TotalMilliseconds + 300, $"the strip needed {tail:0} ms after the last click");
         });
 
         [Fact]
