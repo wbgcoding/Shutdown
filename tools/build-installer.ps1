@@ -85,7 +85,12 @@ try {
     }
 
     $failure = $messages['InstallerInstallFailed']
-    $process = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait -PassThru
+    # Not -Wait: Windows PowerShell then also waits for every process setup started, and setup starts the background
+    # process again, which runs until its target. Stopping the hanging script would end that process with it.
+    $process = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -PassThru
+    # Taking the handle now keeps the exit code readable once the process has ended.
+    $null = $process.Handle
+    $process.WaitForExit()
     if ($process.ExitCode -ne 0) { throw $failure }
 
     $failure = $messages['InstallerStartFailed']
