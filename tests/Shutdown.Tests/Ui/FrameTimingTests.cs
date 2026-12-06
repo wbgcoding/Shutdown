@@ -314,8 +314,11 @@ namespace Shutdown.Tests
                 st.MaxWallDt = Diffs(frames.Skip(1).Select(f => f.Wall).ToArray()).Max();
             }
             st.Duration = frames[frames.Count - 1].Rt - frames[1].Rt;
+            // A scripted click may lay out once in the frame it lands in; what counts is layout while values only move.
+            // Counting the click frames too made the share depend on the frame rate: a slow host draws fewer frames
+            // between the same clicks.
             for (int k = 1; k < frames.Count; k++)
-                if (frames[k].Layouts > frames[k - 1].Layouts) st.LayoutFrames++;
+                if (frames[k].Layouts > frames[k - 1].Layouts && !rec.Events.Contains(k)) st.LayoutFrames++;
             st.LayoutTotal = frames[frames.Count - 1].Layouts - frames[0].Layouts;
             var ops = rec.RenderOps;
             st.Ops = ops.Count;
@@ -644,7 +647,13 @@ namespace Shutdown.Tests
             var st = Analyze(rec, vmax);
             var texts = AnalyzeTexts(rec, spacing, way);
             Write(rec, st, $"  spacing {F(spacing)} px\n" + texts.Text + Latency(rec));
-            CheckCommon(rec, st, 6, 0.6);
+            // Every day the date passes swaps its text once and every click lays out once: a count, not a share of the
+            // frames, which a slow host draws fewer of.
+            var dayValues = rec.Series("day");
+            int days = (int)Math.Ceiling(Math.Abs(dayValues.Last() - dayValues.First()));
+            CheckCommon(rec, st, 6, 1.0);
+            Assert.True(st.LayoutFrames <= days + rec.Events.Count + 3,
+                $"{rec.Name}: {st.LayoutFrames} frames ran a layout pass for {days} days and {rec.Events.Count} clicks");
             Assert.Equal((target - Day).TotalDays, rec.Series("day").Last());
             Assert.Equal(Loc.I.DateText(target), w.DateLabel.Text);
             Assert.Equal(0, texts.Backward);
