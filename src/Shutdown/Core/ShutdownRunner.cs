@@ -85,9 +85,12 @@ namespace Shutdown.Core
         }
     }
 
-    static class NativeShutdown
+    internal static class NativeShutdown
     {
+        // Both force flags, as shutdown.exe /f: without FORCE_SELF the own session closes interactively and an
+        // unsaved document stops a moved shutdown.
         const uint ShutdownForceOthers = 0x1;
+        const uint ShutdownForceSelf = 0x2;
         const uint ShutdownRestart = 0x4;
         const uint ShutdownPowerOff = 0x8;
         // Lets a new call replace a pending timer; without it Windows answers ERROR_SHUTDOWN_IS_SCHEDULED (1190).
@@ -126,9 +129,11 @@ namespace Shutdown.Core
         public static int Override(PowerAction action, int seconds, string comment)
         {
             EnableShutdownPrivilege();
-            uint flags = ShutdownForceOthers | ShutdownGraceOverride | (action == PowerAction.Restart ? ShutdownRestart : ShutdownPowerOff);
-            return (int)InitiateShutdownW(null, comment, (uint)seconds, flags, ReasonPlannedOther);
+            return (int)InitiateShutdownW(null, comment, (uint)seconds, OverrideFlags(action), ReasonPlannedOther);
         }
+
+        internal static uint OverrideFlags(PowerAction action) =>
+            ShutdownForceOthers | ShutdownForceSelf | ShutdownGraceOverride | (action == PowerAction.Restart ? ShutdownRestart : ShutdownPowerOff);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         static extern bool AbortSystemShutdownW(string machine);

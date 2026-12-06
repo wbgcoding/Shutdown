@@ -9,6 +9,16 @@ namespace Shutdown.Tests
     [Trait("Layer", "Logic")]
     public class RunnerEdgeTests
     {
+        // A moved timer closes every session by force like shutdown.exe /f: FORCE_OTHERS 0x1, FORCE_SELF 0x2,
+        // GRACE_OVERRIDE 0x20, plus RESTART 0x4 or POWEROFF 0x8.
+        [Theory]
+        [InlineData(PowerAction.Shutdown, 0x2Bu)]
+        [InlineData(PowerAction.Restart, 0x27u)]
+        public void A_moved_timer_forces_every_session_closed(PowerAction action, uint expected)
+        {
+            Assert.Equal(expected, NativeShutdown.OverrideFlags(action));
+        }
+
         [Fact]
         public void Runner_exception_message_has_the_path_and_the_inner_message()
         {
