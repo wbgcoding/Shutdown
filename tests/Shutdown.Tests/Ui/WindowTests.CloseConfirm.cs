@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Shutdown.Core;
 using Xunit;
 
 namespace Shutdown.Tests
@@ -37,6 +38,7 @@ namespace Shutdown.Tests
             Assert.Equal(w.PendingTitle.Text, w.CloseTitle.Text);
             Assert.Equal(w.PendingWhen.Text, w.CloseWhen.Text);
             Assert.Equal(w.StartIcon.Text, w.CloseIcon.Text);
+            Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
             Assert.False(w.MainContent.IsEnabled);
             Assert.True(w.CloseKeepButton.IsKeyboardFocused);
             Assert.Empty(_runner.Calls);
@@ -124,6 +126,75 @@ namespace Shutdown.Tests
             next.Close();
             Assert.True(nextClosed);
             Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void The_countdown_in_the_question_keeps_running() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.Close();
+            string before = w.CloseClock.Text;
+            _now = _now.AddMinutes(5);
+            w.OnTick();
+
+            Assert.NotEqual(before, w.CloseClock.Text);
+            Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
+            Assert.Equal(w.PendingClock.Foreground, w.CloseClock.Foreground);
+        });
+
+        [Fact]
+        public void Dont_ask_again_with_cancel_makes_every_later_close_cancel() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            w.CloseDontAsk.IsChecked = true;
+            Click(w.CloseCancelPlanButton);
+            Assert.True(closed[0]);
+            Assert.False(_store.Load().ConfirmClose);
+            Assert.True(_store.Load().CloseCancelsPlan);
+
+            var next = Make(_store.Load());
+            ShowOffScreen(next);
+            Click(next.StartButton);
+            bool nextClosed = false;
+            next.Closed += (s, e) => nextClosed = true;
+            _runner.Calls.Clear();
+            next.Close();
+
+            Assert.True(nextClosed);
+            Assert.False(next.IsCloseConfirmOpen);
+            Assert.Equal(new[] { "/a", "/a" }, _runner.Calls);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_remembered_cancel_that_fails_keeps_the_window_with_the_error() => Sta.Run(() =>
+        {
+            var w = Make(new Settings { ConfirmClose = false, CloseCancelsPlan = true });
+            ShowOffScreen(w);
+            Click(w.StartButton);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            _runner.Result = a => a == "/a" ? Core.ShutdownRunner.ErrorAccessDenied : 0;
+            _runner.ApiResult = () => Core.ShutdownRunner.ErrorAccessDenied;
+            w.Close();
+
+            Assert.False(closed);
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+            _runner.Result = null;
+            _runner.ApiResult = null;
+        });
+
+        [Fact]
+        public void Dont_ask_again_with_keep_leaves_later_schedules_running() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            w.CloseDontAsk.IsChecked = true;
+            Click(w.CloseKeepButton);
+            Assert.False(_store.Load().CloseCancelsPlan);
         });
 
         [Fact]

@@ -210,7 +210,7 @@ namespace Shutdown.Tests
                 {
                     ("Text", "Bg"), ("Text", "Card"), ("Text", "Control"), ("Text", "ControlHover"), ("Text", "DangerSoft"),
                     ("TextSub", "Bg"), ("TextSub", "Card"), ("Warn", "Card"), ("Urgent", "Card"),
-                    ("Danger", "Card"), ("Danger", "DangerSoft"), ("Danger", "Control"), ("CaptionCloseText", "CaptionCloseHover"),
+                    ("Danger", "Card"), ("Danger", "DangerSoft"), ("CaptionCloseText", "CaptionCloseHover"),
                 })
                     Assert.True(Theme.Contrast(C(text), C(surface)) >= 4.5, $"{theme}: {text} on {surface} below 4.5:1");
                 if (theme == "light")

@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Falha na instalação do Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Não foi possível iniciar a cópia instalada do Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Fechar a janela?</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>O agendamento continua ativo.</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Fechar, mantém agendamento</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Voltar</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Não perguntar novamente</value></data>
 </root>

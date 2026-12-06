@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>关闭窗口？</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>计划会继续执行。</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>关闭，保留计划</value></data>
   <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
 </root>

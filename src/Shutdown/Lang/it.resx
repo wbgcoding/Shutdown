@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installazione di Shutdown non riuscita.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Impossibile avviare la copia installata di Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Chiudere la finestra?</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>La pianificazione resta attiva.</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Chiudi, resta pianificato</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Non chiedere più</value></data>
 </root>

@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>No se pudo instalar Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>No se pudo iniciar la copia instalada de Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>¿Cerrar la ventana?</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>Tu programación sigue activa.</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Cerrar, sigue programado</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Volver</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>No volver a preguntar</value></data>
 </root>

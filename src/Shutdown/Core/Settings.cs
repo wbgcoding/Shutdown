@@ -40,6 +40,10 @@ namespace Shutdown.Core
         /// <summary>Asks before the window closes while a schedule is pending; off once "Don't ask again" was chosen.</summary>
         [DataMember(Order = 14)] public bool ConfirmClose { get; set; } = true;
 
+        /// <summary>What a close without the question does to a pending schedule: cancel it (true) or leave it (false).
+        /// Set by the exit chosen together with "Don't ask again".</summary>
+        [DataMember(Order = 15)] public bool CloseCancelsPlan { get; set; }
+
         /// <summary>Forgets the stored schedule; true when there was one to forget.</summary>
         public bool ClearPending()
         {
@@ -55,7 +59,7 @@ namespace Shutdown.Core
         {
             Version = CurrentVersion; Theme = "system"; _language = "system";
             Action = nameof(PowerAction.Shutdown); Mode = nameof(TimeMode.Countdown);
-            Hours = 1; Minutes = 0; ConfirmClose = true;
+            Hours = 1; Minutes = 0; ConfirmClose = true; CloseCancelsPlan = false;
         }
     }
 

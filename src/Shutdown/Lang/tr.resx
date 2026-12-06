@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Pencere kapatılsın mı?</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>Planın çalışmaya devam eder.</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Kapat, plan kalsın</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Geri</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Bir daha sorma</value></data>
 </root>

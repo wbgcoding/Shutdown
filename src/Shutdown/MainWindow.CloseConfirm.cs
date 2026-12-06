@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -7,7 +8,7 @@ namespace Shutdown
 {
     /// <summary>
     /// Asks before the window closes while a schedule is pending: the schedule keeps running without the window, which
-    /// a stray click on close would otherwise hide. Keep exits, cancel stops the schedule and exits, back stays.
+    /// a stray click on close would otherwise hide. Keep exits, cancel stops the schedule and exits, X (or Esc) stays.
     /// </summary>
     public partial class MainWindow
     {
@@ -17,13 +18,27 @@ namespace Shutdown
 
         internal bool IsCloseConfirmOpen => CloseConfirm.Visibility == Visibility.Visible;
 
-        /// <summary>True when the close has to wait for an answer; the dialog is then shown.</summary>
+        bool IsHiddenOrMinimized => !IsVisible || IsInTray || WindowState == WindowState.Minimized;
+
+        /// <summary>
+        /// True when the window has to stay: the question is shown, or the remembered "cancel" failed and its error
+        /// is shown. Without the question the exit chosen with "Don't ask again" applies.
+        /// </summary>
         bool AskBeforeClose()
         {
-            if (_closeAnswered || _pending == null || !_settings.ConfirmClose) return false;
+            if (_closeAnswered || _pending == null) return false;
+            if (!_settings.ConfirmClose)
+            {
+                if (!_settings.CloseCancelsPlan) return false;
+                AbortSchedule();
+                if (_msgKey != AbortFailedKey) return false;
+                // A part that may still run stays on its card with the error and Retry; the window must not go.
+                if (IsHiddenOrMinimized) Dispatcher.BeginInvoke(new Action(BringToFront));
+                return true;
+            }
             if (IsCloseConfirmOpen) CloseKeepButton.Focus();
             // Closing from the tray menu: the question needs a visible window, which cannot be shown while it closes.
-            else if (!IsVisible || IsInTray || WindowState == WindowState.Minimized)
+            else if (IsHiddenOrMinimized)
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (_pending == null || IsCloseConfirmOpen) return;
@@ -70,6 +85,10 @@ namespace Shutdown
             CloseIcon.Text = ActionIcon(_pending.Action);
             CloseTitle.Text = PendingTitle.Text;
             CloseWhen.Text = PendingWhen.Text;
+            // The countdown runs on here as on the card behind.
+            CloseClock.Text = PendingClock.Text;
+            CloseClock.Foreground = PendingClock.Foreground;
+            AutomationProperties.SetName(CloseClock, AutomationProperties.GetName(PendingClock));
         }
 
         void HideCloseConfirm()
@@ -89,13 +108,18 @@ namespace Shutdown
             Close();
         }
 
-        void CloseAnswered()
+        // "Don't ask again" makes the chosen exit the one every later close takes.
+        void CloseAnswered(bool cancelsPlan)
         {
-            if (CloseDontAsk.IsChecked == true) _settings.ConfirmClose = false;
+            if (CloseDontAsk.IsChecked == true)
+            {
+                _settings.ConfirmClose = false;
+                _settings.CloseCancelsPlan = cancelsPlan;
+            }
             CloseWithoutAsking();
         }
 
-        void OnCloseKeep(object sender, RoutedEventArgs e) => CloseAnswered();
+        void OnCloseKeep(object sender, RoutedEventArgs e) => CloseAnswered(false);
 
         void OnCloseCancelPlan(object sender, RoutedEventArgs e)
         {
@@ -103,7 +127,7 @@ namespace Shutdown
             AbortSchedule();
             // A part that may still run stays on its card with the error and Retry; the window must not go.
             if (_msgKey == AbortFailedKey) return;
-            CloseAnswered();
+            CloseAnswered(true);
         }
 
         void OnCloseBack(object sender, RoutedEventArgs e) => HideCloseConfirm();

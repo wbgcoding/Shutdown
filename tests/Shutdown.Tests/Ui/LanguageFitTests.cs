@@ -320,18 +320,17 @@ namespace Shutdown.Tests
             w.CloseConfirm.Visibility = Visibility.Visible;
             w.CloseTitle.Text = Loc.I["PendingSleep"];
             w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I["Tomorrow"], "12:48");
+            w.CloseClock.Text = "23:59:59";
             LayOut(w);
             w.FitCloseButtons();
             LayOut(w);
 
-            if (language == "en" || language == "de")
-                Assert.Equal(0, Grid.GetRow(w.CloseCancelPlanButton));
-            foreach (var button in new[] { w.CloseKeepButton, w.CloseCancelPlanButton })
-                Assert.True(OnOneLine(Assert.IsType<TextBlock>(button.Content)),
-                    $"[{language}] {button.Name} wraps at {button.ActualWidth:F1} px.");
-            var row = Assert.IsType<DockPanel>(w.CloseBackButton.Parent);
-            double need = NaturalWidth(w.CloseDontAsk) + w.CloseDontAsk.Margin.Right + NaturalWidth(w.CloseBackButton);
-            Assert.True(need <= row.ActualWidth, $"[{language}] the box and Back need {need:F1} px, the row has {row.ActualWidth:F1} px.");
+            var cancelText = ((Panel)w.CloseCancelPlanButton.Content).Children.OfType<TextBlock>().Single();
+            foreach (var label in new[] { Assert.IsType<TextBlock>(w.CloseKeepButton.Content), cancelText })
+                Assert.True(OnOneLine(label), $"[{language}] \"{label.Text}\" wraps at {label.ActualWidth:F1} px.");
+            var panel = (FrameworkElement)w.CloseDontAsk.Parent;
+            Assert.True(NaturalWidth(w.CloseDontAsk) <= panel.ActualWidth, $"[{language}] the box is wider than the dialog.");
+            Assert.True(w.CloseClock.ActualWidth > 0, $"[{language}] the countdown has no room.");
         });
     }
 }

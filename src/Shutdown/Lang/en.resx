@@ -119,7 +119,7 @@
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Close the window?</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>Your schedule keeps running.</value></data>
+  <data name="CloseKeepPlan" xml:space="preserve"><value>Close, keep schedule</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Back</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Don't ask again</value></data>
 </root>
