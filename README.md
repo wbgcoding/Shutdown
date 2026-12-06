@@ -32,7 +32,7 @@
 Choose an installer or a portable copy from the [latest release](../../releases/latest).
 
 - Run `Shutdown-Setup-<version>.exe` to **install for your Windows account or all users**. Setup creates a Start menu shortcut, and its last page offers a desktop shortcut and starting Shutdown. Setup follows the Windows display language; pass `/LANG=<code>` with `en`, `de`, `es`, `pt`, `it`, `nl`, `pl`, `tr`, `ja` or `zh` to override it.
-- Put the **portable executable** in any folder and run it directly: `Shutdown.exe` for most PCs, `Shutdown-arm64.exe` for Windows on ARM. You can also choose **Portable installation** in Setup to copy `Shutdown.exe` to a folder of your choice.
+- Put the **portable executable** `Shutdown.exe` in any folder and run it directly. You can also choose **Portable installation** in Setup to copy `Shutdown.exe` to a folder of your choice.
 
 Requires Windows 10 (version 1903 or newer) or Windows 11. The .NET Framework 4.8 it needs is already part of Windows.
 
@@ -85,7 +85,7 @@ build.bat
 
 This builds `dist\Shutdown.exe` without starting it. Set `NOPAUSE=1` to never wait for a key on errors. A second run with nothing changed reports "up to date" and builds nothing; `build.bat --force` or `FORCE=1` rebuilds.
 
-`release.bat` uses Inno Setup 6 to build `Shutdown-Setup-<version>.exe`. It writes the installer, the portable exe (`Shutdown.exe` and `Shutdown-arm64.exe`) and `SHA256SUMS.txt` to `dist\release`.
+`release.bat` uses Inno Setup 6 to build `Shutdown-Setup-<version>.exe`. It writes the installer, portable exe and `SHA256SUMS.txt` to `dist\release`.
 
 Run the tests:
 
