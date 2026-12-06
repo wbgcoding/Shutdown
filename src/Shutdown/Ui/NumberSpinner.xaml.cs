@@ -173,17 +173,17 @@ namespace Shutdown.Ui
             }
         }
 
-        /// <summary>
-        /// The old number slides out under one arrow while the new one slides in from under the other, like a
-        /// counter wheel. A step during a roll carries on from where the number is: the one on its way in turns
-        /// around and leaves from there, so fast repeats run as one fluid motion.
-        /// </summary>
         /// <summary>The leaving number of the latest roll.</summary>
         internal Glyph Ghost => (_ghostTurn & 1) == 0 ? GhostB : GhostA;
 
         /// <summary>Both leaving numbers are gone.</summary>
         internal bool GhostsHidden => GhostA.Opacity == 0 && GhostB.Opacity == 0;
 
+        /// <summary>
+        /// The old number slides out under one arrow while the new one slides in from under the other, like a
+        /// counter wheel. A step during a roll carries on from where the number is: the one on its way in turns
+        /// around and leaves from there, so fast repeats run as one fluid motion.
+        /// </summary>
         void Roll(string before, int direction)
         {
             if (!Motion.On(this) || !(Box.Template?.FindName("PART_ContentHost", Box) is FrameworkElement text)) return;

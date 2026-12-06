@@ -35,15 +35,17 @@ namespace Shutdown
                 Dispatcher.BeginInvoke(new Action(CancelPlanAndClose));
                 return true;
             }
-            if (IsCloseConfirmOpen) CloseKeepButton.Focus();
             // Closing from the tray menu: the question needs a visible window, which cannot be shown while it closes.
-            else if (IsHiddenOrMinimized)
+            // A question left open when the window went to the tray comes back with it.
+            if (IsHiddenOrMinimized)
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (_pending == null || IsCloseConfirmOpen) return;
+                    if (_pending == null) return;
                     BringToFront();
-                    ShowCloseConfirm();
+                    if (IsCloseConfirmOpen) CloseKeepButton.Focus();
+                    else ShowCloseConfirm();
                 }));
+            else if (IsCloseConfirmOpen) CloseKeepButton.Focus();
             else ShowCloseConfirm();
             return true;
         }

@@ -305,5 +305,25 @@ namespace Shutdown.Tests
             Assert.False(w.IsInTray);
             Assert.True(w.IsCloseConfirmOpen);
         });
+
+        [Fact]
+        public void Exit_from_the_tray_brings_back_a_question_left_open() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            var tray = new FakeTray();
+            w.CreateTrayIcon = tray.Create;
+            w.Close();
+            Assert.True(w.IsCloseConfirmOpen);
+            w.WindowState = WindowState.Minimized;
+            Assert.True(w.IsInTray);
+
+            ClickTrayItem(tray.CreateMenu(), "TrayExit");
+            FlushDispatcher();
+            Assert.False(closed[0]);
+            Assert.True(w.IsVisible);
+            Assert.False(w.IsInTray);
+            Assert.True(w.IsCloseConfirmOpen);
+            Assert.True(w.CloseKeepButton.IsKeyboardFocused);
+        });
     }
 }

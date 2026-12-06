@@ -340,7 +340,7 @@
                   AutomationProperties.Name="{Binding [CloseKeepPlan], Source={x:Static core:Loc.I}}">
             <TextBlock Text="{Binding [CloseKeepPlan], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
           </Button>
-          <!-- Same look as Cancel on the pending card, with the close in its label. -->
+          <!-- The X of Cancel on the pending card, as a regular button beside the accent one. -->
           <Button x:Name="CloseCancelPlanButton" Grid.Column="2" Click="OnCloseCancelPlan" MinHeight="32"
                   AutomationProperties.AutomationId="CloseCancelPlan"
                   AutomationProperties.Name="{Binding [CloseCancelPlan], Source={x:Static core:Loc.I}}">
