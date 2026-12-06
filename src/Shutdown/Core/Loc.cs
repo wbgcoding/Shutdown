@@ -121,10 +121,25 @@ namespace Shutdown.Core
         public string Clock(TimeSpan t)
         {
             if (t < TimeSpan.Zero) t = TimeSpan.Zero;
-            string hms = t.Days > 0
+            string hms = ClockTime(t);
+            return t.Days > 0 ? F(t.Days == 1 ? "ClockDay" : "ClockDays", t.Days, hms) : hms;
+        }
+
+        /// <summary>The hours, minutes and seconds of <see cref="Clock"/>, two-digit hours once days lead.</summary>
+        public string ClockTime(TimeSpan t)
+        {
+            if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+            return t.Days > 0
                 ? string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}:{2:00}", t.Hours, t.Minutes, t.Seconds)
                 : string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}", t.Hours, t.Minutes, t.Seconds);
-            return t.Days > 0 ? F(t.Days == 1 ? "ClockDay" : "ClockDays", t.Days, hms) : hms;
+        }
+
+        /// <summary>The day part of <see cref="Clock"/> on its own ("2 Tage"), or null under one day.</summary>
+        public string ClockDayCount(TimeSpan t)
+        {
+            if (t.Days <= 0) return null;
+            // Every language puts the time last ("{0} d {1}"), so the day part is the text before it.
+            return F(t.Days == 1 ? "ClockDay" : "ClockDays", t.Days, "").TrimEnd();
         }
 
         // Day names follow the app language; date and time layout follow the regional format, as in Windows.

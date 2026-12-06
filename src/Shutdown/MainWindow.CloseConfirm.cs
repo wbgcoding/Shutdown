@@ -68,7 +68,7 @@ namespace Shutdown
         {
             _focusBeforeConfirm = Keyboard.FocusedElement;
             CloseDontAsk.IsChecked = false;
-            CloseClock.MinWidth = 0;
+            CloseClockBox.MinWidth = 0;
             RefreshCloseConfirm();
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
@@ -102,15 +102,26 @@ namespace Shutdown
             // The action alone: "Hibernate scheduled" beside a running clock wrapped back and forth as the digits changed.
             CloseTitle.Text = Core.Loc.I["Act" + _pending.Action];
             CloseWhen.Text = PendingWhen.Text;
-            // The countdown runs on here as on the card behind.
-            CloseClock.Text = PendingClock.Text;
+            // The countdown runs on here as on the card behind, with the days on a line of their own above the time,
+            // so the row stays two lines high; under one day the time alone gets the bigger size.
+            TimeSpan left = _pending.Due - Uptime();
+            string days = Core.Loc.I.ClockDayCount(left);
+            CloseDays.Text = days ?? "";
+            CloseDays.Visibility = days == null ? Visibility.Collapsed : Visibility.Visible;
+            CloseClock.Text = Core.Loc.I.ClockTime(left);
+            CloseClock.FontSize = days == null ? CloseClockSizeAlone : CloseClockSizeUnderDays;
+            CloseClock.LineHeight = Math.Round(CloseClock.FontSize * 1.15);
             CloseClock.Foreground = PendingClock.Foreground;
+            CloseDays.Foreground = PendingClock.Foreground;
+            AutomationProperties.SetName(CloseClockBox, AutomationProperties.GetName(PendingClock));
             AutomationProperties.SetName(CloseClock, AutomationProperties.GetName(PendingClock));
             // The clock column only grows while the question is open, so the text beside it never re-wraps per tick.
             // DesiredSize holds the margin too; MinWidth does not.
-            double text = NaturalWidth(CloseClock) - CloseClock.Margin.Left - CloseClock.Margin.Right;
-            CloseClock.MinWidth = Math.Max(CloseClock.MinWidth, text);
+            double text = NaturalWidth(CloseClockBox) - CloseClockBox.Margin.Left - CloseClockBox.Margin.Right;
+            CloseClockBox.MinWidth = Math.Max(CloseClockBox.MinWidth, text);
         }
+
+        const double CloseClockSizeAlone = 22, CloseClockSizeUnderDays = 16;
 
         void HideCloseConfirm()
         {

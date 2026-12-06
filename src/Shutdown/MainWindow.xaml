@@ -315,10 +315,19 @@
               <TextBlock x:Name="CloseWhen" FontSize="12" Foreground="{DynamicResource TextSub}" TextWrapping="Wrap"
                          AutomationProperties.AutomationId="CloseWhen"/>
             </StackPanel>
-            <TextBlock x:Name="CloseClock" Grid.Column="2" FontFamily="{StaticResource DisplayFont}" FontSize="18"
-                       Typography.NumeralAlignment="Tabular"
-                       FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
-                       AutomationProperties.AutomationId="CloseClock"/>
+            <!-- Days above the time, so the row stays as tall as the two lines beside it (RefreshCloseConfirm sizes both). -->
+            <StackPanel x:Name="CloseClockBox" Grid.Column="2" VerticalAlignment="Center" Margin="10,0,0,0">
+              <!-- Block line heights: the display font's own line box would make the pair taller than the title
+                   and date beside it. -->
+              <TextBlock x:Name="CloseDays" FontFamily="{StaticResource DisplayFont}" FontSize="13" FontWeight="SemiBold"
+                         LineStackingStrategy="BlockLineHeight" LineHeight="15"
+                         HorizontalAlignment="Right" Visibility="Collapsed"
+                         AutomationProperties.AutomationId="CloseDays"/>
+              <TextBlock x:Name="CloseClock" FontFamily="{StaticResource DisplayFont}" FontSize="22"
+                         LineStackingStrategy="BlockLineHeight"
+                         Typography.NumeralAlignment="Tabular" FontWeight="SemiBold" HorizontalAlignment="Right"
+                         AutomationProperties.AutomationId="CloseClock"/>
+            </StackPanel>
           </Grid>
         </Border>
         <CheckBox x:Name="CloseDontAsk" Margin="0,0,0,10" HorizontalAlignment="Left"

@@ -731,6 +731,10 @@ namespace Shutdown.Tests
             {
                 Assert.Equal("1 Tag 02:00:00", Loc.I.Clock(TimeSpan.FromHours(26)));
                 Assert.Equal("2 Tage 00:00:00", Loc.I.Clock(TimeSpan.FromDays(2)));
+                Assert.Equal("1 Tag", Loc.I.ClockDayCount(TimeSpan.FromHours(26)));
+                Assert.Equal("02:00:00", Loc.I.ClockTime(TimeSpan.FromHours(26)));
+                Assert.Null(Loc.I.ClockDayCount(TimeSpan.FromHours(23)));
+                Assert.Equal("23:00:00", Loc.I.ClockTime(TimeSpan.FromHours(23)));
                 Assert.Equal("in 1 Tag 3 Std.", Loc.I.F("SummaryIn", Loc.I.Span(TimeSpan.FromHours(27))));
                 Assert.Equal("in 2 Tagen", Loc.I.F("SummaryIn", Loc.I.Span(TimeSpan.FromDays(2))));
             }

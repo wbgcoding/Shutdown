@@ -13,11 +13,12 @@ namespace Shutdown.Tests
     {
         bool _askOnClose;
 
-        MainWindow ScheduledAndShown(out bool[] closed)
+        MainWindow ScheduledAndShown(out bool[] closed, int hours = -1)
         {
             _askOnClose = true;
             var w = Make();
             ShowOffScreen(w);
+            if (hours >= 0) w.DurHours.Value = hours;
             Click(w.StartButton);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
             var flag = new bool[1];
@@ -39,6 +40,7 @@ namespace Shutdown.Tests
             Assert.Equal(w.PendingWhen.Text, w.CloseWhen.Text);
             Assert.Equal(w.StartIcon.Text, w.CloseIcon.Text);
             Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
+            Assert.Equal(Visibility.Collapsed, w.CloseDays.Visibility);
             Assert.False(w.MainContent.IsEnabled);
             Assert.True(w.CloseKeepButton.IsKeyboardFocused);
             Assert.Empty(_runner.Calls);
@@ -144,8 +146,55 @@ namespace Shutdown.Tests
 
             Assert.NotEqual(before, w.CloseClock.Text);
             Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
+            Assert.Equal(AutomationProperties.GetName(w.PendingClock), AutomationProperties.GetName(w.CloseClockBox));
             Assert.Equal(w.PendingClock.Foreground, w.CloseClock.Foreground);
         });
+
+        [Fact]
+        public void Days_sit_above_the_time_so_the_row_stays_two_lines_high() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _, hours: 50);
+            // German: the longest day word and date line.
+            Loc.I.Apply("de");
+            try
+            {
+                w.OnTick();
+                w.Close();
+                w.UpdateLayout();
+
+                Assert.Equal(Visibility.Visible, w.CloseDays.Visibility);
+                Assert.Equal("2 Tage", w.CloseDays.Text);
+                Assert.Matches(@"^\d\d:\d\d:\d\d$", w.CloseClock.Text);
+                Assert.Equal(w.PendingClock.Text, w.CloseDays.Text + " " + w.CloseClock.Text);
+                Assert.Equal(w.PendingClock.Foreground, w.CloseDays.Foreground);
+                // Both lines together are no taller than the title and date beside them.
+                var text = (FrameworkElement)w.CloseTitle.Parent;
+                Assert.True(OnOneLine(w.CloseTitle), $"\"{w.CloseTitle.Text}\" wraps beside the countdown.");
+                Assert.True(OnOneLine(w.CloseWhen), $"\"{w.CloseWhen.Text}\" wraps beside the countdown.");
+                Assert.True(w.CloseClockBox.ActualHeight <= text.ActualHeight + 1,
+                    $"{w.CloseClockBox.ActualHeight:F1} > {text.ActualHeight:F1}");
+                double underDays = w.CloseClock.FontSize;
+
+                // Under a day the time stands alone and gets bigger.
+                _now = _now.AddHours(27);
+                w.OnTick();
+                w.UpdateLayout();
+                Assert.Equal(Visibility.Collapsed, w.CloseDays.Visibility);
+                Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
+                Assert.True(w.CloseClock.FontSize > underDays, $"{w.CloseClock.FontSize} <= {underDays}");
+                Assert.True(w.CloseClockBox.ActualHeight <= text.ActualHeight + 1,
+                    $"{w.CloseClockBox.ActualHeight:F1} > {text.ActualHeight:F1}");
+            }
+            finally { Loc.I.Apply("en"); }
+        });
+
+        /// <summary>True when the text block is laid out on a single line (its wrapped height equals one line).</summary>
+        static bool OnOneLine(TextBlock block)
+        {
+            double laidOut = block.ActualHeight;
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return laidOut <= block.DesiredSize.Height + 0.5;
+        }
 
         [Fact]
         public void The_countdown_column_never_shrinks_while_the_question_is_open() => Sta.Run(() =>

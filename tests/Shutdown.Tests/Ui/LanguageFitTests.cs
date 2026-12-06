@@ -271,6 +271,32 @@ namespace Shutdown.Tests
 
         [Theory]
         [MemberData(nameof(AllLanguages))]
+        public void The_title_shows_a_countdown_of_days_whole_in_a_smaller_size(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
+            {
+                act.IsChecked = true;
+                // 6 days 23:59: the widest countdown before the day count gets a second digit.
+                w.DurHours.Value = 167;
+                w.DurMinutes.Value = 59;
+                if (w.PendingCard.Visibility == Visibility.Visible) Click(w.AbortButton);
+                Click(w.StartButton);
+                LayOut(w);
+
+                var title = w.TitleBar.Children.OfType<TitleGlyph>().Single();
+                double need = NaturalWidth(new TextBlock
+                {
+                    Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight,
+                });
+                Assert.True(need <= title.ActualWidth + 0.5,
+                    $"[{language}] the title \"{title.Text}\" needs {need:F1} px at {title.FontSize}, the title bar has {title.ActualWidth:F1} px.");
+                Assert.True(title.FontSize >= TitleGlyph.MinFontSize, $"[{language}] {title.FontSize}");
+            }
+        });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
         public void Message_buttons_fit_their_panel(string language) => Sta.Run(() =>
         {
             var w = Make(language);
@@ -319,8 +345,14 @@ namespace Shutdown.Tests
             var w = Make(language);
             w.CloseConfirm.Visibility = Visibility.Visible;
             w.CloseTitle.Text = Loc.I["ActSleep"];
-            w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I["Tomorrow"], "12:48");
-            w.CloseClock.Text = Loc.I.Clock(new TimeSpan(6, 23, 59, 59));
+            // A date further out than tomorrow, as a schedule days ahead shows it.
+            var target = new System.DateTime(2026, 12, 8, 17, 40, 0);
+            w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I.DateText(target), Loc.I.TimeText(target));
+            var longest = new TimeSpan(6, 23, 59, 59);
+            w.CloseDays.Text = Loc.I.ClockDayCount(longest);
+            w.CloseDays.Visibility = Visibility.Visible;
+            w.CloseClock.Text = Loc.I.ClockTime(longest);
+            w.CloseClock.FontSize = 16;
             LayOut(w);
             w.FitCloseButtons();
             LayOut(w);
@@ -329,6 +361,7 @@ namespace Shutdown.Tests
             foreach (var label in new[] { Assert.IsType<TextBlock>(w.CloseKeepButton.Content), cancelText })
                 Assert.True(OnOneLine(label), $"[{language}] \"{label.Text}\" wraps at {label.ActualWidth:F1} px.");
             Assert.True(OnOneLine(w.CloseTitle), $"[{language}] \"{w.CloseTitle.Text}\" wraps beside the countdown.");
+            Assert.True(OnOneLine(w.CloseWhen), $"[{language}] \"{w.CloseWhen.Text}\" wraps beside the countdown.");
             var panel = (FrameworkElement)w.CloseDontAsk.Parent;
             Assert.True(NaturalWidth(w.CloseDontAsk) <= panel.ActualWidth, $"[{language}] the box is wider than the dialog.");
             Assert.True(w.CloseClock.ActualWidth > 0, $"[{language}] the countdown has no room.");
