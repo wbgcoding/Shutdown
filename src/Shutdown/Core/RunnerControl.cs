@@ -75,13 +75,8 @@ namespace Shutdown.Core
             if (BlockedForTests) throw new InvalidOperationException("The runner is blocked in tests.");
             try
             {
-                var psi = new ProcessStartInfo(Assembly.GetEntryAssembly().Location, RunnerChannel.Argument)
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System),
-                };
-                using (var process = Process.Start(psi))
+                using (var process = RunnerProcess.Start(Assembly.GetEntryAssembly().Location,
+                    Environment.GetFolderPath(Environment.SpecialFolder.System)))
                 {
                     // The runner has taken its lock once it is waiting for the target; the window can then close at any time.
                     var giveUp = DateTime.UtcNow + StartTimeout;

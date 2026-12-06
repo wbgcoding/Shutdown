@@ -97,7 +97,9 @@ try {
     $installedExe = "$env:LOCALAPPDATA\Programs\Shutdown\Shutdown.exe"
     if ((Get-FileHash -LiteralPath $installedExe).Hash -ne
         (Get-FileHash -LiteralPath (Join-Path $dist 'Shutdown.exe')).Hash) { throw $failure }
-    Start-Process -FilePath $installedExe
+    # Through Explorer, as a start from the Start menu: a process started from here belongs to the job of whatever
+    # ran this script, and a closing terminal or script host would end the window and its background process with it.
+    Start-Process -FilePath "$env:SystemRoot\explorer.exe" -ArgumentList "`"$installedExe`""
     exit 0
 }
 catch {
