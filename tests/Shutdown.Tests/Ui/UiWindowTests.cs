@@ -882,6 +882,34 @@ namespace Shutdown.Tests
             Assert.True(Math.Abs(capitals - logoCentre) <= 0.5, $"Capitals centre {capitals:F2}, logo centre {logoCentre:F2}.");
         });
 
+        [Theory]
+        [InlineData("en")]
+        [InlineData("de")]
+        public void The_cancel_x_sits_level_with_the_capitals_of_its_label(string language) => Sta.Run(() =>
+        {
+            var w = Make();
+            Loc.I.Apply(language);
+            Click(w.StartButton);
+            // The close question's cancel button has the same row; shown here only to be laid out.
+            w.CloseConfirm.Visibility = Visibility.Visible;
+            LayOut(w);
+
+            foreach (var button in new[] { w.AbortButton, w.CloseCancelPlanButton })
+            {
+                var row = (StackPanel)button.Content;
+                var icon = row.Children.OfType<IconGlyph>().Single();
+                var label = row.Children.OfType<TextBlock>().Single();
+                Assert.True(new Typeface(label.FontFamily, label.FontStyle, label.FontWeight, label.FontStretch)
+                    .TryGetGlyphTypeface(out var glyphs));
+                double capitals = label.TranslatePoint(new Point(), row).Y +
+                    (label.FontFamily.Baseline - glyphs.CapsHeight / 2) * label.FontSize;
+                var ink = icon.TransformToVisual(row).TransformBounds(icon.InkBounds);
+                double x = ink.Top + ink.Height / 2;
+                Assert.True(Math.Abs(capitals - x) <= 0.5,
+                    $"{AutomationProperties.GetAutomationId(button)}: capitals centre {capitals:F2}, X centre {x:F2}.");
+            }
+        });
+
         [Fact]
         public void The_date_label_follows_the_language() => Sta.Run(() =>
         {
