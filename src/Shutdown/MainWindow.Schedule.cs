@@ -151,7 +151,8 @@ namespace Shutdown
             // The saved schedule is what counts; its runner only carries it out. A runner that ended while the
             // schedule is still saved (ended from outside, replaced by an update) is simply started again.
             bool appTimed = Schedule.IsAppTimed(stored.Action);
-            if (appTimed && !_control.IsAlive() && !ReviveRunner(stored.Action))
+            if (appTimed && !_control.IsAlive() &&
+                (!StoredSchedule.BootVerified(settings, BootMarker) || !ReviveRunner(stored.Action)))
             {
                 Log.Write("pending " + stored.Action + " dropped: no runner");
                 _restoreFailed = true;

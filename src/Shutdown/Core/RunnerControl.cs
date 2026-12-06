@@ -64,8 +64,9 @@ namespace Shutdown.Core
             }
             catch (Exception ex)
             {
+                // Unknown counts as alive: a cancel then makes sure, and no second runner starts beside it.
                 Log.Write("runner lock not readable", ex);
-                return false;
+                return true;
             }
         }
 

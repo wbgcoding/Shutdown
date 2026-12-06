@@ -1297,6 +1297,19 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Command_abort_without_a_card_still_stops_a_lost_timer_and_runner() => Sta.Run(() =>
+        {
+            var w = Make();
+            _runner.TimerPending = true;
+            _control.Alive = true;
+            w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
+
+            Assert.False(_runner.TimerPending);
+            Assert.False(_control.Alive);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+        });
+
+        [Fact]
         public void Command_abort_calls_the_runner_and_clears_pending() => Sta.Run(() =>
         {
             var w = Make(new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker });
@@ -1307,12 +1320,12 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Command_abort_without_pending_shows_info_without_calling_the_runner() => Sta.Run(() =>
+        public void Command_abort_without_pending_checks_windows_and_says_nothing_is_scheduled() => Sta.Run(() =>
         {
             var w = Make();
             w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
 
-            Assert.Empty(_runner.Calls);
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
             Assert.Equal(Visibility.Visible, w.MessageCard.Visibility);
             Assert.Equal(Visibility.Collapsed, w.CopyButton.Visibility);
             Assert.Equal("Nothing is scheduled.", w.MessageText.Text);
@@ -1688,13 +1701,15 @@ namespace Shutdown.Tests
             // The runner would ignore the signal while the file still holds its schedule, so its process is ended.
             Assert.Equal(1, _control.Ends);
             Assert.False(_control.Alive);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            // Still saved, the schedule would come back with the next window: the card says so until a retry works.
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
             Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
             Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
 
             Click(w.RetryButton);
             Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Null(_store.Load().PendingAction);
         });
 

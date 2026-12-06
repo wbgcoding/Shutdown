@@ -14,8 +14,7 @@ namespace Shutdown
             }
             if (command.Abort)
             {
-                if (_pending == null) ShowInfo("NothingScheduled");
-                else OnAbort(this, null);
+                AbortFromCommand();
                 return;
             }
 

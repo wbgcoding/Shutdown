@@ -539,6 +539,18 @@ namespace Shutdown.Tests
             Assert.Equal(action, s.PendingAction);
         });
 
+        [Theory]
+        [InlineData("unknown", "boot:7")]
+        [InlineData("boot:7", null)]
+        public void A_stored_app_timed_schedule_of_an_unverified_boot_gets_no_new_runner(string saved, string now) => Sta.Run(() =>
+        {
+            _marker = now;
+            var s = new Settings { PendingAction = "Hibernate", PendingDue = Due(30), PendingBoot = saved };
+            var w = Make(s);
+            Assert.Equal(0, _control.Starts);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+        });
+
         // ---- texts and controls per state ----
 
         [Theory]

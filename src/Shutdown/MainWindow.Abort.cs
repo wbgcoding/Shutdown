@@ -23,15 +23,27 @@ namespace Shutdown
         void OnRetryAbort(object sender, RoutedEventArgs e) => AbortSchedule();
 
         /// <summary>
+        /// Cancel from the command line or the taskbar: runs even without a card, since a timer the window lost track
+        /// of must stop too. Says so when nothing was scheduled at all.
+        /// </summary>
+        void AbortFromCommand()
+        {
+            if (!AbortSchedule()) ShowInfo("NothingScheduled");
+        }
+
+        /// <summary>
         /// Cancels whatever this app may have scheduled: the Windows timer and the background runner, both every time,
         /// so no hidden timer survives a schedule the window lost track of. Each part is checked afterwards; anything
         /// that may still run keeps its card and shows an error with the failed step, its code and a retry.
         /// Success needs no message: the pending card disappearing says it.
+        /// Returns false only when nothing was scheduled: no card, no Windows timer and no runner.
         /// </summary>
-        void AbortSchedule()
+        bool AbortSchedule()
         {
             HideMessage();
             var was = _pending;
+            // A schedule that never reached the settings file cannot come back from it.
+            bool wasInFile = !_pendingUnsaved;
             ClearPending(persist: false);
             // The runner ignores a cancel signal while its schedule is still saved, so the settings go first.
             bool saved = PersistRetry();
@@ -40,15 +52,17 @@ namespace Shutdown
             var failed = new List<string>();
             // Still saved, the schedule would come back with the next window, which restarts its runner.
             if (!saved) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
-            bool timerStopped = StopWindowsTimer(out string timerDetail);
+            bool timerStopped = StopWindowsTimer(out string timerDetail, out bool timerFound);
             if (!timerStopped) failed.Add(timerDetail);
+            bool runnerFound = _control.IsAlive();
             bool runnerStopped = StopRunnerFully(saved, out string runnerDetail);
             if (!runnerStopped) failed.Add(runnerDetail);
 
             if (failed.Count > 0)
             {
-                // The part that may still run keeps its card, so it stays visible and can be cancelled again.
-                if (was != null && (was.AppTimed ? !runnerStopped : !timerStopped))
+                // The part that may still run keeps its card, so it stays visible and can be cancelled again. A
+                // schedule the settings still hold counts as running: the next window would carry it on.
+                if (was != null && ((!saved && wasInFile) || (was.AppTimed ? !runnerStopped : !timerStopped)))
                 {
                     _pending = was;
                     StoredSchedule.Store(_settings, was.Action, was.Due, BootMarker());
@@ -59,6 +73,7 @@ namespace Shutdown
                 ShowError(AbortFailedKey, detail, true);
             }
             UpdateUi();
+            return was != null || timerFound || runnerFound || failed.Count > 0;
         }
 
         /// <summary>Saves the settings, trying again briefly when the file is busy (a virus scanner, a backup).</summary>
@@ -74,11 +89,12 @@ namespace Shutdown
 
         /// <summary>
         /// Stops a pending Windows timer and checks that none is left: shutdown.exe first, the API when that fails.
-        /// True once Windows reports that nothing is pending.
+        /// True once Windows reports that nothing is pending; found: a timer was pending at first.
         /// </summary>
-        bool StopWindowsTimer(out string detail)
+        bool StopWindowsTimer(out string detail, out bool found)
         {
             detail = null;
+            found = false;
             string way = null;
             int code = 0;
             for (int round = 0; round < AbortRounds; round++)
@@ -87,11 +103,16 @@ namespace Shutdown
                 bool ran = TryRunQuiet(Schedule.AbortArgs, out code);
                 if (!ran || !AbortSucceeded(code))
                 {
-                    way = "AbortSystemShutdown";
-                    code = AbortByApi(code);
+                    if (_runner is IShutdownAbort)
+                    {
+                        way = "AbortSystemShutdown";
+                        code = AbortByApi(code);
+                    }
+                    else if (!ran) code = RunnerControl.ErrorStillRunning;
                 }
                 if (code == ShutdownRunner.ErrorNoShutdownInProgress) return true;
                 // 0: a timer was stopped; the next round checks that no other one is left.
+                found = true;
             }
             detail = way + ": " + Loc.I.F("ExitCodeFmt", code);
             return false;
@@ -115,7 +136,7 @@ namespace Shutdown
 
         int AbortByApi(int before)
         {
-            if (!(_runner is IShutdownAbort api)) return before;
+            var api = (IShutdownAbort)_runner;
             try
             {
                 int code = api.AbortByApi();
