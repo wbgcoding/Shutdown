@@ -278,7 +278,9 @@
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent}"/>
-                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <!-- No border once filled: a rounded border over a fill of the same colour leaves a thin seam of
+                     the surface behind showing through at the corners (anti-aliasing of both edges). -->
+                <Setter TargetName="Box" Property="BorderThickness" Value="0"/>
                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
               </Trigger>
               <MultiTrigger>
@@ -287,7 +289,6 @@
                   <Condition Property="IsMouseOver" Value="True"/>
                 </MultiTrigger.Conditions>
                 <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentHover}"/>
-                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentHover}"/>
               </MultiTrigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
