@@ -154,6 +154,15 @@ namespace Shutdown.Tests
             w.OnTick();
             w.UpdateLayout();
             Assert.True(w.CloseClock.ActualWidth >= wide, $"{w.CloseClock.ActualWidth:F1} < {wide:F1}");
+            // Nor does it grow tick by tick: same text width, same column.
+            for (int i = 0; i < 10; i++)
+            {
+                _now = _now.AddSeconds(1);
+                w.OnTick();
+            }
+            w.UpdateLayout();
+            Assert.Equal(wide, w.CloseClock.ActualWidth, 1);
+            Assert.True(w.CloseTitle.ActualWidth > w.CloseClock.ActualWidth, "the title column was squeezed");
         });
 
         [Fact]

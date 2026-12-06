@@ -92,7 +92,9 @@ namespace Shutdown
             CloseClock.Foreground = PendingClock.Foreground;
             AutomationProperties.SetName(CloseClock, AutomationProperties.GetName(PendingClock));
             // The clock column only grows while the question is open, so the text beside it never re-wraps per tick.
-            CloseClock.MinWidth = Math.Max(CloseClock.MinWidth, NaturalWidth(CloseClock));
+            // DesiredSize holds the margin too; MinWidth does not.
+            double text = NaturalWidth(CloseClock) - CloseClock.Margin.Left - CloseClock.Margin.Right;
+            CloseClock.MinWidth = Math.Max(CloseClock.MinWidth, text);
         }
 
         void HideCloseConfirm()
