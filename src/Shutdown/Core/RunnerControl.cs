@@ -79,8 +79,9 @@ namespace Shutdown.Core
                     Environment.GetFolderPath(Environment.SpecialFolder.System)))
                 {
                     // The runner has taken its lock once it is waiting for the target; the window can then close at any time.
-                    var giveUp = DateTime.UtcNow + StartTimeout;
-                    while (DateTime.UtcNow < giveUp)
+                    // A stopwatch, so a clock set meanwhile neither ends the wait early nor stretches it.
+                    var waited = System.Diagnostics.Stopwatch.StartNew();
+                    while (waited.Elapsed < StartTimeout)
                     {
                         if (IsAlive()) return true;
                         if (process.WaitForExit(15)) break;

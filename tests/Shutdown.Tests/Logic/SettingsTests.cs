@@ -404,6 +404,48 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void A_settled_load_reads_again_once_a_brief_lock_is_gone()
+        {
+            Store().Save(new Settings { Hours = 5 });
+            var held = new FileStream(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            int opens = 0;
+            try
+            {
+                // The lock goes away before the second read, as when a save or a scanner lets go of the file.
+                var s = SettingsStore.LoadSettled(() => { if (++opens == 2) held.Dispose(); return Store(); }, out var store);
+                Assert.Equal(2, opens);
+                Assert.Equal(5, s.Hours);
+                Assert.True(store.Save(s));
+            }
+            finally { held.Dispose(); }
+        }
+
+        [Fact]
+        public void A_settled_load_of_a_lasting_lock_gives_up_with_defaults_and_keeps_the_file()
+        {
+            Store().Save(new Settings { Hours = 5 });
+            int opens = 0;
+            using (new FileStream(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var s = SettingsStore.LoadSettled(() => { opens++; return Store(); }, out var store, attempts: 3);
+                Assert.Equal(3, opens);
+                Assert.Equal(1, s.Hours);
+                Assert.False(store.Save(s));
+            }
+            Assert.Equal(5, Store().Load().Hours);
+        }
+
+        [Fact]
+        public void A_settled_load_of_a_newer_file_does_not_read_again()
+        {
+            File.WriteAllText(FilePath, "{\"Version\":99}");
+            int opens = 0;
+            SettingsStore.LoadSettled(() => { opens++; return Store(); }, out var store);
+            Assert.Equal(1, opens);
+            Assert.True(store.KeepFile);
+        }
+
+        [Fact]
         public void Two_loads_give_independent_objects()
         {
             Store().Save(new Settings { Hours = 5 });

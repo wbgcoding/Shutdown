@@ -76,6 +76,24 @@ namespace Shutdown.Core
         /// <summary>Always %APPDATA%\Shutdown, never beside the exe.</summary>
         public static SettingsStore Default() => new SettingsStore(Path.Combine(AppPaths.AppData, FileName));
 
+        /// <summary>
+        /// Loads the file, repeating a read that found it locked: a save of another process replaces it, and a virus
+        /// scanner or backup holds it briefly. Settled: a fresh store whose state belongs to the read returned.
+        /// </summary>
+        public static Settings LoadSettled(Func<SettingsStore> open, out SettingsStore settled, int attempts = 6)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                settled = open();
+                var settings = settled.Load();
+                if (!settled.ReadFailed || attempt >= attempts) return settings;
+                System.Threading.Thread.Sleep(100);
+            }
+        }
+
+        /// <summary>The last Load found the file locked or unreadable (not damaged, not from a newer version).</summary>
+        internal bool ReadFailed { get; private set; }
+
         public Settings Load()
         {
             try
@@ -100,6 +118,7 @@ namespace Shutdown.Core
                 // Locked or not readable right now, not damaged: defaults for this run, but never saved over it.
                 Log.Write("settings file not readable, not saving over it", ex);
                 KeepFile = true;
+                ReadFailed = true;
                 return new Settings();
             }
             catch (Exception ex)

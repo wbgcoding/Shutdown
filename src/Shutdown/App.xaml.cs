@@ -64,8 +64,7 @@ namespace Shutdown
             }
 
             trace.Mark("instance");
-            var store = SettingsStore.Default();
-            var settings = store.Load();
+            var settings = SettingsStore.LoadSettled(SettingsStore.Default, out var store);
             trace.Mark("settings");
             // The settings file can override the Windows display language; the jump list titles follow it.
             Loc.I.Apply(settings.Language);
@@ -135,7 +134,8 @@ namespace Shutdown
         {
             var self = BuildId.Current();
             bool takeoverTried = false;
-            var deadline = DateTime.UtcNow + ClaimTimeout;
+            // A stopwatch, so a clock set meanwhile neither ends the wait early nor stretches it.
+            var waited = System.Diagnostics.Stopwatch.StartNew();
             while (!TryOwnMutex(_mutex, TimeSpan.Zero))
             {
                 var running = BuildId.ReadPublished(InfoName, out int runningPid);
@@ -170,7 +170,7 @@ namespace Shutdown
                 }
 
                 // An owner may still be creating its inbox. A build that published without one can still be activated.
-                if (args.Length == 0 || running.HasValue || DateTime.UtcNow >= deadline)
+                if (args.Length == 0 || running.HasValue || waited.Elapsed >= ClaimTimeout)
                 {
                     _activate.Set();
                     if (_ack.WaitOne(AckTimeout))
@@ -181,7 +181,7 @@ namespace Shutdown
                     }
                 }
                 if (TryOwnMutex(_mutex, RetryWait)) break;
-                if (DateTime.UtcNow > deadline)
+                if (waited.Elapsed > ClaimTimeout)
                 {
                     Log.Write("running instance did not answer");
                     return CommandNotDeliveredExitCode;
@@ -244,14 +244,14 @@ namespace Shutdown
             while ((i = WaitHandle.WaitAny(handles)) < 2)
             {
                 bool quit = i == 1;
-                var signalled = DateTime.UtcNow;
+                var signalled = System.Diagnostics.Stopwatch.StartNew();
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (!_owned || !(MainWindow is MainWindow w) || !w.IsLoaded) return;
                     // A newer build takes over unless a schedule exists only in this window (a failed save).
                     // A request that waited about as long as the newer build waits (a busy window) is stale: that build
                     // gives up soon, so closing now could leave no window at all. The margin covers closing the window.
-                    bool stale = DateTime.UtcNow - signalled > ClaimTimeout - CloseMargin;
+                    bool stale = signalled.Elapsed > ClaimTimeout - CloseMargin;
                     if (quit && !stale && w.CloseForNewerBuild()) return;
                     var command = quit ? null : CommandInbox.Take(CommandName, _commands);
                     if (command != null)

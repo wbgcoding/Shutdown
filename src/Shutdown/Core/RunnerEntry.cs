@@ -58,15 +58,7 @@ namespace Shutdown.Core
         }
 
         // The window replaces the file while it saves; a read that hits that moment is repeated.
-        static StoredSchedule LoadSchedule()
-        {
-            for (int attempt = 0; ; attempt++)
-            {
-                var store = SettingsStore.Default();
-                var settings = store.Load();
-                if (!store.KeepFile || attempt >= 5) return StoredSchedule.Read(settings, BootInfo.ReadMarker);
-                Thread.Sleep(100);
-            }
-        }
+        static StoredSchedule LoadSchedule() =>
+            StoredSchedule.Read(SettingsStore.LoadSettled(SettingsStore.Default, out _), BootInfo.ReadMarker);
     }
 }
