@@ -420,7 +420,7 @@ namespace Shutdown.Tests
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             Assert.Equal(Path.Combine(appData, "Shutdown", "Shutdown.settings.json"), store.FilePath);
             Assert.Equal("Shutdown.settings.json", SettingsStore.FileName);
-            Assert.False(store.FilePath.StartsWith(AppDomain.CurrentDomain.BaseDirectory, StringComparison.OrdinalIgnoreCase));
+            Assert.False(store.FilePath.StartsWith(Path.GetDirectoryName(typeof(SettingsStore).Assembly.Location), StringComparison.OrdinalIgnoreCase));
         }
 
         [Fact]

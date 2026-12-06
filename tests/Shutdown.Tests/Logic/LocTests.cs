@@ -540,7 +540,8 @@ namespace Shutdown.Tests
 
         static string ProjectRoot()
         {
-            var dir = AppDomain.CurrentDomain.BaseDirectory;
+            // The test assembly, not the app domain: the test host runs without a domain of its own.
+            var dir = Path.GetDirectoryName(typeof(LocTests).Assembly.Location);
             while (dir != null && !Directory.Exists(Path.Combine(dir, "src", "Shutdown")))
                 dir = Path.GetDirectoryName(dir);
             Assert.NotNull(dir);
