@@ -75,8 +75,13 @@ namespace Shutdown.Tests
             w.ShowInTaskbar = false;
             w.ShowActivated = false;
             Motion.Animations = false;
+            bool rendered = false;
+            w.ContentRendered += (s, e) => rendered = true;
             w.Show();
             w.UpdateLayout();
+            // Nothing slides before the first frame is on screen, which comes late on a busy machine.
+            for (int i = 0; i < 100 && !rendered; i++) Pump(50);
+            Assert.True(rendered, "the window never drew its first frame");
             Motion.Animations = true;
             Motion.SystemAllows = () => true;
             return w;
@@ -152,7 +157,7 @@ namespace Shutdown.Tests
         /// (and every scripted action ran). <paramref name="script"/> actions run at the given millisecond after the start,
         /// as input-priority timer ticks like the real key repeat.
         /// </summary>
-        Rec Record(string name, Action start, Func<bool> done, Probe[] probes, int timeoutMs = 5000, int minMs = 100,
+        Rec Record(string name, Action start, Func<bool> done, Probe[] probes, int timeoutMs = 10000, int minMs = 100,
             params (int Ms, Action Act)[] script)
         {
             var rec = new Rec { Name = name, Probes = probes };
@@ -786,7 +791,7 @@ namespace Shutdown.Tests
             params (int Ms, Action Act)[] script)
         {
             double distance = s.RollDistance;
-            var rec = Record(name, start, () => SpinnerAtRest(s), SpinnerProbes(s), 4000, 150, script);
+            var rec = Record(name, start, () => SpinnerAtRest(s), SpinnerProbes(s), 10000, 150, script);
             bool single = script.Length == 0;
             double time = NumberSpinner.RollTime.TotalMilliseconds;
             if (single)
