@@ -447,8 +447,9 @@
             <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}"
                     SnapsToDevicePixels="True">
               <Grid>
+                <!-- A menu with a checkable item gives every item the check column, so all texts line up. -->
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MenuCheck"/>
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture"/>
                 </Grid.ColumnDefinitions>
@@ -463,6 +464,9 @@
             <ControlTemplate.Triggers>
               <Trigger Property="InputGestureText" Value="">
                 <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
+              <Trigger Property="IsCheckable" Value="True">
+                <Setter TargetName="Check" Property="Visibility" Value="Hidden"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>

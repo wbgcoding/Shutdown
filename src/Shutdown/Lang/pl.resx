@@ -59,6 +59,7 @@
   <data name="Abort" xml:space="preserve"><value>Anuluj plan</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Otwórz</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Pytaj przed zamknięciem</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Wyłącz za 30 minut</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Wyłącz za 1 godzinę</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Zaplanowane wyłączenie</value></data>
@@ -117,9 +118,8 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Plan zostanie anulowany.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Nie udało się zainstalować programu Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Nie udało się uruchomić zainstalowanej kopii programu Shutdown.</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>Plan działa dalej także po zamknięciu programu Shutdown.</value></data>
-  <data name="CloseKeep" xml:space="preserve"><value>Zachowaj plan i zakończ</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Anuluj plan i zakończ</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Zamknąć okno?</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Plan będzie działał dalej.</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Wstecz</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nie pytaj ponownie</value></data>
 </root>

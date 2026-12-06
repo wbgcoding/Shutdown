@@ -62,6 +62,15 @@ namespace Shutdown
                     RunTrayScheduleAction(() => OnAbort(null, null))));
             }
             menu.Items.Add(new Separator());
+            // The only way back after "Don't ask again" in the close question.
+            var ask = TrayMenuItem("TrayAskOnClose", Loc.I["TrayAskOnClose"], () =>
+            {
+                _settings.ConfirmClose = !_settings.ConfirmClose;
+                Persist();
+            });
+            ask.IsCheckable = true;
+            ask.IsChecked = _settings.ConfirmClose;
+            menu.Items.Add(ask);
             menu.Items.Add(TrayMenuItem("TrayExit", Loc.I["TrayExit"], Close));
             return menu;
         }

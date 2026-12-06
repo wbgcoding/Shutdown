@@ -286,30 +286,59 @@
         AutomationProperties.AutomationId="CloseConfirm">
     <Border Background="{DynamicResource Bg}" Opacity="0.85"/>
     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-            CornerRadius="8" Padding="14,12" Margin="12,0,12,10" VerticalAlignment="Center">
+            CornerRadius="8" Padding="16,14,16,10" Margin="12,0,12,10" VerticalAlignment="Center">
       <StackPanel>
-        <TextBlock x:Name="CloseTitle" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"
-                   AutomationProperties.AutomationId="CloseTitle"/>
-        <TextBlock x:Name="CloseWhen" FontSize="12" Foreground="{DynamicResource TextSub}" TextWrapping="Wrap"
-                   AutomationProperties.AutomationId="CloseWhen"/>
-        <TextBlock Text="{Binding [CloseConfirmText], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" Margin="0,8,0,10"
+        <TextBlock Text="{Binding [CloseConfirmTitle], Source={x:Static core:Loc.I}}" FontWeight="SemiBold" FontSize="16"
+                   TextWrapping="Wrap" AutomationProperties.AutomationId="CloseHeading"/>
+        <TextBlock Text="{Binding [CloseConfirmText], Source={x:Static core:Loc.I}}" FontSize="12"
+                   Foreground="{DynamicResource TextSub}" TextWrapping="Wrap" Margin="0,2,0,12"
                    AutomationProperties.AutomationId="CloseText"/>
-        <Button x:Name="CloseKeepButton" Style="{StaticResource AccentButton}" Click="OnCloseKeep" MinHeight="34"
-                Margin="0,0,0,6" AutomationProperties.AutomationId="CloseKeep"
-                AutomationProperties.Name="{Binding [CloseKeep], Source={x:Static core:Loc.I}}">
-          <TextBlock Text="{Binding [CloseKeep], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
-        </Button>
-        <Button x:Name="CloseCancelPlanButton" Click="OnCloseCancelPlan" Margin="0,0,0,6"
-                AutomationProperties.AutomationId="CloseCancelPlan"
-                AutomationProperties.Name="{Binding [CloseCancelPlan], Source={x:Static core:Loc.I}}">
-          <TextBlock Text="{Binding [CloseCancelPlan], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
-        </Button>
-        <Button x:Name="CloseBackButton" Click="OnCloseBack" IsCancel="True" AutomationProperties.AutomationId="CloseBack"
-                AutomationProperties.Name="{Binding [CloseBack], Source={x:Static core:Loc.I}}">
-          <TextBlock Text="{Binding [CloseBack], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
-        </Button>
-        <CheckBox x:Name="CloseDontAsk" Margin="0,8,0,0" AutomationProperties.AutomationId="CloseDontAsk"
-                  Content="{Binding [CloseDontAsk], Source={x:Static core:Loc.I}}"/>
+        <!-- The schedule that goes on, as on its card. -->
+        <Border Background="{DynamicResource Bg}" CornerRadius="6" Padding="10,8" Margin="0,0,0,14">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ui:IconGlyph x:Name="CloseIcon" Style="{StaticResource Icon}" FontSize="18" Margin="2,0,12,0"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock x:Name="CloseTitle" FontWeight="SemiBold" TextWrapping="Wrap"
+                         AutomationProperties.AutomationId="CloseTitle"/>
+              <TextBlock x:Name="CloseWhen" FontSize="12" Foreground="{DynamicResource TextSub}" TextWrapping="Wrap"
+                         AutomationProperties.AutomationId="CloseWhen"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <!-- Side by side when both fit on one line, else stacked (FitCloseButtons). -->
+        <Grid x:Name="CloseButtons">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Button x:Name="CloseKeepButton" Style="{StaticResource AccentButton}" Click="OnCloseKeep" MinHeight="32"
+                  AutomationProperties.AutomationId="CloseKeep"
+                  AutomationProperties.Name="{Binding [TitleClose], Source={x:Static core:Loc.I}}">
+            <TextBlock Text="{Binding [TitleClose], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
+          </Button>
+          <Button x:Name="CloseCancelPlanButton" Grid.Column="2" Click="OnCloseCancelPlan" MinHeight="32"
+                  Foreground="{DynamicResource Danger}" AutomationProperties.AutomationId="CloseCancelPlan"
+                  AutomationProperties.Name="{Binding [Abort], Source={x:Static core:Loc.I}}">
+            <TextBlock Text="{Binding [Abort], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" TextAlignment="Center"/>
+          </Button>
+        </Grid>
+        <DockPanel Margin="0,8,0,0">
+          <Button x:Name="CloseBackButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="OnCloseBack"
+                  IsCancel="True" AutomationProperties.AutomationId="CloseBack"
+                  Content="{Binding [CloseBack], Source={x:Static core:Loc.I}}"/>
+          <CheckBox x:Name="CloseDontAsk" VerticalAlignment="Center" Margin="0,0,8,0"
+                    AutomationProperties.AutomationId="CloseDontAsk"
+                    Content="{Binding [CloseDontAsk], Source={x:Static core:Loc.I}}"/>
+        </DockPanel>
       </StackPanel>
     </Border>
   </Grid>

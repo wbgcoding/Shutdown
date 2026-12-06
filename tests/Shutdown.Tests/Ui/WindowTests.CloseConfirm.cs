@@ -1,4 +1,7 @@
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Xunit;
 
@@ -33,6 +36,7 @@ namespace Shutdown.Tests
             Assert.True(w.IsCloseConfirmOpen);
             Assert.Equal(w.PendingTitle.Text, w.CloseTitle.Text);
             Assert.Equal(w.PendingWhen.Text, w.CloseWhen.Text);
+            Assert.Equal(w.StartIcon.Text, w.CloseIcon.Text);
             Assert.False(w.MainContent.IsEnabled);
             Assert.True(w.CloseKeepButton.IsKeyboardFocused);
             Assert.Empty(_runner.Calls);
@@ -167,6 +171,35 @@ namespace Shutdown.Tests
             Assert.False(w.IsCloseConfirmOpen);
             Assert.True(w.MainContent.IsEnabled);
             Assert.False(closed[0]);
+        });
+
+        [Fact]
+        public void The_tray_menu_turns_the_question_off_and_on_again() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            var tray = new FakeTray();
+            w.CreateTrayIcon = tray.Create;
+            w.WindowState = WindowState.Minimized;
+            MenuItem Ask(ContextMenu menu) =>
+                menu.Items.OfType<MenuItem>().Single(i => AutomationProperties.GetAutomationId(i) == "TrayAskOnClose");
+
+            var first = tray.CreateMenu();
+            Assert.True(Ask(first).IsCheckable);
+            Assert.True(Ask(first).IsChecked);
+            ClickTrayItem(first, "TrayAskOnClose");
+            Assert.False(_store.Load().ConfirmClose);
+            Assert.False(Ask(tray.CreateMenu()).IsChecked);
+
+            ClickTrayItem(tray.CreateMenu(), "TrayAskOnClose");
+            Assert.True(_store.Load().ConfirmClose);
+            Assert.True(Ask(tray.CreateMenu()).IsChecked);
+            // Exit from the tray: the window comes back with the question once the close is cancelled.
+            ClickTrayItem(tray.CreateMenu(), "TrayExit");
+            FlushDispatcher();
+            Assert.False(closed[0]);
+            Assert.True(w.IsVisible);
+            Assert.False(w.IsInTray);
+            Assert.True(w.IsCloseConfirmOpen);
         });
     }
 }

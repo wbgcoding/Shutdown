@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Shutdown
@@ -21,25 +22,52 @@ namespace Shutdown
         {
             if (_closeAnswered || _pending == null || !_settings.ConfirmClose) return false;
             if (IsCloseConfirmOpen) CloseKeepButton.Focus();
+            // Closing from the tray menu: the question needs a visible window, which cannot be shown while it closes.
+            else if (!IsVisible || IsInTray || WindowState == WindowState.Minimized)
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (_pending == null || IsCloseConfirmOpen) return;
+                    BringToFront();
+                    ShowCloseConfirm();
+                }));
             else ShowCloseConfirm();
             return true;
         }
 
         void ShowCloseConfirm()
         {
-            // Closing from the tray menu: the question needs a visible window.
-            if (!IsVisible || IsInTray || WindowState == WindowState.Minimized) BringToFront();
             _focusBeforeConfirm = Keyboard.FocusedElement;
             CloseDontAsk.IsChecked = false;
             RefreshCloseConfirm();
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
             CloseConfirm.Visibility = Visibility.Visible;
+            UpdateLayout();
+            FitCloseButtons();
             CloseKeepButton.Focus();
+        }
+
+        /// <summary>Puts the two exits side by side when both labels fit on one line there, else one above the other.</summary>
+        internal void FitCloseButtons()
+        {
+            double cell = (CloseButtons.ActualWidth - CloseButtons.ColumnDefinitions[1].ActualWidth) / 2;
+            bool sideBySide = NaturalWidth(CloseKeepButton) <= cell && NaturalWidth(CloseCancelPlanButton) <= cell;
+            Grid.SetColumnSpan(CloseKeepButton, sideBySide ? 1 : 3);
+            Grid.SetColumnSpan(CloseCancelPlanButton, sideBySide ? 1 : 3);
+            Grid.SetColumn(CloseCancelPlanButton, sideBySide ? 2 : 0);
+            Grid.SetRow(CloseCancelPlanButton, sideBySide ? 0 : 1);
+            CloseCancelPlanButton.Margin = new Thickness(0, sideBySide ? 0 : 6, 0, 0);
+        }
+
+        static double NaturalWidth(UIElement element)
+        {
+            element.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return element.DesiredSize.Width;
         }
 
         void RefreshCloseConfirm()
         {
+            CloseIcon.Text = ActionIcon(_pending.Action);
             CloseTitle.Text = PendingTitle.Text;
             CloseWhen.Text = PendingWhen.Text;
         }

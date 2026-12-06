@@ -59,6 +59,7 @@
   <data name="Abort" xml:space="preserve"><value>Planning annuleren</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Openen</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Afsluiten</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Vragen voor het sluiten</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Over 30 minuten afsluiten</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Over 1 uur afsluiten</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Afsluiten gepland</value></data>
@@ -117,9 +118,8 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>De planning blijft actief, ook als Shutdown gesloten is.</value></data>
-  <data name="CloseKeep" xml:space="preserve"><value>Planning behouden en afsluiten</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Planning annuleren en afsluiten</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Venster sluiten?</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Je planning blijft actief.</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Terug</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Niet meer vragen</value></data>
 </root>

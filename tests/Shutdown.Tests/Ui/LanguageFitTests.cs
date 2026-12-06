@@ -311,5 +311,27 @@ namespace Shutdown.Tests
                 Assert.True(w.MessageText.ActualWidth <= client, $"[{language}] {key} is wider than the window.");
             }
         });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_close_question_keeps_each_button_on_one_line(string language) => Sta.Run(() =>
+        {
+            var w = Make(language);
+            w.CloseConfirm.Visibility = Visibility.Visible;
+            w.CloseTitle.Text = Loc.I["PendingSleep"];
+            w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I["Tomorrow"], "12:48");
+            LayOut(w);
+            w.FitCloseButtons();
+            LayOut(w);
+
+            if (language == "en" || language == "de")
+                Assert.Equal(0, Grid.GetRow(w.CloseCancelPlanButton));
+            foreach (var button in new[] { w.CloseKeepButton, w.CloseCancelPlanButton })
+                Assert.True(OnOneLine(Assert.IsType<TextBlock>(button.Content)),
+                    $"[{language}] {button.Name} wraps at {button.ActualWidth:F1} px.");
+            var row = Assert.IsType<DockPanel>(w.CloseBackButton.Parent);
+            double need = NaturalWidth(w.CloseDontAsk) + w.CloseDontAsk.Margin.Right + NaturalWidth(w.CloseBackButton);
+            Assert.True(need <= row.ActualWidth, $"[{language}] the box and Back need {need:F1} px, the row has {row.ActualWidth:F1} px.");
+        });
     }
 }

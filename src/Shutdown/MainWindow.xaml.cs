@@ -281,18 +281,18 @@ namespace Shutdown
             TodayChip.IsEnabled = today;
             TomorrowChip.IsEnabled = tomorrow;
 
-            var (startKey, actionKey, icon) = action switch
+            var (startKey, actionKey) = action switch
             {
-                PowerAction.Restart => ("StartRestart", "ActRestart", "\uE777"),
-                PowerAction.Hibernate => ("StartHibernate", "ActHibernate", "\uE823"),
-                PowerAction.Sleep => ("StartSleep", "ActSleep", SleepIcon.Text),
-                _ => ("StartShutdown", "ActShutdown", "\uE7E8")
+                PowerAction.Restart => ("StartRestart", "ActRestart"),
+                PowerAction.Hibernate => ("StartHibernate", "ActHibernate"),
+                PowerAction.Sleep => ("StartSleep", "ActSleep"),
+                _ => ("StartShutdown", "ActShutdown")
             };
             bool pending = _pending != null;
             StartText.Text = L[pending ? "StartReschedule" : startKey];
             System.Windows.Automation.AutomationProperties.SetName(StartButton,
                 pending ? L.F("StartRescheduleFmt", L[actionKey]) : StartText.Text);
-            StartIcon.Text = icon;
+            StartIcon.Text = ActionIcon(action);
 
             Chips.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             UpdatePresetChips();
@@ -552,5 +552,14 @@ namespace Shutdown
             if (AskBeforeClose()) e.Cancel = true;
             base.OnClosing(e);
         }
+
+        /// <summary>The glyph of an action, as on its button.</summary>
+        string ActionIcon(PowerAction action) => action switch
+        {
+            PowerAction.Restart => "\uE777",
+            PowerAction.Hibernate => "\uE823",
+            PowerAction.Sleep => SleepIcon.Text,
+            _ => "\uE7E8"
+        };
     }
 }

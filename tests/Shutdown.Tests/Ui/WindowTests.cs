@@ -1431,10 +1431,11 @@ namespace Shutdown.Tests
 
             var menu = tray.CreateMenu();
             Assert.Equal("TrayMenu", AutomationProperties.GetAutomationId(menu));
-            Assert.Equal(3, menu.Items.Count);
+            Assert.Equal(4, menu.Items.Count);
             Assert.Equal("Open", Assert.IsType<MenuItem>(menu.Items[0]).Header);
             Assert.IsType<Separator>(menu.Items[1]);
-            Assert.Equal("Exit", Assert.IsType<MenuItem>(menu.Items[2]).Header);
+            Assert.Equal("Ask before closing", Assert.IsType<MenuItem>(menu.Items[2]).Header);
+            Assert.Equal("Exit", Assert.IsType<MenuItem>(menu.Items[3]).Header);
 
             tray.Restore();
             Assert.Equal(WindowState.Normal, w.WindowState);
@@ -1448,7 +1449,8 @@ namespace Shutdown.Tests
             Loc.I.Apply("de");
             var germanMenu = tray.CreateMenu();
             Assert.Equal("Öffnen", Assert.IsType<MenuItem>(germanMenu.Items[0]).Header);
-            Assert.Equal("Beenden", Assert.IsType<MenuItem>(germanMenu.Items[2]).Header);
+            Assert.Equal("Vor dem Schließen fragen", Assert.IsType<MenuItem>(germanMenu.Items[2]).Header);
+            Assert.Equal("Beenden", Assert.IsType<MenuItem>(germanMenu.Items[3]).Header);
             ClickTrayItem(germanMenu, "TrayOpen");
             Assert.True(w.IsVisible);
             Assert.False(tray.Visible);

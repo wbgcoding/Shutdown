@@ -59,6 +59,7 @@
   <data name="Abort" xml:space="preserve"><value>Planung abbrechen</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Öffnen</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Vor dem Schließen fragen</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>In 30 Minuten herunterfahren</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>In 1 Stunde herunterfahren</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Herunterfahren geplant</value></data>
@@ -117,9 +118,8 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wartet noch auf eine geplante Aktion, zum Beispiel Ruhezustand oder „Energie sparen“. Trotzdem schließen? Die Planung wird dann abgebrochen.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown konnte nicht installiert werden.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Die installierte Version von Shutdown konnte nicht gestartet werden.</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>Die Planung läuft weiter, auch wenn Shutdown geschlossen ist.</value></data>
-  <data name="CloseKeep" xml:space="preserve"><value>Planung behalten und beenden</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Planung abbrechen und beenden</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Fenster schließen?</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Deine Planung läuft weiter.</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nicht mehr fragen</value></data>
 </root>

@@ -59,6 +59,7 @@
   <data name="Abort" xml:space="preserve"><value>Cancel schedule</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Ask before closing</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Shut down in 30 minutes</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Shut down in 1 hour</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Shutdown scheduled</value></data>
@@ -117,9 +118,8 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The schedule is then cancelled.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>The schedule keeps running after Shutdown is closed.</value></data>
-  <data name="CloseKeep" xml:space="preserve"><value>Keep schedule and exit</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Cancel schedule and exit</value></data>
-  <data name="CloseBack" xml:space="preserve"><value>Go back</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Close the window?</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Your schedule keeps running.</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Back</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Don't ask again</value></data>
 </root>

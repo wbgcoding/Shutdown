@@ -59,6 +59,7 @@
   <data name="Abort" xml:space="preserve"><value>Cancelar programación</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Abrir</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Salir</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Preguntar antes de cerrar</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Apagar en 30 minutos</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Apagar en 1 hora</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Apagado programado</value></data>
@@ -117,9 +118,8 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown sigue esperando una acción programada, por ejemplo hibernación o suspensión. ¿Cerrarlo de todos modos? La programación se cancelará.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>No se pudo instalar Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>No se pudo iniciar la copia instalada de Shutdown.</value></data>
-  <data name="CloseConfirmText" xml:space="preserve"><value>La programación sigue activa aunque cierres Shutdown.</value></data>
-  <data name="CloseKeep" xml:space="preserve"><value>Mantener programación y salir</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Cancelar programación y salir</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>¿Cerrar la ventana?</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Tu programación sigue activa.</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Volver</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>No volver a preguntar</value></data>
 </root>
