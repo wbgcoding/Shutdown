@@ -35,7 +35,7 @@ namespace Shutdown.Tests
 
             Assert.False(closed[0]);
             Assert.True(w.IsCloseConfirmOpen);
-            Assert.Equal(w.PendingTitle.Text, w.CloseTitle.Text);
+            Assert.Equal(Loc.I["ActShutdown"], w.CloseTitle.Text);
             Assert.Equal(w.PendingWhen.Text, w.CloseWhen.Text);
             Assert.Equal(w.StartIcon.Text, w.CloseIcon.Text);
             Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
@@ -140,6 +140,20 @@ namespace Shutdown.Tests
             Assert.NotEqual(before, w.CloseClock.Text);
             Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
             Assert.Equal(w.PendingClock.Foreground, w.CloseClock.Foreground);
+        });
+
+        [Fact]
+        public void The_countdown_column_never_shrinks_while_the_question_is_open() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.Close();
+            w.UpdateLayout();
+            double wide = w.CloseClock.ActualWidth;
+            // 1:00:00 to 0:59:59 drops a digit; the text beside it must not get the room back.
+            _now = _now.AddSeconds(1);
+            w.OnTick();
+            w.UpdateLayout();
+            Assert.True(w.CloseClock.ActualWidth >= wide, $"{w.CloseClock.ActualWidth:F1} < {wide:F1}");
         });
 
         [Fact]

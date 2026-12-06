@@ -318,9 +318,9 @@ namespace Shutdown.Tests
         {
             var w = Make(language);
             w.CloseConfirm.Visibility = Visibility.Visible;
-            w.CloseTitle.Text = Loc.I["PendingSleep"];
+            w.CloseTitle.Text = Loc.I["ActSleep"];
             w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I["Tomorrow"], "12:48");
-            w.CloseClock.Text = "23:59:59";
+            w.CloseClock.Text = Loc.I.Clock(new TimeSpan(6, 23, 59, 59));
             LayOut(w);
             w.FitCloseButtons();
             LayOut(w);
@@ -328,6 +328,7 @@ namespace Shutdown.Tests
             var cancelText = ((Panel)w.CloseCancelPlanButton.Content).Children.OfType<TextBlock>().Single();
             foreach (var label in new[] { Assert.IsType<TextBlock>(w.CloseKeepButton.Content), cancelText })
                 Assert.True(OnOneLine(label), $"[{language}] \"{label.Text}\" wraps at {label.ActualWidth:F1} px.");
+            Assert.True(OnOneLine(w.CloseTitle), $"[{language}] \"{w.CloseTitle.Text}\" wraps beside the countdown.");
             var panel = (FrameworkElement)w.CloseDontAsk.Parent;
             Assert.True(NaturalWidth(w.CloseDontAsk) <= panel.ActualWidth, $"[{language}] the box is wider than the dialog.");
             Assert.True(w.CloseClock.ActualWidth > 0, $"[{language}] the countdown has no room.");

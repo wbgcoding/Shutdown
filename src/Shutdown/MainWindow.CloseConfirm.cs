@@ -53,6 +53,7 @@ namespace Shutdown
         {
             _focusBeforeConfirm = Keyboard.FocusedElement;
             CloseDontAsk.IsChecked = false;
+            CloseClock.MinWidth = 0;
             RefreshCloseConfirm();
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
@@ -83,12 +84,15 @@ namespace Shutdown
         void RefreshCloseConfirm()
         {
             CloseIcon.Text = ActionIcon(_pending.Action);
-            CloseTitle.Text = PendingTitle.Text;
+            // The action alone: "Hibernate scheduled" beside a running clock wrapped back and forth as the digits changed.
+            CloseTitle.Text = Core.Loc.I["Act" + _pending.Action];
             CloseWhen.Text = PendingWhen.Text;
             // The countdown runs on here as on the card behind.
             CloseClock.Text = PendingClock.Text;
             CloseClock.Foreground = PendingClock.Foreground;
             AutomationProperties.SetName(CloseClock, AutomationProperties.GetName(PendingClock));
+            // The clock column only grows while the question is open, so the text beside it never re-wraps per tick.
+            CloseClock.MinWidth = Math.Max(CloseClock.MinWidth, NaturalWidth(CloseClock));
         }
 
         void HideCloseConfirm()
