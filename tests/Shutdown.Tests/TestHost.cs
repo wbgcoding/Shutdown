@@ -42,6 +42,23 @@ namespace Shutdown.Tests
         }
     }
 
+    /// <summary>A runner that also moves a pending timer in one call, like the real one.</summary>
+    sealed class FakeOverrideRunner : IShutdownRunner, IShutdownOverride, IShutdownAbort
+    {
+        public readonly FakeRunner Inner = new FakeRunner();
+        public readonly List<string> Overrides = new List<string>();
+
+        public int Run(string args) => Inner.Run(args);
+        public int AbortByApi() => Inner.AbortByApi();
+
+        public int Override(PowerAction action, int seconds, string comment)
+        {
+            Overrides.Add(action + " " + seconds);
+            Inner.TimerPending = true;
+            return 0;
+        }
+    }
+
     sealed class FakeSuspendRunner : ISuspendRunner
     {
         public int Calls { get; private set; }

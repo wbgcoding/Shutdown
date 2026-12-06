@@ -76,6 +76,8 @@ namespace Shutdown
             if (code != 0) return false;
 
             var remaining = result.TargetUtc - NowUtc();
+            // The last-minute warning belonged to the old time; staying on top would last until the new one.
+            ResetLastMinuteWarning();
             _pending = new Pending
             {
                 Action = action,
