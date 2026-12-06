@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wartet noch auf eine geplante Aktion, zum Beispiel Ruhezustand oder „Energie sparen“. Trotzdem schließen? Die Planung wird dann abgebrochen.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown konnte nicht installiert werden.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Die installierte Version von Shutdown konnte nicht gestartet werden.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Die Planung läuft weiter, auch wenn Shutdown geschlossen ist.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Planung behalten und beenden</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Planung abbrechen und beenden</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>Nicht mehr fragen</value></data>
 </root>

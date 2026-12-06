@@ -31,6 +31,8 @@ namespace Shutdown
                 if (PendingCard.IsKeyboardFocusWithin && !StartButton.Focus())
                     ActionButton(SelectedAction).Focus();
                 PendingCard.Visibility = Visibility.Collapsed;
+                // Nothing left to keep or cancel: the question is moot.
+                HideCloseConfirm();
                 return;
             }
 
@@ -50,6 +52,7 @@ namespace Shutdown
             PendingClock.Text = clock;
             SetBrush(PendingClock, ClockBrushKey(left.Value));
             AutomationProperties.SetName(PendingClock, L.F("PendingRemaining", clock));
+            if (IsCloseConfirmOpen) RefreshCloseConfirm();
         }
     }
 }

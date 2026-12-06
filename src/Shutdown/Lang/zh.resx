@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍在等待已计划的操作，例如休眠或睡眠。仍要关闭吗？计划将被取消。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>关闭 Shutdown 后，计划仍会继续执行。</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>保留计划并退出</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>取消计划并退出</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
 </root>

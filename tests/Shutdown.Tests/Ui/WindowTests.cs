@@ -20,7 +20,7 @@ namespace Shutdown.Tests
 {
     [Collection("window")]
     [Trait("Layer", "Ui")]
-    public class WindowTests : IDisposable
+    public partial class WindowTests : IDisposable
     {
         readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownTests-" + Guid.NewGuid().ToString("N"));
         DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
@@ -44,7 +44,7 @@ namespace Shutdown.Tests
             // Windows left open keep their process-wide event subscriptions and stall the test host at exit.
             Sta.Run(() =>
             {
-                foreach (var w in _windows) w.Close();
+                foreach (var w in _windows) w.CloseWithoutAsking();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }
@@ -53,6 +53,8 @@ namespace Shutdown.Tests
         {
             // Fixed language: "system" would follow the machine running the tests.
             s = s ?? new Settings();
+            // Only the close question's own tests ask: elsewhere a close with a schedule must really close.
+            if (!_askOnClose) s.ConfirmClose = false;
             Loc.I.Apply("en");
             MainWindow.Uptime = () => UptimeNow;
             MainWindow.BootMarker = () => _marker;

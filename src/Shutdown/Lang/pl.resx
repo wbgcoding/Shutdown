@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Plan zostanie anulowany.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Nie udało się zainstalować programu Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Nie udało się uruchomić zainstalowanej kopii programu Shutdown.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Plan działa dalej także po zamknięciu programu Shutdown.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Zachowaj plan i zakończ</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Anuluj plan i zakończ</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>Nie pytaj ponownie</value></data>
 </root>

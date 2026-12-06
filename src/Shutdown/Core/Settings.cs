@@ -37,6 +37,9 @@ namespace Shutdown.Core
             set => _language = Loc.Normalize(value);
         }
 
+        /// <summary>Asks before the window closes while a schedule is pending; off once "Don't ask again" was chosen.</summary>
+        [DataMember(Order = 14)] public bool ConfirmClose { get; set; } = true;
+
         /// <summary>Forgets the stored schedule; true when there was one to forget.</summary>
         public bool ClearPending()
         {
@@ -52,7 +55,7 @@ namespace Shutdown.Core
         {
             Version = CurrentVersion; Theme = "system"; _language = "system";
             Action = nameof(PowerAction.Shutdown); Mode = nameof(TimeMode.Countdown);
-            Hours = 1; Minutes = 0;
+            Hours = 1; Minutes = 0; ConfirmClose = true;
         }
     }
 

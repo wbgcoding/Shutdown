@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir işlemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Plan iptal edilir.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Plan, Shutdown kapatıldıktan sonra da çalışmaya devam eder.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Planı koru ve çık</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Planı iptal et ve çık</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Geri</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>Bir daha sorma</value></data>
 </root>

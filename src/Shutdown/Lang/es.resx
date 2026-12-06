@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown sigue esperando una acción programada, por ejemplo hibernación o suspensión. ¿Cerrarlo de todos modos? La programación se cancelará.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>No se pudo instalar Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>No se pudo iniciar la copia instalada de Shutdown.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>La programación sigue activa aunque cierres Shutdown.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Mantener programación y salir</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Cancelar programación y salir</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Volver</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>No volver a preguntar</value></data>
 </root>

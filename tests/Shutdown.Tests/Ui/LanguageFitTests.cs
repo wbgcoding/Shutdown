@@ -45,7 +45,7 @@ namespace Shutdown.Tests
             Loc.I.Apply("en");
             MainWindow.Uptime = () => _now.ToUniversalTime() - Boot;
             MainWindow.BootMarker = () => "boot:7";
-            var w = new MainWindow(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)), new Settings(), _runner,
+            var w = new MainWindow(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)), new Settings { ConfirmClose = false }, _runner,
                 new FakeRunnerControl(), () => _now);
             _windows.Add(w);
             Loc.I.Apply(language);

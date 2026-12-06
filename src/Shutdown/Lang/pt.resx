@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>O Shutdown ainda está aguardando uma ação agendada, por exemplo hibernação ou suspensão. Fechar mesmo assim? O agendamento será cancelado.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Falha na instalação do Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Não foi possível iniciar a cópia instalada do Shutdown.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>O agendamento continua ativo mesmo com o Shutdown fechado.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Manter agendamento e sair</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Cancelar agendamento e sair</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>Não perguntar novamente</value></data>
 </root>

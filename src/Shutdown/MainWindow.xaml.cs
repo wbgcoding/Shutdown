@@ -109,6 +109,7 @@ namespace Shutdown
             Loc.I.Changed += OnLanguageChanged;
             _unwatchTheme = Theme.Watch(() => { Theme.Apply(Application.Current.Resources); Theme.ApplyTitleBar(this); });
             SystemEvents.TimeChanged += OnTimeChanged;
+            if (Application.Current != null) Application.Current.SessionEnding += OnSessionEnding;
             SourceInitialized += (s, e) => Theme.ApplyTitleBar(this);
             Activated += (s, e) => RefreshActionAvailability();
             SizeChanged += (s, e) => KeepOnScreen();
@@ -153,6 +154,7 @@ namespace Shutdown
             Loc.I.Changed -= OnLanguageChanged;
             _unwatchTheme();
             SystemEvents.TimeChanged -= OnTimeChanged;
+            if (Application.Current != null) Application.Current.SessionEnding -= OnSessionEnding;
             base.OnClosed(e);
         }
 
@@ -203,7 +205,7 @@ namespace Shutdown
                 ShowInfo("NewerBuildWaitsUnsaved");
                 return false;
             }
-            Close();
+            CloseWithoutAsking();
             return true;
         }
 
@@ -547,6 +549,7 @@ namespace Shutdown
             DurMinutes.Commit();
             CommitAdjust();
             Persist();
+            if (AskBeforeClose()) e.Cancel = true;
             base.OnClosing(e);
         }
     }

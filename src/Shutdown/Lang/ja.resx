@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>休止状態やスリープなど、予約された操作をShutdownがまだ待っています。それでも閉じますか? 予約は取り消されます。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdownをインストールできませんでした。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>インストールしたShutdownを起動できませんでした。</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>Shutdown を閉じても予約は実行されます。</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>予約を残して終了</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>予約を取り消して終了</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>戻る</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>今後は確認しない</value></data>
 </root>

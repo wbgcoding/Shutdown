@@ -117,4 +117,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De planning wordt dan geannuleerd.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
+  <data name="CloseConfirmText" xml:space="preserve"><value>De planning blijft actief, ook als Shutdown gesloten is.</value></data>
+  <data name="CloseKeep" xml:space="preserve"><value>Planning behouden en afsluiten</value></data>
+  <data name="CloseCancelPlan" xml:space="preserve"><value>Planning annuleren en afsluiten</value></data>
+  <data name="CloseBack" xml:space="preserve"><value>Terug</value></data>
+  <data name="CloseDontAsk" xml:space="preserve"><value>Niet meer vragen</value></data>
 </root>

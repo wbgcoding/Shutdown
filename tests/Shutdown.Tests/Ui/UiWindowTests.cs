@@ -48,7 +48,9 @@ namespace Shutdown.Tests
 
         MainWindow Make(Settings s = null)
         {
+            // A close with a schedule must really close here; the question has its own tests.
             s = s ?? new Settings();
+            s.ConfirmClose = false;
             Loc.I.Apply("en");
             MainWindow.Uptime = () => UptimeNow;
             MainWindow.BootMarker = () => _marker;

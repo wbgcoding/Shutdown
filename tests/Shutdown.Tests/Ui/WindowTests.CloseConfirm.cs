@@ -1,0 +1,172 @@
+using System.Windows;
+using System.Windows.Input;
+using Xunit;
+
+namespace Shutdown.Tests
+{
+    // The question shown when the window closes while a schedule is pending.
+    public partial class WindowTests
+    {
+        bool _askOnClose;
+
+        MainWindow ScheduledAndShown(out bool[] closed)
+        {
+            _askOnClose = true;
+            var w = Make();
+            ShowOffScreen(w);
+            Click(w.StartButton);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            var flag = new bool[1];
+            w.Closed += (s, e) => flag[0] = true;
+            closed = flag;
+            return w;
+        }
+
+        [Fact]
+        public void Closing_with_a_schedule_asks_first_and_stays_open() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            _runner.Calls.Clear();
+            w.Close();
+
+            Assert.False(closed[0]);
+            Assert.True(w.IsCloseConfirmOpen);
+            Assert.Equal(w.PendingTitle.Text, w.CloseTitle.Text);
+            Assert.Equal(w.PendingWhen.Text, w.CloseWhen.Text);
+            Assert.False(w.MainContent.IsEnabled);
+            Assert.True(w.CloseKeepButton.IsKeyboardFocused);
+            Assert.Empty(_runner.Calls);
+            // A second close (Alt+F4 again) keeps the one question.
+            w.Close();
+            Assert.False(closed[0]);
+            Assert.True(w.IsCloseConfirmOpen);
+        });
+
+        [Fact]
+        public void Keep_closes_and_leaves_the_schedule_running() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            _runner.Calls.Clear();
+            w.Close();
+            Click(w.CloseKeepButton);
+
+            Assert.True(closed[0]);
+            Assert.Empty(_runner.Calls);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+            Assert.True(_store.Load().ConfirmClose);
+        });
+
+        [Fact]
+        public void Cancel_schedule_stops_it_and_closes() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            _runner.Calls.Clear();
+            w.Close();
+            Click(w.CloseCancelPlanButton);
+
+            Assert.True(closed[0]);
+            Assert.Equal(new[] { "/a", "/a" }, _runner.Calls);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Cancel_schedule_that_fails_keeps_the_window_with_the_error() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            _runner.Result = a => a == "/a" ? Core.ShutdownRunner.ErrorAccessDenied : 0;
+            _runner.ApiResult = () => Core.ShutdownRunner.ErrorAccessDenied;
+            Click(w.CloseCancelPlanButton);
+
+            Assert.False(closed[0]);
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.True(w.MainContent.IsEnabled);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+            _runner.Result = null;
+            _runner.ApiResult = null;
+        });
+
+        [Fact]
+        public void Go_back_hides_the_question_and_keeps_everything() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            _runner.Calls.Clear();
+            w.Close();
+            Click(w.CloseBackButton);
+
+            Assert.False(closed[0]);
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.True(w.MainContent.IsEnabled);
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+        });
+
+        [Fact]
+        public void Dont_ask_again_is_saved_and_the_next_close_does_not_ask() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            w.CloseDontAsk.IsChecked = true;
+            Click(w.CloseKeepButton);
+            Assert.True(closed[0]);
+            Assert.False(_store.Load().ConfirmClose);
+
+            var next = Make(_store.Load());
+            ShowOffScreen(next);
+            bool nextClosed = false;
+            next.Closed += (s, e) => nextClosed = true;
+            next.Close();
+            Assert.True(nextClosed);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Dont_ask_again_counts_only_with_a_close() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            w.CloseDontAsk.IsChecked = true;
+            Click(w.CloseBackButton);
+            w.Close();
+
+            Assert.True(w.IsCloseConfirmOpen);
+            Assert.False(w.CloseDontAsk.IsChecked == true);
+            Assert.True(_store.Load().ConfirmClose);
+        });
+
+        [Fact]
+        public void Without_a_schedule_the_window_closes_at_once() => Sta.Run(() =>
+        {
+            _askOnClose = true;
+            var w = Make();
+            ShowOffScreen(w);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            w.Close();
+            Assert.True(closed);
+        });
+
+        [Fact]
+        public void A_newer_build_closes_without_asking() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            Assert.True(w.CloseForNewerBuild());
+            Assert.True(closed[0]);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_schedule_that_ends_while_asking_takes_the_question_with_it() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            Click(w.AbortButton);
+
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.True(w.MainContent.IsEnabled);
+            Assert.False(closed[0]);
+        });
+    }
+}
