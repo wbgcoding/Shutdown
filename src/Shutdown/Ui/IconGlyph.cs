@@ -59,14 +59,34 @@ namespace Shutdown.Ui
         {
             get
             {
-                if (string.IsNullOrEmpty(Text)) return Rect.Empty;
+                string text = Text;
+                if (string.IsNullOrEmpty(text)) return Rect.Empty;
+                // Building the outline is costly and layout asks for it after every pass: keep it until an input changes.
+                var family = FontFamily;
+                double size = FontSize, weight = Weight;
+                if (_inkValid && _inkText == text && _inkFamily == family && _inkSize == size && _inkWeight == weight)
+                    return _ink;
                 var ink = Format().BuildGeometry(new Point(0, 0)).Bounds;
-                if (ink.IsEmpty) return ink;
-                double half = Weight * FontSize / 2;
-                ink.Inflate(half, half);
+                if (!ink.IsEmpty)
+                {
+                    double half = weight * size / 2;
+                    ink.Inflate(half, half);
+                }
+                _ink = ink;
+                _inkText = text;
+                _inkFamily = family;
+                _inkSize = size;
+                _inkWeight = weight;
+                _inkValid = true;
                 return ink;
             }
         }
+
+        Rect _ink;
+        string _inkText;
+        FontFamily _inkFamily;
+        double _inkSize, _inkWeight;
+        bool _inkValid;
 
         protected override void OnRender(DrawingContext dc)
         {

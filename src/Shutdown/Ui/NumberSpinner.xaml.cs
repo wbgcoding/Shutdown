@@ -146,7 +146,9 @@ namespace Shutdown.Ui
         static readonly IEasingFunction RollEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
 
         readonly TranslateTransform _textShift = new TranslateTransform();
-        readonly TranslateTransform _ghostShift = new TranslateTransform();
+        readonly TranslateTransform[] _ghostShift = { new TranslateTransform(), new TranslateTransform() };
+        // Two leaving numbers take turns: a step during a roll starts the next one while the one before fades on.
+        int _ghostTurn;
         readonly System.Diagnostics.Stopwatch _sinceRoll = new System.Diagnostics.Stopwatch();
 
         /// <summary>The time a roll gets when the one before started this long ago (null: none is running).</summary>
@@ -176,6 +178,12 @@ namespace Shutdown.Ui
         /// counter wheel. A step during a roll carries on from where the number is: the one on its way in turns
         /// around and leaves from there, so fast repeats run as one fluid motion.
         /// </summary>
+        /// <summary>The leaving number of the latest roll.</summary>
+        internal Glyph Ghost => (_ghostTurn & 1) == 0 ? GhostB : GhostA;
+
+        /// <summary>Both leaving numbers are gone.</summary>
+        internal bool GhostsHidden => GhostA.Opacity == 0 && GhostB.Opacity == 0;
+
         void Roll(string before, int direction)
         {
             if (!Motion.On(this) || !(Box.Template?.FindName("PART_ContentHost", Box) is FrameworkElement text)) return;
@@ -183,12 +191,14 @@ namespace Shutdown.Ui
             var time = new Duration(RollTimeAfter(_sinceRoll.IsRunning ? _sinceRoll.Elapsed : (TimeSpan?)null));
             _sinceRoll.Restart();
             text.RenderTransform = _textShift;
-            Ghost.RenderTransform = _ghostShift;
+            int turn = _ghostTurn++ & 1;
+            var ghost = turn == 0 ? GhostA : GhostB;
+            ghost.RenderTransform = _ghostShift[turn];
             // Where the shown number stands now: mid-roll, or at rest in the middle.
             double y = _textShift.Y, opacity = text.Opacity;
-            Ghost.Text = before;
-            _ghostShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(y, -distance, time, RollEase));
-            Ghost.BeginAnimation(OpacityProperty, Motion.Move(opacity, 0, time, RollEase));
+            ghost.Text = before;
+            _ghostShift[turn].BeginAnimation(TranslateTransform.YProperty, Motion.Move(y, -distance, time, RollEase));
+            ghost.BeginAnimation(OpacityProperty, Motion.Move(opacity, 0, time, RollEase));
             _textShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(distance, 0, time, RollEase));
             text.BeginAnimation(OpacityProperty, Motion.Move(0, 1, time, RollEase));
         }

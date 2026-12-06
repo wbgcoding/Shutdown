@@ -114,7 +114,12 @@ namespace Shutdown.Tests
         [Fact]
         public void A_shown_window_reads_the_rate_of_its_monitor() => Sta.Run(() =>
         {
+            // A rate no monitor gives: only reading the monitor's rate can move it into the valid range.
+            const int sentinel = 1;
+            typeof(Motion).GetField("<FrameRate>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .SetValue(null, sentinel);
             Shown(false);
+            Assert.NotEqual(sentinel, Motion.FrameRate);
             Assert.InRange(Motion.FrameRate, Motion.MinFrameRate, Motion.MaxFrameRate);
         });
 
@@ -186,16 +191,35 @@ namespace Shutdown.Tests
         }
 
         [Theory]
-        [InlineData(0, 0)]
-        [InlineData(0.3, 260)]
-        [InlineData(1, 260)]
-        [InlineData(2, 285)]
-        [InlineData(12, 535)]
-        [InlineData(13, 560)]
-        [InlineData(30, 560)]
-        [InlineData(365, 560)]
-        public void A_roll_takes_longer_for_more_days_but_never_over_the_cap(double days, int ms) =>
-            Assert.Equal(TimeSpan.FromMilliseconds(ms), DayRoll.Duration(days));
+        [InlineData(0, 60, 0)]
+        [InlineData(0.3, 60, 260)]
+        [InlineData(1, 60, 260)]
+        [InlineData(2, 60, 285)]
+        [InlineData(12, 60, 535)]
+        [InlineData(13, 60, 560)]
+        public void A_roll_takes_longer_for_more_days(double days, int frameRate, int ms) =>
+            Assert.Equal(TimeSpan.FromMilliseconds(ms), DayRoll.Duration(days, frameRate));
+
+        [Theory]
+        [InlineData(61)]
+        [InlineData(75)]
+        [InlineData(145)]
+        [InlineData(241)]
+        public void No_frame_moves_the_strip_over_more_than_one_day_up_to_the_cap(int frameRate)
+        {
+            double frame = 1000.0 / (frameRate - 1);
+            // The ease starts pi/2 times faster than the average: days per frame at the start.
+            for (int days = 1; days <= 365; days++)
+            {
+                var time = DayRoll.Duration(days, frameRate);
+                Assert.True(time <= DayRoll.MaxTime);
+                double peak = Math.PI / 2 * days / time.TotalMilliseconds * frame;
+                if (time < DayRoll.MaxTime) Assert.True(peak <= 1, $"{days} days at {frameRate}: {peak:0.00} days in the first frame");
+            }
+            // A month still shows every day at 60 Hz, and the longest jump ends at the cap.
+            Assert.True(DayRoll.Duration(30, 61) < DayRoll.MaxTime);
+            Assert.Equal(DayRoll.MaxTime, DayRoll.Duration(365, 61));
+        }
 
         // ---- day roll on two texts ----
 
@@ -427,6 +451,24 @@ namespace Shutdown.Tests
             Assert.Equal(0, w.MainCard.Extend);
             Assert.Equal(0, ((TranslateTransform)w.BelowCard.RenderTransform).Y);
             Assert.Equal(SizeToContent.Height, w.SizeToContent);
+        });
+
+        [Fact]
+        public void A_slide_cut_short_by_another_change_still_gives_the_window_its_fitting_height_back() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            w.ModeAt.IsChecked = true;
+            w.UpdateLayout();
+            Assert.True(w.ModeArea.IsMoving);
+            Assert.Equal(SizeToContent.Manual, w.SizeToContent);
+            // Motion stops (reduced motion switched on) while the slide runs, then the content changes height again.
+            Motion.SystemAllows = () => false;
+            w.ModeCountdown.IsChecked = true;
+            w.UpdateLayout();
+            Assert.False(w.ModeArea.IsMoving);
+            Assert.True(PumpUntil(() => w.SizeToContent == SizeToContent.Height, TimeSpan.FromSeconds(5)),
+                "the window kept its held height");
+            Assert.Equal(0, w.MainCard.Extend);
         });
 
         [Fact]

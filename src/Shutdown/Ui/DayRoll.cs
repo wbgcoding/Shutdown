@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -62,8 +63,8 @@ namespace Shutdown.Ui
     /// <summary>
     /// Shows a day in a text between two arrow buttons. A change slides the old day out to one side and the new one
     /// in from the other; a jump of several days flips through every day in between, quickly at first and slowing
-    /// down to the last, in no more than <see cref="MaxTime"/>. A new day picked while it rolls carries on from where
-    /// the strip is.
+    /// down to the last. No frame moves the strip over more than one day, so every day is seen, as far as
+    /// <see cref="MaxTime"/> allows. A new day picked while it rolls carries on from where the strip is.
     /// </summary>
     internal sealed class DayRoll : Animatable
     {
@@ -75,9 +76,11 @@ namespace Shutdown.Ui
         internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(260);
         /// <summary>Each further day adds this much, up to <see cref="MaxTime"/>.</summary>
         internal static readonly TimeSpan PerDay = TimeSpan.FromMilliseconds(25);
-        /// <summary>A month's jump still ends this quickly.</summary>
-        internal static readonly TimeSpan MaxTime = TimeSpan.FromMilliseconds(560);
-        static readonly IEasingFunction Ease = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
+        /// <summary>Beyond this many days' worth of time a jump no longer shows every day, it ends in this time.</summary>
+        internal static readonly TimeSpan MaxTime = TimeSpan.FromMilliseconds(1500);
+        /// <summary>The start of the ease is this many times faster than the average; a little over the sine's own pi/2.</summary>
+        const double PeakFactor = 1.7;
+        static readonly IEasingFunction Ease = Frozen.Of(new SineEase { EasingMode = EasingMode.EaseOut });
 
         readonly TextBlock _front, _back;
         readonly TranslateTransform _frontShift = new TranslateTransform(), _backShift = new TranslateTransform();
@@ -86,6 +89,8 @@ namespace Shutdown.Ui
         DayStrip _strip;
         bool _shown;
         string _frontText, _backText;
+        // The text of each day on the strip, formatted once per roll: the strip renders every frame.
+        readonly Dictionary<DateTime, string> _texts = new Dictionary<DateTime, string>();
 
         /// <param name="front">Holds the day in the middle; at rest it shows the current day.</param>
         /// <param name="back">Shows the day coming in or going out beside it; hidden at rest.</param>
@@ -115,11 +120,16 @@ namespace Shutdown.Ui
 
         internal bool Rolling { get; private set; }
 
-        /// <summary>How long a roll across this many days takes.</summary>
-        internal static TimeSpan Duration(double days)
+        /// <summary>
+        /// How long a roll across this many days takes at this frame rate (as <see cref="Motion.FrameRate"/>: one
+        /// above the monitor's refresh rate): long enough that the fastest frame moves over no more than one day.
+        /// </summary>
+        internal static TimeSpan Duration(double days, int frameRate)
         {
             if (days <= 0) return TimeSpan.Zero;
             double ms = StepTime.TotalMilliseconds + PerDay.TotalMilliseconds * (Math.Ceiling(days) - 1);
+            double frame = 1000.0 / Math.Max(1, frameRate - 1);
+            ms = Math.Max(ms, days * PeakFactor * frame);
             return TimeSpan.FromMilliseconds(Math.Min(MaxTime.TotalMilliseconds, ms));
         }
 
@@ -135,13 +145,14 @@ namespace Shutdown.Ui
             if (day == _strip.Target)
             {
                 // Same day, maybe in another language.
+                _texts.Clear();
                 if (!Rolling) Render();
                 return;
             }
             var next = Strip.Toward(day, Position);
             Seek(next);
             double distance = Math.Abs(next.Count - next.Position);
-            var roll = Motion.Move(next.Position, next.Count, new Duration(Duration(distance)), Ease);
+            var roll = Motion.Move(next.Position, next.Count, new Duration(Duration(distance, Motion.FrameRate)), Ease);
             roll.Completed += (s, e) =>
             {
                 // A newer roll replaced this one.
@@ -156,6 +167,7 @@ namespace Shutdown.Ui
         internal void Seek(DayStrip strip)
         {
             _strip = strip;
+            _texts.Clear();
             BeginAnimation(PositionProperty, null);
             SetValue(PositionProperty, strip.Position);
             Render();
@@ -174,7 +186,7 @@ namespace Shutdown.Ui
             var (front, next, progress) = _strip.At(Position);
             double spacing = Math.Max(0, _spacing());
             int way = _strip.Direction;
-            SetText(_front, ref _frontText, _format(front));
+            SetText(_front, ref _frontText, TextOf(front));
             _frontShift.X = -way * progress * spacing;
             _front.Opacity = Fade(progress);
             if (progress <= 0)
@@ -183,9 +195,15 @@ namespace Shutdown.Ui
                 _backShift.X = 0;
                 return;
             }
-            SetText(_back, ref _backText, _format(next));
+            SetText(_back, ref _backText, TextOf(next));
             _backShift.X = way * (1 - progress) * spacing;
             _back.Opacity = Fade(1 - progress);
+        }
+
+        string TextOf(DateTime day)
+        {
+            if (!_texts.TryGetValue(day, out string text)) _texts[day] = text = _format(day);
+            return text;
         }
 
         // Dims a little on the way out, so a day turning away reads softer than the one arriving.

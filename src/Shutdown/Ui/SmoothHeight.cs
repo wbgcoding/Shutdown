@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace Shutdown.Ui
 {
@@ -79,8 +80,9 @@ namespace Shutdown.Ui
                 _height = desired.Height;
                 if (!double.IsNaN(previous) && Motion.On(this) && drawn != desired.Height)
                     Begin(previous, drawn, desired.Height);
-                else
-                    Stop();
+                else if (Stop())
+                    // A move that ends here is announced after the layout pass: the window fits its content again then.
+                    Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => Settled?.Invoke(this, EventArgs.Empty)));
             }
             return new Size(desired.Width, Math.Min(desired.Height, constraint.Height));
         }
@@ -94,8 +96,7 @@ namespace Shutdown.Ui
                 if (move != _move) return;
                 Stop();
                 Settled?.Invoke(this, EventArgs.Empty);
-            };
-            // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
+            };            // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
             IsMoving = true;
             InvalidateArrange();
             Moving?.Invoke(previous, drawn, height);
@@ -105,14 +106,17 @@ namespace Shutdown.Ui
             BeginAnimation(OffsetProperty, slide);
         }
 
-        void Stop()
+        /// <summary>Ends a move right now; true when one was running.</summary>
+        bool Stop()
         {
             _move++;
-            if (IsMoving) InvalidateArrange();
+            bool was = IsMoving;
+            if (was) InvalidateArrange();
             IsMoving = false;
             // The change callbacks tell the followers.
             BeginAnimation(OffsetProperty, null);
             SetValue(OffsetProperty, 0.0);
+            return was;
         }
 
         void OnOffset()
