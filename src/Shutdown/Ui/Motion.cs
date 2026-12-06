@@ -1,8 +1,10 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace Shutdown.Ui
 {
@@ -33,10 +35,24 @@ namespace Shutdown.Ui
         /// <summary>The Windows setting "Show animations in Windows"; off means reduced motion.</summary>
         internal static Func<bool> SystemAllows = () => SystemParameters.ClientAreaAnimation;
 
-        /// <summary>Whether an element animates now: motion is on, Windows allows it, and the element can be seen.</summary>
+        /// <summary>
+        /// Whether an element animates now: motion is on, Windows allows it, the element can be seen and its window
+        /// has drawn its first frame.
+        /// </summary>
         internal static bool On(UIElement element) =>
             Animations && SystemAllows() && element.IsVisible &&
-            (!(element is FrameworkElement fe) || fe.IsLoaded);
+            (!(element is FrameworkElement fe) || fe.IsLoaded) && !IsOpening(element);
+
+        // Followed windows that have not drawn their first frame yet, or are being laid out for a new monitor scale.
+        // While a window opens, its layout settles over several passes (templates, text, the monitor's scale);
+        // animating those changes made the window open too tall and then jump to its height.
+        static readonly ConditionalWeakTable<Window, object> Opening = new ConditionalWeakTable<Window, object>();
+
+        static bool IsOpening(UIElement element)
+        {
+            var window = Window.GetWindow(element);
+            return window != null && Opening.TryGetValue(window, out _);
+        }
 
         /// <summary>
         /// The frame rate to ask for on a monitor that refreshes <paramref name="hertz"/> times a second (as Windows
@@ -68,6 +84,16 @@ namespace Shutdown.Ui
         internal static void Follow(Window window)
         {
             IntPtr monitor = IntPtr.Zero;
+            Opening.Add(window, null);
+            window.ContentRendered += (s, e) => Opening.Remove(window);
+            // A new monitor scale lays the window out again; that pass must not slide either. Loaded priority runs
+            // after the layout pass the change starts.
+            window.DpiChanged += (s, e) =>
+            {
+                Opening.Remove(window);
+                Opening.Add(window, null);
+                window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => Opening.Remove(window)));
+            };
 
             void Update(bool force)
             {

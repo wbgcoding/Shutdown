@@ -57,8 +57,12 @@ namespace Shutdown.Tests
             w.ShowInTaskbar = false;
             w.ShowActivated = false;
             Motion.Animations = false;
+            bool rendered = false;
+            w.ContentRendered += (s, e) => rendered = true;
             w.Show();
             w.UpdateLayout();
+            // A user can click only once the first frame is on screen; changes before it never slide.
+            Assert.True(PumpUntil(() => rendered, TimeSpan.FromSeconds(5)), "the window never drew its first frame");
             Motion.Animations = animate;
             Motion.SystemAllows = () => true;
             return w;
@@ -102,6 +106,46 @@ namespace Shutdown.Tests
         [InlineData(-5, 60)]
         public void Frame_rate_follows_the_monitor_and_never_drops_under_sixty(int hertz, int expected) =>
             Assert.Equal(expected, Motion.FrameRateFor(hertz));
+
+        [Fact]
+        public void Opening_the_window_slides_nothing_and_takes_its_height_at_once() => Sta.Run(() =>
+        {
+            // Animations on from the start: the layout settles over several passes while the window opens (the date
+            // row of date mode changes its height among them), and none of them may slide.
+            Loc.I.Apply("en");
+            MainWindow.Uptime = () => _now.ToUniversalTime() - Boot;
+            MainWindow.BootMarker = () => "boot:7";
+            Motion.Animations = true;
+            Motion.SystemAllows = () => true;
+            var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
+            var w = new MainWindow(store, new Settings { Mode = "At", Action = "Hibernate" }, new FakeRunner(),
+                new FakeRunnerControl(), () => _now);
+            _windows.Add(w);
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = -30000;
+            w.Top = -30000;
+            w.ShowInTaskbar = false;
+            w.ShowActivated = false;
+            int moves = 0;
+            var heights = new List<double>();
+            w.ModeArea.Moving += (previous, drawn, height) => moves++;
+            // Only frames after the window is set up count: the layout passes before that never reach the screen.
+            bool initialized = false;
+            w.SourceInitialized += (s, e) => initialized = true;
+            EventHandler frame = (s, e) => { if (initialized) heights.Add(w.ActualHeight); };
+            CompositionTarget.Rendering += frame;
+            try
+            {
+                w.Show();
+                PumpUntil(() => false, TimeSpan.FromMilliseconds(700));
+            }
+            finally { CompositionTarget.Rendering -= frame; }
+
+            Assert.Equal(0, moves);
+            Assert.Equal(0, w.ModeArea.Offset);
+            Assert.NotEmpty(heights);
+            Assert.All(heights, h => Assert.Equal(heights[heights.Count - 1], h));
+        });
 
         [Fact]
         public void Every_animation_asks_for_the_current_frame_rate() => Sta.Run(() =>
