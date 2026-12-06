@@ -18,6 +18,9 @@ namespace Shutdown
 
         static readonly TimeSpan RunnerKillWait = TimeSpan.FromSeconds(2);
 
+        /// <summary>A cancel that keeps the window busy longer than this leaves a line with the time per part.</summary>
+        const long SlowAbortMs = 250;
+
         void OnAbort(object sender, RoutedEventArgs e) => AbortSchedule();
 
         void OnRetryAbort(object sender, RoutedEventArgs e) => AbortSchedule();
@@ -52,11 +55,15 @@ namespace Shutdown
             var failed = new List<string>();
             // Still saved, the schedule would come back with the next window, which restarts its runner.
             if (!saved) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             bool timerStopped = StopWindowsTimer(out string timerDetail, out bool timerFound);
             if (!timerStopped) failed.Add(timerDetail);
+            long timerMs = watch.ElapsedMilliseconds;
             bool runnerFound = _control.IsAlive();
             bool runnerStopped = StopRunnerFully(saved, out string runnerDetail);
             if (!runnerStopped) failed.Add(runnerDetail);
+            if (watch.ElapsedMilliseconds > SlowAbortMs)
+                Log.Write("slow abort " + watch.ElapsedMilliseconds + " ms: timer " + timerMs + " ms, runner " + (watch.ElapsedMilliseconds - timerMs) + " ms");
 
             if (failed.Count > 0)
             {

@@ -68,9 +68,13 @@ namespace Shutdown.Tests
             var w = ScheduledAndShown(out var closed);
             _runner.Calls.Clear();
             w.Close();
+            // The window goes before the cancel starts, so it never sits there frozen while shutdown.exe runs.
+            int callsWhenHidden = -1;
+            w.IsVisibleChanged += (s, e) => { if (!w.IsVisible && callsWhenHidden < 0) callsWhenHidden = _runner.Calls.Count; };
             Click(w.CloseCancelPlanButton);
 
             Assert.True(closed[0]);
+            Assert.Equal(0, callsWhenHidden);
             Assert.Equal(new[] { "/a", "/a" }, _runner.Calls);
             Assert.Null(_store.Load().PendingAction);
         });
@@ -85,6 +89,7 @@ namespace Shutdown.Tests
             Click(w.CloseCancelPlanButton);
 
             Assert.False(closed[0]);
+            Assert.True(w.IsVisible, "the window must come back with the error");
             Assert.False(w.IsCloseConfirmOpen);
             Assert.True(w.MainContent.IsEnabled);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
@@ -183,6 +188,9 @@ namespace Shutdown.Tests
             next.Closed += (s, e) => nextClosed = true;
             _runner.Calls.Clear();
             next.Close();
+            // The cancel runs one dispatcher turn later, with the window hidden first.
+            Assert.Empty(_runner.Calls);
+            FlushDispatcher();
 
             Assert.True(nextClosed);
             Assert.False(next.IsCloseConfirmOpen);
@@ -201,8 +209,10 @@ namespace Shutdown.Tests
             _runner.Result = a => a == "/a" ? Core.ShutdownRunner.ErrorAccessDenied : 0;
             _runner.ApiResult = () => Core.ShutdownRunner.ErrorAccessDenied;
             w.Close();
+            FlushDispatcher();
 
             Assert.False(closed);
+            Assert.True(w.IsVisible, "the window must come back with the error");
             Assert.False(w.IsCloseConfirmOpen);
             Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
             Assert.Equal("Shutdown", _store.Load().PendingAction);

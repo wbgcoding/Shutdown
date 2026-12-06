@@ -30,10 +30,9 @@ namespace Shutdown
             if (!_settings.ConfirmClose)
             {
                 if (!_settings.CloseCancelsPlan) return false;
-                AbortSchedule();
-                if (_msgKey != AbortFailedKey) return false;
-                // A part that may still run stays on its card with the error and Retry; the window must not go.
-                if (IsHiddenOrMinimized) Dispatcher.BeginInvoke(new Action(BringToFront));
+                // Hide() is not allowed while Closing runs, so this close stops and the cancel follows one turn later
+                // with the window already gone, as with the question's own cancel button.
+                Dispatcher.BeginInvoke(new Action(CancelPlanAndClose));
                 return true;
             }
             if (IsCloseConfirmOpen) CloseKeepButton.Focus();
@@ -115,25 +114,41 @@ namespace Shutdown
         }
 
         // "Don't ask again" makes the chosen exit the one every later close takes.
-        void CloseAnswered(bool cancelsPlan)
+        void RememberCloseChoice(bool cancelsPlan)
         {
-            if (CloseDontAsk.IsChecked == true)
-            {
-                _settings.ConfirmClose = false;
-                _settings.CloseCancelsPlan = cancelsPlan;
-            }
-            CloseWithoutAsking();
+            if (CloseDontAsk.IsChecked != true) return;
+            _settings.ConfirmClose = false;
+            _settings.CloseCancelsPlan = cancelsPlan;
         }
 
-        void OnCloseKeep(object sender, RoutedEventArgs e) => CloseAnswered(false);
+        void OnCloseKeep(object sender, RoutedEventArgs e)
+        {
+            RememberCloseChoice(false);
+            CloseWithoutAsking();
+        }
 
         void OnCloseCancelPlan(object sender, RoutedEventArgs e)
         {
             HideCloseConfirm();
+            RememberCloseChoice(true);
+            CancelPlanAndClose();
+        }
+
+        /// <summary>
+        /// Cancels the schedule and closes. The window goes first: cancelling waits for shutdown.exe and the runner,
+        /// and a window that stops drawing meanwhile looks frozen. A part that may still run brings it back with
+        /// the error and Retry on the card.
+        /// </summary>
+        void CancelPlanAndClose()
+        {
+            Hide();
             AbortSchedule();
-            // A part that may still run stays on its card with the error and Retry; the window must not go.
-            if (_msgKey == AbortFailedKey) return;
-            CloseAnswered(true);
+            if (_msgKey == AbortFailedKey)
+            {
+                BringToFront();
+                return;
+            }
+            CloseWithoutAsking();
         }
 
         void OnCloseBack(object sender, RoutedEventArgs e) => HideCloseConfirm();
