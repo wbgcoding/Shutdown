@@ -97,19 +97,23 @@ namespace Shutdown
                 // The runner reads the settings again when the old target comes up and then waits for the new one.
                 _settings.PendingDue = (long)pending.Due.TotalMilliseconds;
                 if (Persist()) return;
+                // The next save would otherwise write the target the runner was never told about.
+                _settings.PendingDue = (long)handed.Due.TotalMilliseconds;
                 Revert(pending, handed);
                 ShowError("ErrRunnerStart", null, true);
                 return;
             }
 
             // Windows' timer, or an earlier target the waiting runner would only see too late: replace it.
-            var targetUtc = pending.TargetUtc;
+            // From the uptime target: a clock change not yet seen by OnTimeChanged must not move it.
+            var due = pending.Due;
             ScheduleResult Compute()
             {
-                double seconds = (targetUtc - NowUtc()).TotalSeconds;
+                var left = due - Uptime();
+                double seconds = left.TotalSeconds;
                 if (seconds > Schedule.MaxSeconds) return ScheduleResult.Invalid("ErrTooLong");
                 if (seconds <= 0) return ScheduleResult.Invalid("ErrPast");
-                return ScheduleResult.Valid(targetUtc, (int)Math.Ceiling(seconds));
+                return ScheduleResult.Valid(NowUtc() + left, (int)Math.Ceiling(seconds));
             }
             ReplaceSchedule(pending.Action, Compute, pending.Total);
             // The old schedule could not be taken back, so it still runs as it was.
@@ -121,6 +125,12 @@ namespace Shutdown
         {
             _adjustTimer?.Stop();
             _handed = null;
+        }
+
+        /// <summary>Puts back the target of a +/- that DropAdjust forgot, when that schedule is still the one shown.</summary>
+        void RevertDropped(Pending pending, Handed handed)
+        {
+            if (pending != null && handed != null && _pending == pending) Revert(pending, handed);
         }
 
         void Revert(Pending pending, Handed handed)

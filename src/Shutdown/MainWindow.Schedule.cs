@@ -8,12 +8,20 @@ namespace Shutdown
     {
         void ReplaceSchedule(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total = null)
         {
+            // A +/- not handed over yet: if the old schedule cannot be taken back, the card shows its real target again.
+            var handed = _handed;
+            var adjusted = _pending;
             DropAdjust();
             HideMessage();
             if (TryOverride(action, compute, total)) return;
-            if (!TryRun(Schedule.AbortArgs, out int abortCode)) return;
+            if (!TryRun(Schedule.AbortArgs, out int abortCode))
+            {
+                RevertDropped(adjusted, handed);
+                return;
+            }
             if (!AbortSucceeded(abortCode))
             {
+                RevertDropped(adjusted, handed);
                 ShowRunError(Schedule.AbortArgs, abortCode);
                 return;
             }
@@ -26,8 +34,8 @@ namespace Shutdown
             if (!result.Ok)
             {
                 if (replaced) ShowInfo("MsgOldCancelled");
-                Persist();
-                if (stopRunner) StopRunner();
+                bool cleared = Persist();
+                if (stopRunner) StopRunner(cleared);
                 UpdateUi();
                 return;
             }
@@ -48,9 +56,10 @@ namespace Shutdown
                 StoredSchedule.Store(_settings, action, _pending.Due, BootMarker());
             }
             bool saved = Persist();
-            // The old runner goes only now: the settings no longer hold its schedule.
-            if (stopRunner) StopRunner();
-            if (_pending?.AppTimed == true) StartRunner(saved);
+            // The old runner goes only now: the settings no longer hold its schedule. One that stays would hold the
+            // lock, so a new runner could not take over; its error stays on screen instead.
+            bool oldGone = !stopRunner || StopRunner(saved);
+            if (_pending?.AppTimed == true && oldGone) StartRunner(saved);
             else if (!saved && _pending != null && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
             UpdateUi();
         }

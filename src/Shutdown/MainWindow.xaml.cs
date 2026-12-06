@@ -84,8 +84,9 @@ namespace Shutdown
             InitializeCountdown(settings);
 
             // One real hour ahead: wall-clock math lands in the gap or an hour off on a DST change day.
-            var start = Now().ToUniversalTime().AddHours(1).ToLocalTime();
-            start = start.AddMinutes((5 - start.Minute % 5) % 5);
+            // Rounded up to five minutes before going local, so the rounding cannot step into a DST gap either.
+            var utc = Now().ToUniversalTime().AddHours(1);
+            var start = utc.AddMinutes((5 - utc.Minute % 5) % 5).ToLocalTime();
             _date = start.Date;
             AtHour.Value = start.Hour;
             AtMinute.Value = start.Minute;
@@ -329,7 +330,8 @@ namespace Shutdown
             if (_keepingAhead) return;
             var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
             if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
-            var earliest = now.AddSeconds(Schedule.MinPickLeadSeconds);
+            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
+            var earliest = now.ToUniversalTime().AddSeconds(Schedule.MinPickLeadSeconds).ToLocalTime();
             earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
             // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
             for (int i = 0; i < 120 && !FarEnough(Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now), now); i++)
@@ -399,8 +401,9 @@ namespace Shutdown
 
         void OnStart(object sender, RoutedEventArgs e)
         {
-            if (!Compute(Now()).Ok) { UpdateUi(); return; }
+            // The typed minutes first: checked before, a value that turns out invalid would cancel the old schedule.
             if (SelectedMode == TimeMode.Countdown && !DurMinutes.Commit()) return;
+            if (!Compute(Now()).Ok) { UpdateUi(); return; }
             ReplaceSchedule(SelectedAction, () => Compute(Now()));
         }
 

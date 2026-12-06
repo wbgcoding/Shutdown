@@ -45,8 +45,8 @@ namespace Shutdown
         {
             HideMessage();
             var was = _pending;
-            // A schedule that never reached the settings file cannot come back from it.
-            bool wasInFile = !_pendingUnsaved;
+            // Only a schedule that reached the settings file can come back from it.
+            bool inFile = !_pendingUnsaved && _settings.PendingAction != null;
             ClearPending(persist: false);
             // The runner ignores a cancel signal while its schedule is still saved, so the settings go first.
             bool saved = PersistRetry();
@@ -54,7 +54,7 @@ namespace Shutdown
 
             var failed = new List<string>();
             // Still saved, the schedule would come back with the next window, which restarts its runner.
-            if (!saved) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
+            if (!saved && inFile) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
             var watch = System.Diagnostics.Stopwatch.StartNew();
             bool timerStopped = StopWindowsTimer(out string timerDetail, out bool timerFound);
             if (!timerStopped) failed.Add(timerDetail);
@@ -69,8 +69,9 @@ namespace Shutdown
             {
                 // The part that may still run keeps its card, so it stays visible and can be cancelled again. A
                 // schedule the settings still hold counts as running: the next window would carry it on.
-                if (was != null && ((!saved && wasInFile) || (was.AppTimed ? !runnerStopped : !timerStopped)))
+                if (was != null && ((!saved && inFile) || (was.AppTimed ? !runnerStopped : !timerStopped)))
                 {
+                    // Saved again, so the card stays true: a runner that would not stop carries out what it shows.
                     _pending = was;
                     StoredSchedule.Store(_settings, was.Action, was.Due, BootMarker());
                     Persist();
@@ -113,13 +114,14 @@ namespace Shutdown
                     if (_runner is IShutdownAbort)
                     {
                         way = "AbortSystemShutdown";
-                        code = AbortByApi(code);
+                        code = AbortByApi(ran ? code : RunnerControl.ErrorStillRunning);
                     }
                     else if (!ran) code = RunnerControl.ErrorStillRunning;
                 }
                 if (code == ShutdownRunner.ErrorNoShutdownInProgress) return true;
-                // 0: a timer was stopped; the next round checks that no other one is left.
-                found = true;
+                // 0: a timer was stopped; the next round checks that no other one is left. A failed round says
+                // nothing about whether one was pending.
+                if (code == 0) found = true;
             }
             detail = way + ": " + Loc.I.F("ExitCodeFmt", code);
             return false;
@@ -183,10 +185,15 @@ namespace Shutdown
             return false;
         }
 
-        /// <summary>Stops the runner of a schedule the settings no longer hold. Shows an error when it keeps running.</summary>
-        void StopRunner()
+        /// <summary>
+        /// Stops the runner of a schedule the settings no longer hold (saved: that change reached the file). Shows an
+        /// error and returns false when it keeps running.
+        /// </summary>
+        bool StopRunner(bool saved = true)
         {
-            if (!StopRunnerFully(true, out string detail)) ShowError("ErrRunnerStop", detail, true);
+            if (StopRunnerFully(saved, out string detail)) return true;
+            ShowError("ErrRunnerStop", detail, true);
+            return false;
         }
     }
 }

@@ -231,6 +231,53 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_new_start_whose_abort_fails_shows_the_unchanged_target_again() => Sta.Run(() =>
+        {
+            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            // A +15 not handed over yet, then Start: the old timer cannot be taken back, so it still runs as it was.
+            Click(w.Extend15Button);
+            Assert.Equal("0:45:00", w.PendingClock.Text);
+            _runner.Result = a => ShutdownRunner.ErrorAccessDenied;
+            Click(w.StartButton);
+
+            Assert.Equal(new[] { "/a" }, _runner.Calls);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            Assert.Equal(Due(30), s.PendingDue);
+        });
+
+        [Fact]
+        public void Postponing_hibernate_that_cannot_be_saved_keeps_the_old_target_in_the_settings() => Sta.Run(() =>
+        {
+            var s = new Settings();
+            var w = Make(s);
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            long before = s.PendingDue.Value;
+            Click(w.Extend15Button);
+            var held = new FileStream(_store.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+            try { w.CommitAdjust(); }
+            finally { held.Dispose(); }
+
+            // The runner was never told about the later target, so the next save must not write it either.
+            Assert.Equal(before, s.PendingDue);
+            Assert.Equal("1:00:00", w.PendingClock.Text);
+            Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+        });
+
+        [Fact]
+        public void Command_abort_with_nothing_scheduled_and_an_unsaveable_file_says_nothing_was_scheduled() => Sta.Run(() =>
+        {
+            var w = Make();
+            // A settings file of a newer version is never overwritten.
+            File.WriteAllText(_store.FilePath, "{\"Version\":99}");
+            _store.Load();
+            w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
+
+            Assert.Equal(Loc.I["NothingScheduled"], w.MessageText.Text);
+        });
+
+        [Fact]
         public void Time_left_turns_yellow_then_red_near_the_end() => Sta.Run(() =>
         {
             var w = Make();
