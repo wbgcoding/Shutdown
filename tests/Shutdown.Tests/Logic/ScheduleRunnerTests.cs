@@ -112,7 +112,8 @@ namespace Shutdown.Tests
             Assert.Equal(RunnerOutcome.Cancelled, rig.Run());
             Assert.Empty(rig.Shutdown.Calls);
             Assert.Equal(0, rig.Suspend.Calls);
-            Assert.Equal(0, rig.Resets);
+            // The signal is cleared before every check of the file; the runner ends all the same.
+            Assert.Equal(1, rig.Resets);
         }
 
         [Fact]

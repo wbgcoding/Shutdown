@@ -115,10 +115,12 @@ namespace Shutdown.Core
         /// </summary>
         bool StillStored(StoredSchedule schedule)
         {
+            // Cleared before the file is read: a window that saves and signals in between is then either seen in
+            // the file or leaves its signal set for the next wait.
+            _resetCancel();
             var current = Usable(_load());
             if (current == null || current.Action != schedule.Action || current.Due != schedule.Due) return false;
             _log("cancel signal ignored, the schedule is still saved");
-            _resetCancel();
             return true;
         }
 

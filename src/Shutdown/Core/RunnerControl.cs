@@ -120,10 +120,11 @@ namespace Shutdown.Core
 
         public bool WaitGone(TimeSpan timeout)
         {
-            var giveUp = DateTime.UtcNow + timeout;
+            // A clock change must not stretch or cut the wait.
+            var waited = System.Diagnostics.Stopwatch.StartNew();
             while (IsAlive())
             {
-                if (DateTime.UtcNow >= giveUp) return false;
+                if (waited.Elapsed >= timeout) return false;
                 Thread.Sleep(30);
             }
             return true;
