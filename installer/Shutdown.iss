@@ -534,9 +534,12 @@ var
   App: String;
   ResultCode: Integer;
 begin
-  if CurStep = ssPostInstall then
-    ResumeRunner;
-  if (CurStep <> ssDone) or not IsManagedInstall then
+  if CurStep <> ssDone then
+    Exit;
+  // Only once setup is done: started earlier, the runner could keep a handle on the uninstall data
+  // open, and the next update would then write a second uninstaller beside it.
+  ResumeRunner;
+  if not IsManagedInstall then
     Exit;
   App := ExpandConstant('{app}\Shutdown.exe');
   // A shortcut that cannot be written must not keep the app from starting.
