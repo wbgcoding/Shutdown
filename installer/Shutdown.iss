@@ -41,7 +41,7 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 SetupIconFile=..\src\Shutdown\Assets\Shutdown.ico
 UninstallDisplayIcon={app}\Shutdown.exe
-; A running copy is asked to close in PrepareToInstall and CurUninstallStepChanged, so no AppMutex prompt.
+; A running copy is asked to close in PrepareToInstall and InitializeUninstall, so no AppMutex prompt.
 CloseApplications=yes
 CloseApplicationsFilter=Shutdown.exe
 RestartApplications=no
@@ -354,15 +354,27 @@ begin
     Result := Value;
 end;
 
+// The app starts its background process as "<exe>" --runner; nothing but spaces may follow the switch.
+function IsRunnerCommand(const CommandLine: String): Boolean;
+var
+  Tail: String;
+begin
+  Tail := '" --runner';
+  Result := (Length(CommandLine) > Length(Tail)) and
+    (Copy(CommandLine, Length(CommandLine) - Length(Tail) + 1, Length(Tail)) = Tail);
+end;
+
 // Ends this app's processes in setup's own session (an elevated setup still runs on the user's desktop): its
-// background process, found by its --runner switch wherever that copy lives, and anything started from Exe. Another
-// program that happens to be called Shutdown.exe, and Shutdown in another user's session, are left alone.
+// background process, found by the --runner switch the app starts it with wherever that copy lives and whatever the
+// file is called, and anything started from Exe. Another program that happens to be called Shutdown.exe, and
+// Shutdown in another user's session, are left alone.
 procedure EndAppProcesses(const Exe: String);
 var
   Session: Cardinal;
   Locator, Service, Found, Item: Variant;
   I: Integer;
   CommandLine, Path: String;
+  Runner: Boolean;
 begin
   if not ProcessIdToSessionId(GetCurrentProcessId, Session) then
   begin
@@ -373,15 +385,16 @@ begin
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
     Found := Service.ExecQuery('SELECT ProcessId, CommandLine, ExecutablePath FROM Win32_Process ' +
-      'WHERE Name = ''Shutdown.exe'' AND SessionId = ' + IntToStr(Session));
+      'WHERE (Name = ''Shutdown.exe'' OR CommandLine LIKE ''%--runner%'') AND SessionId = ' + IntToStr(Session));
     for I := 0 to Found.Count - 1 do
     begin
       Item := Found.ItemIndex(I);
-      CommandLine := Lowercase(VariantText(Item.CommandLine));
+      CommandLine := Trim(Lowercase(VariantText(Item.CommandLine)));
       Path := VariantText(Item.ExecutablePath);
-      if (Pos('--runner', CommandLine) > 0) or (CompareText(Path, Exe) = 0) then
+      Runner := IsRunnerCommand(CommandLine);
+      if Runner or (CompareText(Path, Exe) = 0) then
       begin
-        if (Pos('--runner', CommandLine) > 0) and (Path <> '') then
+        if Runner and (Path <> '') then
           EndedRunnerExe := Path;
         EndProcess(Item.ProcessId);
       end;
@@ -391,8 +404,9 @@ begin
   end;
 end;
 
-// A hibernate or sleep schedule lives in the settings file; the background process that carried it out is gone with
-// the app, so the saved schedule goes too. Otherwise a reinstall before the next restart would pick it up again.
+// The schedule saved in the settings file goes with the app: the background process that carried out a hibernate or
+// sleep is gone, and a shutdown or restart timer is cancelled with it. Otherwise a reinstall before the next restart
+// would show or pick it up again.
 procedure ClearSavedSchedule(const DataDir: String);
 var
   Path: String;
@@ -404,7 +418,9 @@ begin
     Exit;
   Text := String(Json);
   if (StringChangeEx(Text, '"PendingAction": "Hibernate"', '"PendingAction": null', True) +
-    StringChangeEx(Text, '"PendingAction": "Sleep"', '"PendingAction": null', True)) = 0 then
+    StringChangeEx(Text, '"PendingAction": "Sleep"', '"PendingAction": null', True) +
+    StringChangeEx(Text, '"PendingAction": "Shutdown"', '"PendingAction": null', True) +
+    StringChangeEx(Text, '"PendingAction": "Restart"', '"PendingAction": null', True)) = 0 then
     Exit;
   if not SaveStringToFile(Path, AnsiString(Text), False) then
     Log('Saved schedule not cleared: ' + Path);
@@ -419,6 +435,7 @@ end;
 function CloseRunningApp(const Exe: String; Resume: Boolean; SilentAnswer: Integer): Boolean;
 var
   ResultCode, Waited: Integer;
+  WindowStayed: Boolean;
 begin
   Result := True;
   if not AppRunning and FileUnlocked(Exe) then
@@ -430,6 +447,7 @@ begin
     Sleep(100);
     Waited := Waited + 100;
   end;
+  WindowStayed := CheckForMutexes(InstanceMutex);
   if not CheckForMutexes(RunnerMutex) and WaitUntilClosed(Exe, 5000) then
     Exit;
   if Resume and not CheckForMutexes(InstanceMutex) then
@@ -451,8 +469,9 @@ begin
     EndAppProcesses(Exe);
   Result := WaitUntilClosed(Exe, 5000);
   // A schedule the app could not save would otherwise keep its Windows timer with nothing left to show or cancel it,
-  // so it is cancelled as the message box said.
-  if Result then
+  // so it is cancelled as the message box said. Only a window holds such a schedule: with just the background
+  // process left, a pending timer belongs to another program.
+  if Result and WindowStayed then
     Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
@@ -704,8 +723,65 @@ begin
     Result := StrToInt64Def(Digits, -1);
 end;
 
+// The marker the app saves with a schedule (BootInfo.ReadMarker): the record number of the newest Kernel-Boot 27
+// event that is not a resume from hibernate. Unlike the uptime it changes on a Fast Startup boot. Empty when unknown.
+function CurrentBootMarker: String;
+var
+  Output: TExecOutput;
+  ResultCode, I, P: Integer;
+  Line, Digits: String;
+begin
+  Result := '';
+  try
+    if not ExecAndCaptureOutput(ExpandConstant('{sys}\wevtutil.exe'),
+      'qe System "/q:*[System[Provider[@Name=''Microsoft-Windows-Kernel-Boot''] and EventID=27] and ' +
+      'EventData[Data[@Name=''BootType'']!=2]]" /c:1 /rd:true /f:xml', '', SW_HIDE, ewWaitUntilTerminated,
+      ResultCode, Output) or (ResultCode <> 0) then
+      Exit;
+  except
+    Log('Boot marker not readable: ' + GetExceptionMessage);
+    Exit;
+  end;
+  for I := 0 to GetArrayLength(Output.StdOut) - 1 do
+  begin
+    Line := Output.StdOut[I];
+    P := Pos('<EventRecordID>', Line);
+    if P > 0 then
+    begin
+      P := P + Length('<EventRecordID>');
+      Digits := '';
+      while (P <= Length(Line)) and (Line[P] >= '0') and (Line[P] <= '9') do
+      begin
+        Digits := Digits + Line[P];
+        P := P + 1;
+      end;
+      if Digits <> '' then
+        Result := 'boot:' + Digits;
+      Exit;
+    end;
+  end;
+end;
+
+// The text value of a key in the settings file with its spaces removed, or empty.
+function JsonText(const Text, Key: String): String;
+var
+  P: Integer;
+begin
+  Result := '';
+  P := Pos('"' + Key + '":"', Text);
+  if P = 0 then
+    Exit;
+  Result := Copy(Text, P + Length(Key) + 4, Length(Text));
+  P := Pos('"', Result);
+  if P = 0 then
+    Result := ''
+  else
+    Result := Copy(Result, 1, P - 1);
+end;
+
 // True when the settings file was last written before Windows started, so its schedule belongs to an earlier
 // session whose Windows timer is gone. Any save in this session drops such a schedule, so a newer file is current.
+// Only a guess after a Fast Startup boot, where the uptime runs on; the boot marker decides when it can be read.
 function WrittenBeforeBoot(const Path: String): Boolean;
 var
   Rec: TFindRec;
@@ -736,6 +812,7 @@ var
   Text: String;
   Due: Int64;
   ResultCode: Integer;
+  Marker, Saved: String;
 begin
   Path := DataDir + '\Shutdown.settings.json';
   if not LoadStringFromFile(Path, Json) then
@@ -750,7 +827,17 @@ begin
     Log('Saved schedule is past its time, not cancelling');
     Exit;
   end;
-  if WrittenBeforeBoot(Path) then
+  Marker := CurrentBootMarker;
+  Saved := JsonText(Text, 'PendingBoot');
+  if (Marker <> '') and (Pos('boot:', Saved) = 1) then
+  begin
+    if Saved <> Marker then
+    begin
+      Log('Saved schedule is from before the last restart, not cancelling');
+      Exit;
+    end;
+  end
+  else if WrittenBeforeBoot(Path) then
   begin
     Log('Saved schedule is from before the last restart, not cancelling');
     Exit;

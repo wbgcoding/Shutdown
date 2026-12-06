@@ -68,22 +68,9 @@ try {
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup -PathType Leaf)) { throw $failure }
     if (!$LocalInstall) { exit 0 }
 
-    $failure = $messages['InstallerCloseFailed']
-    # No /f: this only closes windows. The background process that waits for a hibernate or sleep schedule has
-    # none; setup ends it and starts it again from the new files, so the schedule carries on.
-    function Get-AppWindows {
-        Get-CimInstance Win32_Process -Filter "Name = 'Shutdown.exe'" -ErrorAction SilentlyContinue |
-            Where-Object { $_.CommandLine -notmatch '--runner\s*$' }
-    }
-    if (Get-AppWindows) {
-        $timer = [Diagnostics.Stopwatch]::StartNew()
-        & "$env:SystemRoot\System32\taskkill.exe" /im Shutdown.exe 2>$null | Out-Null
-        while ((Get-AppWindows) -and $timer.ElapsedMilliseconds -lt 5000) {
-            Start-Sleep -Milliseconds 100
-        }
-        if (Get-AppWindows) { throw $failure }
-    }
-
+    # A running window is closed by setup itself, through the same Quit event a newer build uses, and the background
+    # process that waits for a hibernate or sleep schedule is ended and started again from the new files. Closing the
+    # window from here would show its close question while a schedule is pending.
     $failure = $messages['InstallerInstallFailed']
     # Not -Wait: Windows PowerShell then also waits for every process setup started, and setup starts the background
     # process again, which runs until its target. Stopping the hanging script would end that process with it.
