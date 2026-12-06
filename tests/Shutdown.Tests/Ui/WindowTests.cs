@@ -64,6 +64,15 @@ namespace Shutdown.Tests
 
         static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
 
+        /// <summary>Shows a window far outside every monitor: a test run never puts anything on the screen.</summary>
+        static void ShowOffScreen(Window w)
+        {
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = -30000;
+            w.Top = -30000;
+            w.Show();
+        }
+
         sealed class FakeTray : ITrayIcon
         {
             public Action Restore { get; private set; }
@@ -1393,7 +1402,7 @@ namespace Shutdown.Tests
             var tray = new FakeTray();
             w.CreateTrayIcon = tray.Create;
             w.ShowActivated = false;
-            w.Show();
+            ShowOffScreen(w);
             FlushDispatcher();
             Assert.Null(tray.Restore);
 
@@ -1437,7 +1446,7 @@ namespace Shutdown.Tests
             var tray = new FakeTray();
             w.CreateTrayIcon = tray.Create;
             w.ShowActivated = false;
-            w.Show();
+            ShowOffScreen(w);
             Click(w.StartButton);
             w.WindowState = WindowState.Minimized;
             Assert.Equal("Hibernate: 1:00:00", tray.Tooltip);
@@ -1469,7 +1478,7 @@ namespace Shutdown.Tests
             var tray = new FakeTray();
             w.CreateTrayIcon = tray.Create;
             w.ShowActivated = false;
-            w.Show();
+            ShowOffScreen(w);
             Click(w.StartButton);
             w.WindowState = WindowState.Minimized;
 
@@ -1491,7 +1500,7 @@ namespace Shutdown.Tests
                 var tray = new FakeTray();
                 w.CreateTrayIcon = tray.Create;
                 w.ShowActivated = false;
-                w.Show();
+                ShowOffScreen(w);
                 w.ShowActivated = true;
                 Click(w.StartButton);
                 w.WindowState = WindowState.Minimized;
@@ -1530,7 +1539,7 @@ namespace Shutdown.Tests
                 var tray = new FakeTray();
                 w.CreateTrayIcon = tray.Create;
                 w.ShowActivated = false;
-                w.Show();
+                ShowOffScreen(w);
                 w.ShowActivated = true;
                 if (missed)
                 {
@@ -2068,7 +2077,7 @@ namespace Shutdown.Tests
                 var tray = new FakeTray();
                 w.CreateTrayIcon = tray.Create;
                 w.ShowActivated = false;
-                w.Show();
+                ShowOffScreen(w);
                 w.ActSleep.IsEnabled = true;
                 w.ActSleep.IsChecked = true;
                 Click(w.StartButton);
