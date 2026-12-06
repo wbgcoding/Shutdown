@@ -21,7 +21,10 @@ namespace Shutdown.Core
         [DataMember(Order = 7)] public int Minutes { get; set; } = 0;
         [DataMember(Order = 8)] public double? Left { get; set; }
         [DataMember(Order = 9)] public double? Top { get; set; }
-        /// <summary>A schedule handed to Windows, so the countdown survives closing the app.</summary>
+        /// <summary>
+        /// The pending action, so the countdown survives closing the app: a shutdown or restart handed to the Windows
+        /// timer, a hibernate or sleep carried out by the background runner.
+        /// </summary>
         [DataMember(Order = 10)] public string PendingAction { get; set; }
         /// <summary>Windows uptime in milliseconds at the target; unlike a clock time it survives setting the clock.</summary>
         [DataMember(Order = 11)] public long? PendingDue { get; set; }

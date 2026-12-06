@@ -159,6 +159,8 @@ namespace Shutdown.Tests
         [InlineData("Nonsense", 1000L, Marker)]
         [InlineData("99", 1000L, Marker)]
         [InlineData("Hibernate", long.MaxValue, Marker)]
+        // The largest whole number of milliseconds a TimeSpan holds still overflows once FromMilliseconds rounds it.
+        [InlineData("Hibernate", 922337203685477L, Marker)]
         [InlineData("Hibernate", -5L, Marker)]
         public void An_incomplete_or_unknown_stored_schedule_is_not_read(string action, long? due, string boot)
         {
