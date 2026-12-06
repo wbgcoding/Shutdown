@@ -589,6 +589,9 @@ namespace Shutdown.Tests
             return k => k < v.Length ? v[k] : 0;
         }
 
+        // A screen pixel is one layout unit at 96 dpi and less at higher scales, so one unit covers every scale.
+        const double SnapPixel = 1.0;
+
         sealed class TextStats { public int Backward, Pops, Vanish; public double MaxRatio, MaxAppearVis, MaxVanishVis; public string Text; }
 
         /// <summary>Follows every shown day text from frame to frame: it must slide on in one direction, never faster than the strip, and enter and leave only behind the arrows.</summary>
@@ -624,7 +627,8 @@ namespace Shutdown.Tests
                     }
                     double dx = pair.Value.x - before.x;
                     if (k > 1 && way != 0 && dx * -way < -0.05) r.Backward++;
-                    if (k > 1 && Math.Abs(dx) > 1.5) r.MaxRatio = Math.Max(r.MaxRatio, Math.Abs(dx) / Math.Max(step, 1e-9));
+                    // The texts move in whole screen pixels (sharp glyphs), so a frame may round up to one pixel more than the strip moved.
+                    if (k > 1 && Math.Abs(dx) > 1.5) r.MaxRatio = Math.Max(r.MaxRatio, (Math.Abs(dx) - SnapPixel) / Math.Max(step, 1e-9));
                 }
                 foreach (var pair in prev)
                     if (!now.ContainsKey(pair.Key))

@@ -73,7 +73,7 @@ namespace Shutdown.Ui
             new PropertyMetadata(0.0, (d, e) => ((DayRoll)d).Render()));
 
         /// <summary>One day.</summary>
-        internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(260);
+        internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(320);
         /// <summary>Each further day adds this much, up to <see cref="MaxTime"/>.</summary>
         internal static readonly TimeSpan PerDay = TimeSpan.FromMilliseconds(25);
         /// <summary>Beyond this many days' worth of time a jump no longer shows every day, it ends in this time.</summary>
@@ -186,8 +186,9 @@ namespace Shutdown.Ui
             var (front, next, progress) = _strip.At(Position);
             double spacing = Math.Max(0, _spacing());
             int way = _strip.Direction;
+            double pixel = PixelSize();
             SetText(_front, ref _frontText, TextOf(front));
-            _frontShift.X = -way * progress * spacing;
+            _frontShift.X = Snap(-way * progress * spacing, pixel);
             _front.Opacity = Fade(progress);
             if (progress <= 0)
             {
@@ -196,9 +197,22 @@ namespace Shutdown.Ui
                 return;
             }
             SetText(_back, ref _backText, TextOf(next));
-            _backShift.X = way * (1 - progress) * spacing;
+            _backShift.X = Snap(way * (1 - progress) * spacing, pixel);
             _back.Opacity = Fade(1 - progress);
         }
+
+        /// <summary>One screen pixel in layout units at the text's current display scale.</summary>
+        double PixelSize()
+        {
+            double scale = VisualTreeHelper.GetDpi(_front).DpiScaleX;
+            return scale > 0 ? 1 / scale : 1;
+        }
+
+        /// <summary>
+        /// Moves in whole screen pixels: text drawn between two pixels is smeared over both and reads blurred while it
+        /// slides; on a whole pixel every frame shows the same sharp glyphs, only shifted.
+        /// </summary>
+        internal static double Snap(double x, double pixel) => Math.Round(x / pixel, MidpointRounding.AwayFromZero) * pixel;
 
         string TextOf(DateTime day)
         {
@@ -206,8 +220,9 @@ namespace Shutdown.Ui
             return text;
         }
 
-        // Dims a little on the way out, so a day turning away reads softer than the one arriving.
-        static double Fade(double away) => 1 - 0.6 * away;
+        // Dims a little on the way out, so a day turning away reads softer than the one arriving; only a little, as
+        // half-transparent text in the middle of the move looks washed out.
+        internal static double Fade(double away) => 1 - 0.35 * away;
 
         static void SetText(TextBlock block, ref string shown, string text)
         {

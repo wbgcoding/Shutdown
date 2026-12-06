@@ -236,11 +236,11 @@ namespace Shutdown.Tests
 
         [Theory]
         [InlineData(0, 60, 0)]
-        [InlineData(0.3, 60, 260)]
-        [InlineData(1, 60, 260)]
-        [InlineData(2, 60, 285)]
-        [InlineData(12, 60, 535)]
-        [InlineData(13, 60, 560)]
+        [InlineData(0.3, 60, 320)]
+        [InlineData(1, 60, 320)]
+        [InlineData(2, 60, 345)]
+        [InlineData(12, 60, 595)]
+        [InlineData(13, 60, 620)]
         public void A_roll_takes_longer_for_more_days(double days, int frameRate, int ms) =>
             Assert.Equal(TimeSpan.FromMilliseconds(ms), DayRoll.Duration(days, frameRate));
 
@@ -305,6 +305,24 @@ namespace Shutdown.Tests
             Assert.Equal(shown, after);
             Assert.Equal(Day, roll.Day);
             Assert.Equal(-1, roll.Strip.Direction);
+        });
+
+        [Fact]
+        public void A_sliding_day_moves_in_whole_screen_pixels() => Sta.Run(() =>
+        {
+            Assert.Equal(-33, DayRoll.Snap(-33.4, 1), 9);
+            Assert.Equal(12.5, DayRoll.Snap(12.4, 0.5), 9);
+            Assert.Equal(26.0 / 1.5, DayRoll.Snap(17.1, 1 / 1.5), 9);
+
+            var (roll, front, back) = Roller(spacing: 101);
+            roll.Show(Day, false);
+            roll.Show(Day.AddDays(1), true);
+            roll.Seek(new DayStrip(roll.Strip.Base, roll.Strip.Direction, 0.337, roll.Strip.Count));
+            // 0.337 * 101 = 34.04: drawn between two pixels the text would blur.
+            Assert.Equal(-34, X(front), 9);
+            Assert.Equal(67, X(back), 9);
+            // The day leaving stays easy to read.
+            Assert.True(front.Opacity >= 0.85, $"opacity {front.Opacity}");
         });
 
         [Fact]

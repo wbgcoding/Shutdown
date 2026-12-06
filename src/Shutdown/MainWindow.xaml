@@ -146,7 +146,7 @@
               <!-- A new day slides in from the side it comes from while the old one (DateGhost) slides out. Both pass
                    under the arrow buttons and are cut off where the arrow icons begin (clip set in code). -->
               <Grid x:Name="DateHost" Grid.Column="2" Panel.ZIndex="-1"
-                    TextOptions.TextHintingMode="Animated" TextOptions.TextRenderingMode="Grayscale">
+                    TextOptions.TextHintingMode="Fixed" TextOptions.TextRenderingMode="Grayscale">
                 <TextBlock x:Name="DateLabel" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            AutomationProperties.AutomationId="DateLabel"/>
