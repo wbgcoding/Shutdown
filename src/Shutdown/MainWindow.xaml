@@ -48,7 +48,7 @@
              Padding="12,10" Margin="0,0,0,8">
       <StackPanel>
         <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8">
-          <!-- Two columns; ActionLayout places the available actions and lets an odd last one span both columns. -->
+          <!-- Two columns; LayoutActions places the available actions and lets an odd last one span both columns. -->
           <ui:SelectionSlider><Grid x:Name="ActionGrid">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

@@ -96,7 +96,8 @@ namespace Shutdown.Ui
                 if (move != _move) return;
                 Stop();
                 Settled?.Invoke(this, EventArgs.Empty);
-            };            // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
+            };
+            // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
             IsMoving = true;
             InvalidateArrange();
             Moving?.Invoke(previous, drawn, height);
