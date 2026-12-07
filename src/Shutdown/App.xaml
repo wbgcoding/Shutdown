@@ -244,7 +244,9 @@
       <Setter Property="Margin" Value="0,0,6,6"/>
     </Style>
 
-    <!-- Check box: a rounded box that fills with the accent when checked; the box sits centred on the label. -->
+    <!-- Check box: a rounded box that fills with the accent when checked; the box sits centred on the label.
+         The box is one Rectangle: fill and outline come from the same geometry, so no hairline of the surface
+         shows between them (a Border clips its fill to the inner edge and both anti-aliased edges leave a seam). -->
     <Style TargetType="CheckBox">
       <Setter Property="Foreground" Value="{DynamicResource Text}"/>
       <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
@@ -260,12 +262,13 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
               </Grid.ColumnDefinitions>
-              <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1"
-                      Background="{DynamicResource Control}" BorderBrush="{DynamicResource ControlBorder}"
-                      VerticalAlignment="Center" SnapsToDevicePixels="True">
+              <Grid x:Name="Box" Width="18" Height="18" VerticalAlignment="Center" SnapsToDevicePixels="True"
+                    UseLayoutRounding="True">
+                <Rectangle x:Name="Face" RadiusX="4" RadiusY="4" StrokeThickness="1"
+                           Fill="{DynamicResource Control}" Stroke="{DynamicResource ControlBorder}"/>
                 <ui:IconGlyph x:Name="Check" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12"
                               Foreground="{DynamicResource AccentText}" Visibility="Collapsed"/>
-              </Border>
+              </Grid>
               <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False">
                 <ContentPresenter.Resources>
                   <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
@@ -274,13 +277,11 @@
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Box" Property="Background" Value="{DynamicResource ControlHover}"/>
+                <Setter TargetName="Face" Property="Fill" Value="{DynamicResource ControlHover}"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent}"/>
-                <!-- No border once filled: a rounded border over a fill of the same colour leaves a thin seam of
-                     the surface behind showing through at the corners (anti-aliasing of both edges). -->
-                <Setter TargetName="Box" Property="BorderThickness" Value="0"/>
+                <Setter TargetName="Face" Property="Fill" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="Face" Property="Stroke" Value="{DynamicResource Accent}"/>
                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
               </Trigger>
               <MultiTrigger>
@@ -288,7 +289,8 @@
                   <Condition Property="IsChecked" Value="True"/>
                   <Condition Property="IsMouseOver" Value="True"/>
                 </MultiTrigger.Conditions>
-                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentHover}"/>
+                <Setter TargetName="Face" Property="Fill" Value="{DynamicResource AccentHover}"/>
+                <Setter TargetName="Face" Property="Stroke" Value="{DynamicResource AccentHover}"/>
               </MultiTrigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
