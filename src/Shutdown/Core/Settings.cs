@@ -228,7 +228,7 @@ namespace Shutdown.Core
                         File.Move(FilePath, old);
                     }
                     File.AppendAllText(FilePath,
-                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + "  " + what +
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + "  " + Redact(what) +
                         (ex != null ? Environment.NewLine + Redact(ex.ToString()) : "") + Environment.NewLine, Encoding.UTF8);
                 }
             }
