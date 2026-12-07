@@ -86,6 +86,5 @@ namespace Shutdown.Core
             }
             catch (Exception) { return null; }
         }
-
     }
 }

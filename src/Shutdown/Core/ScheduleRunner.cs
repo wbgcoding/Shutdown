@@ -179,8 +179,9 @@ namespace Shutdown.Core
                 }
                 else
                 {
-                    int code = _shutdown.Run(Schedule.ArgsFor(action, 0, null));
-                    _log("shutdown " + Schedule.ArgsFor(action, 0, null) + " -> " + code);
+                    string args = Schedule.ArgsFor(action, 0, null);
+                    int code = _shutdown.Run(args);
+                    _log("shutdown " + args + " -> " + code);
                 }
             }
             catch (Exception ex)

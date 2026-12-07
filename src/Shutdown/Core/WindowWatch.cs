@@ -87,8 +87,15 @@ namespace Shutdown.Core
             while (true)
             {
                 if (WatchOne()) return;
-                if (_pause(PollInterval)) return;
+                if (Stopped(PollInterval)) return;
             }
+        }
+
+        // The runner may dispose its stop signal while a watch still sits in a wait of the lock: that is the end too.
+        bool Stopped(TimeSpan wait)
+        {
+            try { return _pause(wait); }
+            catch (ObjectDisposedException) { return true; }
         }
 
         // True when the watch was told to end meanwhile.
@@ -107,7 +114,7 @@ namespace Shutdown.Core
                     {
                         _present();
                         while ((end = window.Wait(PollInterval)) == null)
-                            if (_pause(TimeSpan.Zero)) return true;
+                            if (Stopped(TimeSpan.Zero)) return true;
                     }
                     if (end == WindowEnd.Killed) _killed();
                 }

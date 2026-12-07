@@ -131,7 +131,8 @@ namespace Shutdown.Core
         public int End()
         {
             if (BlockedForTests) throw new InvalidOperationException("The runner is blocked in tests.");
-            int session = Process.GetCurrentProcess().SessionId;
+            int session;
+            using (var self = Process.GetCurrentProcess()) session = self.SessionId;
             int error = 0;
             try
             {

@@ -116,6 +116,24 @@ namespace Shutdown.Tests
             Assert.Equal(3, opens);
         }
 
+        [Fact]
+        public void A_disposed_stop_signal_ends_the_watch_instead_of_throwing()
+        {
+            // The runner disposes its stop signal as the run ends; a watch still waiting on it must just stop.
+            int pauses = 0;
+            var gone = new Func<TimeSpan, bool>(wait => ++pauses >= 2 ? throw new ObjectDisposedException("stop") : false);
+            new WindowWatch(() => null, gone, () => { }, () => { }).Run();
+            Assert.Equal(2, pauses);
+
+            // The same inside the wait on a window's lock.
+            int inner = 0;
+            var window = new FakeLock(null, null, null, null);
+            new WindowWatch(() => window, wait => ++inner >= 2 ? throw new ObjectDisposedException("stop") : false,
+                () => { }, () => { }).Run();
+            Assert.Equal(2, inner);
+            Assert.True(window.Disposed);
+        }
+
         // The real lock on a mutex of the test's own name: a thread that ends while owning it abandons it.
         static string NewName() => @"Local\BGCoding.Shutdown.Test." + Guid.NewGuid().ToString("N");
 
