@@ -11,6 +11,8 @@ updates:
       nuget:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -22,3 +24,5 @@ updates:
       github-actions:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
