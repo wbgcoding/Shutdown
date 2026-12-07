@@ -619,6 +619,26 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Abort_that_fails_after_a_plus_click_shows_the_target_windows_still_holds() => Sta.Run(() =>
+        {
+            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            Click(w.Extend15Button);
+            Assert.Equal("0:45:00", w.PendingClock.Text);
+            _runner.Result = a => a == "/a" ? ShutdownRunner.ErrorAccessDenied : 0;
+            _runner.ApiResult = () => ShutdownRunner.ErrorAccessDenied;
+            Click(w.AbortButton);
+
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            Assert.Equal(Due(30), s.PendingDue);
+            // The dropped +15 is not handed over later either.
+            _runner.Calls.Clear();
+            w.CommitAdjust();
+            Assert.Empty(_runner.Calls);
+        });
+
+        [Fact]
         public void Abort_of_a_hibernate_schedule_also_stops_a_windows_timer() => Sta.Run(() =>
         {
             var w = Make();

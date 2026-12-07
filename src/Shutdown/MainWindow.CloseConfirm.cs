@@ -55,7 +55,10 @@ namespace Shutdown
             if (IsHiddenOrMinimized)
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (_pending == null) return;
+                    if (_isClosed || _closeAnswered) return;
+                    // The schedule ended meanwhile: nothing left to ask about, and the stopped close must not leave
+                    // the window hidden.
+                    if (_pending == null) { CloseWithoutAsking(); return; }
                     BringToFront();
                     if (IsCloseConfirmOpen) CloseQuitButton.Focus();
                     else ShowCloseConfirm();

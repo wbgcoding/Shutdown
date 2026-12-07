@@ -45,6 +45,8 @@ namespace Shutdown
         {
             HideMessage();
             var was = _pending;
+            // A +/- not handed over yet: if the timer cannot be stopped, the card shows what Windows or the runner holds.
+            var handed = _handed;
             // Only a schedule that reached the settings file can come back from it.
             bool inFile = !_pendingUnsaved && _settings.PendingAction != null;
             ClearPending(persist: false);
@@ -73,6 +75,7 @@ namespace Shutdown
                 {
                     // Saved again, so the card stays true: a runner that would not stop carries out what it shows.
                     _pending = was;
+                    if (handed != null) Revert(was, handed);
                     StoredSchedule.Store(_settings, was.Action, was.Due, BootMarker());
                     Persist();
                 }

@@ -489,6 +489,22 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Exit_from_the_tray_closes_when_the_schedule_ended_before_the_question() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            var tray = new FakeTray();
+            w.CreateTrayIcon = tray.Create;
+            w.WindowState = WindowState.Minimized;
+            Assert.True(w.IsInTray);
+
+            ClickTrayItem(tray.CreateMenu(), "TrayExit");
+            // The cancel from the tray menu lands before the question would show.
+            ClickTrayItem(tray.CreateMenu(), "TrayAbort");
+            FlushDispatcher();
+            Assert.True(closed[0]);
+        });
+
+        [Fact]
         public void Exit_from_the_tray_brings_back_a_question_left_open() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);

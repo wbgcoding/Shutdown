@@ -423,10 +423,10 @@ namespace Shutdown
             if (runner && persist) StopRunner();
         }
 
-        /// <summary>Runs shutdown.exe; false and an error message when it fails.</summary>
-        bool Execute(string args) => Execute(args, out _);
-
-        /// <summary>maybeScheduled: the call timed out and taking it back failed too, so Windows may still run it.</summary>
+        /// <summary>
+        /// Runs shutdown.exe; false and an error message when it fails. maybeScheduled: the call timed out and taking
+        /// it back failed too, so Windows may still run it.
+        /// </summary>
         bool Execute(string args, out bool maybeScheduled)
         {
             maybeScheduled = false;
