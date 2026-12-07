@@ -12,6 +12,9 @@ namespace Shutdown.Core
     /// <summary>UI strings for the active language; bindings to the indexer update live on a switch.</summary>
     public sealed class Loc : INotifyPropertyChanged
     {
+        /// <summary>The product name: a brand, the same in every language (window title, dialog captions, toast name).</summary>
+        public const string ProductName = "Shutdown";
+
         // Languages must be initialised before I, the constructor reads it.
         public static readonly string[] Languages = { "en", "de", "es", "pt", "it", "nl", "pl", "tr", "ja", "zh" };
 

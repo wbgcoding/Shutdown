@@ -1,6 +1,7 @@
 <Application x:Class="Shutdown.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:core="clr-namespace:Shutdown.Core"
              xmlns:ui="clr-namespace:Shutdown.Ui"
              ShutdownMode="OnMainWindowClose">
@@ -12,6 +13,8 @@
 
     <!-- Placeholder brushes; Theme.Apply replaces them before the window shows. -->
     <Thickness x:Key="DialogEdge">0</Thickness>
+    <!-- Dimming of a disabled control, shared by every template. -->
+    <sys:Double x:Key="DisabledOpacity">0.6</sys:Double>
     <SolidColorBrush x:Key="Bg" Color="#EBEBEB"/>
     <SolidColorBrush x:Key="Card" Color="#F5F5F5"/>
     <SolidColorBrush x:Key="CardBorder" Color="#BDBDBD"/>
@@ -186,7 +189,7 @@
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{DynamicResource Disabled}"/>
-                <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+                <Setter TargetName="Bd" Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -341,8 +344,8 @@
                 <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0"/>
               </MultiTrigger>
               <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Track" Property="Opacity" Value="0.6"/>
-                <Setter TargetName="Knob" Property="Opacity" Value="0.6"/>
+                <Setter TargetName="Track" Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
+                <Setter TargetName="Knob" Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -387,7 +390,7 @@
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{DynamicResource Disabled}"/>
-                <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+                <Setter TargetName="Bd" Property="Opacity" Value="{StaticResource DisabledOpacity}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>

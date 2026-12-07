@@ -138,7 +138,7 @@ namespace Shutdown.Core
         {
             using (var key = Registry.CurrentUser.CreateSubKey(registryPath))
             {
-                SetIfDifferent(key, "DisplayName", "Shutdown");
+                SetIfDifferent(key, "DisplayName", Loc.ProductName);
                 SetIfDifferent(key, "IconUri", iconPath);
             }
         }

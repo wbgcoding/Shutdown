@@ -225,8 +225,8 @@ namespace Shutdown
             DurMinutes.Caption = L["Minutes"];
             AtHour.Caption = L["Hour"];
             AtMinute.Caption = L["Minute"];
-            Extend15Button.Content = "+" + L.F("ChipMinutes", 15);
-            Extend60Button.Content = "+" + L.F("ChipHours", 1);
+            Extend15Button.Content = "+" + L.F("ChipMinutes", (int)ExtendShort.TotalMinutes);
+            Extend60Button.Content = "+" + L.F("ChipHours", (int)ExtendLong.TotalHours);
 
             RefreshPresetChips();
             UpdateUi();

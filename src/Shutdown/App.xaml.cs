@@ -130,7 +130,7 @@ namespace Shutdown
             {
                 // The running copy was started as administrator; a normal start may not even signal it.
                 Log.Write("another instance runs elevated");
-                MessageBox.Show(Loc.I["ElevatedRunning"], "Shutdown", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Loc.I["ElevatedRunning"], Loc.ProductName, MessageBoxButton.OK, MessageBoxImage.Information);
                 return CommandNotDeliveredExitCode;
             }
         }
@@ -331,7 +331,7 @@ namespace Shutdown
             // Free the lock first, so a new start is not refused while the dialog is open.
             ReleaseInstance();
             MessageBox.Show(Loc.I["ErrUnexpected"] + Environment.NewLine + Environment.NewLine + detail,
-                "Shutdown", MessageBoxButton.OK, MessageBoxImage.Error);
+                Loc.ProductName, MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }

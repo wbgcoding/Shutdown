@@ -26,7 +26,7 @@ namespace Shutdown
 
             if (pending == null)
             {
-                Title = "Shutdown";
+                Title = Loc.ProductName;
                 // Move focus before the card collapses so Tab can continue from Start.
                 if (PendingCard.IsKeyboardFocusWithin && !StartButton.Focus())
                     ActionButton(SelectedAction).Focus();

@@ -13,6 +13,9 @@ namespace Shutdown
     /// </summary>
     public partial class MainWindow
     {
+        /// <summary>The step of the short (+15 min) and the long (+1 h) button on the pending card.</summary>
+        internal static readonly TimeSpan ExtendShort = TimeSpan.FromMinutes(15), ExtendLong = TimeSpan.FromHours(1);
+
         /// <summary>Taking time off stops this far before the target, so a click never makes it fire at once.</summary>
         internal static readonly TimeSpan ShortenFloor = TimeSpan.FromMinutes(5);
 
@@ -32,16 +35,16 @@ namespace Shutdown
         // What Windows or the runner holds while the card already shows a changed target; null when both agree.
         Handed _handed;
 
-        void OnExtend15(object sender, RoutedEventArgs e) => Adjust(Signed(TimeSpan.FromMinutes(15)));
+        void OnExtend15(object sender, RoutedEventArgs e) => Adjust(Signed(ExtendShort));
 
-        void OnExtend60(object sender, RoutedEventArgs e) => Adjust(Signed(TimeSpan.FromHours(1)));
+        void OnExtend60(object sender, RoutedEventArgs e) => Adjust(Signed(ExtendLong));
 
         static TimeSpan Signed(TimeSpan span) => (Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -span : span;
 
         void OnShorten(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true;
-            Adjust(-(sender == Extend60Button ? TimeSpan.FromHours(1) : TimeSpan.FromMinutes(15)));
+            Adjust(-(sender == Extend60Button ? ExtendLong : ExtendShort));
         }
 
         /// <summary>Moves the shown target by span (negative: earlier, not past <see cref="ShortenFloor"/>).</summary>

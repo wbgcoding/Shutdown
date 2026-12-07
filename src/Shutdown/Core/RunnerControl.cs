@@ -171,7 +171,7 @@ namespace Shutdown.Core
             try
             {
                 var info = FileVersionInfo.GetVersionInfo(path);
-                return info.ProductName == "Shutdown" && info.CompanyName == "BGCoding";
+                return info.ProductName == Loc.ProductName && info.CompanyName == "BGCoding";
             }
             catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException) { return false; }
         }
