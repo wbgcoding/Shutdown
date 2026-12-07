@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Threading;
 using System.Windows;
@@ -28,7 +29,10 @@ namespace Shutdown
         static readonly TimeSpan ClaimTimeout = TimeSpan.FromSeconds(5);
         static readonly TimeSpan CloseMargin = TimeSpan.FromSeconds(1.5);
 
+        static readonly TimeSpan WindowLockWait = TimeSpan.FromSeconds(2);
+
         Mutex _mutex;
+        Mutex _windowLock;
         EventWaitHandle _activate;
         EventWaitHandle _ack;
         EventWaitHandle _quit;
@@ -64,6 +68,7 @@ namespace Shutdown
             }
 
             trace.Mark("instance");
+            TakeWindowLock();
             var settings = SettingsStore.LoadSettled(SettingsStore.Default, out var store);
             trace.Mark("settings");
             // The settings file can override the Windows display language; the jump list titles follow it.
@@ -198,6 +203,26 @@ namespace Shutdown
         }
 
         /// <summary>
+        /// The window lock tells the background runner whether the window ended cleanly (released) or was killed
+        /// (abandoned). Taken on the UI thread, which is also the thread that releases it.
+        /// </summary>
+        void TakeWindowLock()
+        {
+            Mutex gate = null;
+            try
+            {
+                gate = new Mutex(false, RunnerChannel.WindowLockName);
+                if (TryOwnMutex(gate, WindowLockWait)) { _windowLock = gate; return; }
+                Log.Write("window lock busy");
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException || ex is WaitHandleCannotBeOpenedException)
+            {
+                Log.Write("window lock not taken", ex);
+            }
+            gate?.Dispose();
+        }
+
+        /// <summary>
         /// Asks an older running build to close and waits for its lock. It declines (and comes to the front
         /// instead) while a schedule exists only in its window. In that case this start only activates it.
         /// </summary>
@@ -276,6 +301,13 @@ namespace Shutdown
             _commands = null;
             _info?.Dispose();
             _info = null;
+            // The window lock goes first: a newer copy only gets the instance lock after it, and waits for this one.
+            if (_windowLock != null)
+            {
+                try { _windowLock.ReleaseMutex(); } catch (ApplicationException) { }
+                _windowLock.Dispose();
+                _windowLock = null;
+            }
             try { _mutex.ReleaseMutex(); } catch (ApplicationException) { }
         }
 

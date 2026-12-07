@@ -40,6 +40,8 @@ namespace Shutdown.Core
         public const string Argument = "--runner";
         public const string LockName = @"Local\BGCoding.Shutdown.Runner";
         public const string CancelName = @"Local\BGCoding.Shutdown.Runner.Cancel";
+        /// <summary>Owned by the open window; released on a clean exit, abandoned when the window is killed.</summary>
+        public const string WindowLockName = @"Local\BGCoding.Shutdown.Window";
     }
 
     internal sealed class RunnerControl : IRunnerControl
