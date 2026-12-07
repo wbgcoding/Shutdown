@@ -304,7 +304,7 @@
                   AutomationProperties.Name="{Binding [CloseBack], Source={x:Static core:Loc.I}}">
             <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE8BB;" FontSize="10" Weight="0"/>
           </Button>
-          <TextBlock Text="{Binding [CloseConfirmTitle], Source={x:Static core:Loc.I}}" FontWeight="SemiBold" FontSize="16"
+          <TextBlock x:Name="CloseHeading" Text="{Binding [CloseConfirmTitle], Source={x:Static core:Loc.I}}" FontWeight="SemiBold" FontSize="16"
                      TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"
                      AutomationProperties.AutomationId="CloseHeading"/>
         </DockPanel>
@@ -314,7 +314,7 @@
                         Checked="OnCloseTimerChanged" Unchecked="OnCloseTimerChanged" VerticalAlignment="Center"
                         AutomationProperties.AutomationId="CloseTimerToggle"
                         AutomationProperties.Name="{Binding [CloseTimerActive], Source={x:Static core:Loc.I}}"/>
-          <TextBlock Text="{Binding [CloseTimerActive], Source={x:Static core:Loc.I}}" TextWrapping="Wrap"
+          <TextBlock x:Name="CloseTimerLabel" Text="{Binding [CloseTimerActive], Source={x:Static core:Loc.I}}" TextWrapping="Wrap"
                      VerticalAlignment="Center" Margin="0,0,12,0"
                      AutomationProperties.AutomationId="CloseTimerLabel"/>
         </DockPanel>

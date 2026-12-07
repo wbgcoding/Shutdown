@@ -363,5 +363,42 @@ namespace Shutdown.Tests
             Assert.True(NaturalWidth(w.CloseDontAsk) <= panel.ActualWidth, $"[{language}] the box is wider than the dialog.");
             Assert.True(w.CloseClock.ActualWidth > 0, $"[{language}] the countdown has no room.");
         });
+
+        [Theory]
+        [MemberData(nameof(AllLanguages))]
+        public void The_close_question_timer_row_and_quit_button_fit(string language) => Sta.Run(() =>
+        {
+            foreach (bool days in new[] { false, true })
+                foreach (bool timerOn in new[] { true, false })
+                {
+                    var w = Make(language);
+                    w.CloseConfirm.Visibility = Visibility.Visible;
+                    w.CloseTitle.Text = Loc.I["ActSleep"];
+                    var target = new System.DateTime(2026, 12, 8, 17, 40, 0);
+                    w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I.DateText(target), Loc.I.TimeText(target));
+                    var left = days ? new TimeSpan(6, 23, 59, 59) : new TimeSpan(5, 59, 59);
+                    w.CloseDays.Text = days ? Loc.I.ClockDayCount(left) : "";
+                    w.CloseDays.Visibility = days ? Visibility.Visible : Visibility.Collapsed;
+                    w.CloseClock.Text = Loc.I.ClockTime(left);
+                    w.CloseClock.FontSize = days ? 16 : 22;
+                    w.CloseTimerToggle.IsChecked = timerOn;
+                    LayOut(w);
+                    string where = $"[{language}, days {days}, timer {(timerOn ? "on" : "off")}]";
+
+                    var panel = (FrameworkElement)w.CloseTimerToggle.Parent;
+                    Assert.True(OnOneLine(w.CloseTimerLabel), $"{where} \"{w.CloseTimerLabel.Text}\" wraps.");
+                    Assert.True(NaturalWidth(w.CloseTimerLabel) + w.CloseTimerLabel.Margin.Right + w.CloseTimerToggle.ActualWidth <= panel.ActualWidth + 0.5,
+                        $"{where} the timer row is wider than the dialog.");
+                    Assert.True(w.CloseTimerToggle.ActualWidth > 0 && w.CloseTimerToggle.ActualHeight > 0, $"{where} the switch has no room.");
+
+                    var quit = Assert.IsType<TextBlock>(w.CloseQuitButton.Content);
+                    Assert.True(OnOneLine(quit), $"{where} \"{quit.Text}\" wraps at {quit.ActualWidth:F1} px.");
+                    Assert.True(NaturalWidth(quit) <= w.CloseQuitButton.ActualWidth - w.CloseQuitButton.Padding.Left - w.CloseQuitButton.Padding.Right,
+                        $"{where} the button \"{quit.Text}\" is clipped.");
+                    Assert.True(OnOneLine(w.CloseHeading), $"{where} the heading \"{w.CloseHeading.Text}\" wraps.");
+                    Assert.True(OnOneLine(w.CloseTitle), $"{where} \"{w.CloseTitle.Text}\" wraps beside the countdown.");
+                    Assert.True(OnOneLine(w.CloseWhen), $"{where} \"{w.CloseWhen.Text}\" wraps beside the countdown.");
+                }
+        });
     }
 }
