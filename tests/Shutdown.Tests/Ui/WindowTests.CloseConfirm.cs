@@ -448,6 +448,19 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Windows_ending_the_session_closes_without_asking() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            typeof(MainWindow).GetMethod("OnSessionEnding", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(w, new object[] { null, null });
+            w.Close();
+
+            Assert.True(closed[0]);
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [Fact]
         public void A_schedule_that_ends_while_asking_takes_the_question_with_it() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);

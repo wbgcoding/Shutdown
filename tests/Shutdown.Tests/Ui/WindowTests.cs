@@ -1816,6 +1816,26 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Activating_a_preset_sets_its_duration_even_when_it_is_checked_already() => Sta.Run(() =>
+        {
+            var w = Make();
+            foreach (ToggleButton chip in w.Chips.Children)
+            {
+                int minutes = int.Parse(System.Windows.Automation.AutomationProperties.GetAutomationId(chip).Substring("Chip".Length));
+                w.DurHours.Value = 0;
+                w.DurMinutes.Value = 45;
+                var toggle = (System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.ToggleButtonAutomationPeer(chip);
+                toggle.Toggle();
+                Assert.Equal(minutes, w.DurHours.Value * 60 + w.DurMinutes.Value);
+                Assert.True(chip.IsChecked);
+                // A second activation of the checked chip changes nothing and does not uncheck it.
+                toggle.Toggle();
+                Assert.Equal(minutes, w.DurHours.Value * 60 + w.DurMinutes.Value);
+                Assert.True(chip.IsChecked);
+            }
+        });
+
+        [Fact]
         public void Date_mode_rejects_past_time_and_steps_days() => Sta.Run(() =>
         {
             var w = Make();
@@ -2007,6 +2027,15 @@ namespace Shutdown.Tests
             w.OnTimeChanged(null, EventArgs.Empty);
             Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
             Assert.NotEqual("stale", w.ResultText.Text);
+        });
+
+        [Fact]
+        public void Start_is_the_default_button_and_the_result_line_is_a_polite_live_region() => Sta.Run(() =>
+        {
+            var w = Make();
+            Assert.True(w.StartButton.IsDefault);
+            Assert.Equal(System.Windows.Automation.AutomationLiveSetting.Polite,
+                System.Windows.Automation.AutomationProperties.GetLiveSetting(w.ResultText));
         });
 
         [Fact]

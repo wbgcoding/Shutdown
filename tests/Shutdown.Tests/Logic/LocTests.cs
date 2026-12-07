@@ -534,6 +534,21 @@ namespace Shutdown.Tests
             }
         }
 
+        [Fact]
+        public void Jump_list_tasks_are_commands_the_command_line_accepts()
+        {
+            var list = JumpListSetup.Build(typeof(App).Assembly.Location);
+            var commands = list.JumpItems.Cast<JumpTask>()
+                .Select(t => CommandLine.Parse(t.Arguments.Split(' '))).ToArray();
+
+            Assert.All(commands, c => Assert.Null(c.Error));
+            Assert.Equal(PowerAction.Shutdown, commands[0].Action);
+            Assert.Equal(30, commands[0].CountdownMinutes);
+            Assert.Equal(PowerAction.Shutdown, commands[1].Action);
+            Assert.Equal(60, commands[1].CountdownMinutes);
+            Assert.True(commands[2].Abort);
+        }
+
         [Theory]
         [InlineData("en", "Today", "Tomorrow")]
         [InlineData("de", "Heute", "Morgen")]
