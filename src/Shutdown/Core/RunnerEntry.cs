@@ -48,18 +48,36 @@ namespace Shutdown.Core
         {
             RunnerNotice notice = null;
             var runner = Create(cancel, () => notice?.Stop());
-            notice = new RunnerNotice(new Toast(), () => ScheduleToShow(LoadSchedule, () => runner.Pending), SystemUptime.Now, () => DateTime.Now, NoticeTextsFromSettings,
-                runner.CancelFromNotification, OpenWindow, what => Log.Write("runner: " + what));
             using (var stop = new ManualResetEvent(false))
             {
-                var watch = new WindowWatch(MutexWindowLock.Open, wait => stop.WaitOne(wait), notice.WindowKilled, notice.WindowPresent);
-                new Thread(watch.Run) { IsBackground = true, Name = "window watch" }.Start();
+                notice = StartNotice(
+                    () => new RunnerNotice(new Toast(), () => ScheduleToShow(LoadSchedule, () => runner.Pending), SystemUptime.Now, () => DateTime.Now,
+                        NoticeTextsFromSettings, runner.CancelFromNotification, OpenWindow, what => Log.Write("runner: " + what)),
+                    n => new WindowWatch(MutexWindowLock.Open, wait => stop.WaitOne(wait), n.WindowKilled, n.WindowPresent).Run);
                 try { return runner.Run(); }
                 finally
                 {
-                    notice.Stop();
+                    notice?.Stop();
                     stop.Set();
                 }
+            }
+        }
+
+        // The notification is a courtesy: when it or the watch cannot be set up, the run goes on without it, because
+        // the hibernate or sleep must still happen. Null when unavailable.
+        internal static RunnerNotice StartNotice(Func<RunnerNotice> createNotice, Func<RunnerNotice, Action> createWatch)
+        {
+            try
+            {
+                var notice = createNotice();
+                var watch = createWatch(notice);
+                new Thread(() => watch()) { IsBackground = true, Name = "window watch" }.Start();
+                return notice;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("runner: notice unavailable", ex);
+                return null;
             }
         }
 
