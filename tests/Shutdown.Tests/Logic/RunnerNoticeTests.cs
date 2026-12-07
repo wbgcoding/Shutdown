@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Shutdown.Core;
 using Xunit;
 
@@ -156,6 +157,43 @@ namespace Shutdown.Tests
             rig.Notice.WindowPresent();
             rig.Notice.WindowKilled();
             Assert.Equal(new[] { "show", "hide", "show" }, rig.Toast.Calls);
+        }
+
+        sealed class HangingToast : IToast
+        {
+            public readonly ManualResetEvent InShow = new ManualResetEvent(false);
+            public readonly ManualResetEvent Release = new ManualResetEvent(false);
+            public int Hides;
+            public void Show(string title, string body, IReadOnlyList<ToastButton> buttons, Action<string> onActivated)
+            {
+                InShow.Set();
+                Release.WaitOne();
+            }
+            public void Hide() => Hides++;
+        }
+
+        [Fact]
+        public void Stop_does_not_wait_for_a_notification_that_hangs_in_show()
+        {
+            var toast = new HangingToast();
+            var notice = new RunnerNotice(toast, () => Schedule(PowerAction.Sleep, TimeSpan.FromHours(11)), () => TimeSpan.FromHours(10),
+                () => Now, (s, target, now) => new NoticeTexts { Title = "T", Body = "B", CancelLabel = "C", OpenLabel = "O" },
+                s => true, () => { }, l => { });
+            var watch = new Thread(notice.WindowKilled) { IsBackground = true };
+            watch.Start();
+            try
+            {
+                Assert.True(toast.InShow.WaitOne(TimeSpan.FromSeconds(10)));
+                var stopper = new Thread(notice.Stop) { IsBackground = true };
+                stopper.Start();
+                Assert.True(stopper.Join(TimeSpan.FromSeconds(10)), "Stop waited for the hanging Show");
+                Assert.Equal(0, toast.Hides);
+            }
+            finally
+            {
+                toast.Release.Set();
+                Assert.True(watch.Join(TimeSpan.FromSeconds(10)));
+            }
         }
 
         // ClearStored: the runner's own write after the notification's cancel.

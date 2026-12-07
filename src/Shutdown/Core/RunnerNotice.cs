@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Shutdown.Core
 {
@@ -37,6 +38,9 @@ namespace Shutdown.Core
         public const string CancelArgument = "cancel";
         public const string OpenArgument = "open";
 
+        /// <summary>How long Stop waits for a notification that is still being shown, in milliseconds.</summary>
+        internal const int StopWait = 500;
+
         readonly IToast _toast;
         readonly Func<StoredSchedule> _pending;
         readonly Func<TimeSpan> _uptime;
@@ -48,7 +52,7 @@ namespace Shutdown.Core
         readonly object _gate = new object();
         bool _up;
         StoredSchedule _shown;
-        bool _stopped;
+        volatile bool _stopped;
 
         /// <param name="pending">The schedule to report when the window was killed; null when none.</param>
         /// <param name="texts">The texts for a schedule, its target time and the time now.</param>
@@ -92,18 +96,21 @@ namespace Shutdown.Core
         /// <summary>The run fires or ends: no notification may stay behind, and none comes later.</summary>
         public void Stop()
         {
-            lock (_gate) _stopped = true;
-            Hide();
+            _stopped = true;
+            // The gate is held while the notification is being shown; a Show that hangs must not hold the run back.
+            Hide(StopWait);
         }
 
-        void Hide()
+        void Hide(int waitMs = Timeout.Infinite)
         {
-            lock (_gate)
+            if (!Monitor.TryEnter(_gate, waitMs)) return;
+            try
             {
                 if (!_up) return;
                 _up = false;
                 _toast.Hide();
             }
+            finally { Monitor.Exit(_gate); }
         }
 
         void OnButton(string argument)
