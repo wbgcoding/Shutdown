@@ -35,8 +35,8 @@
   <data name="ChipOneHourName" xml:space="preserve"><value>1時間</value></data>
   <data name="Postpone15" xml:space="preserve"><value>15分延期</value></data>
   <data name="Postpone60" xml:space="preserve"><value>1時間延期</value></data>
-  <data name="TipExtend15" xml:space="preserve"><value>クリック: 15 分遅らせます。右クリックまたは Shift+クリック: 15 分早めます (終了の 5 分前まで)。</value></data>
-  <data name="TipExtend60" xml:space="preserve"><value>クリック: 1 時間遅らせます。右クリックまたは Shift+クリック: 1 時間早めます (終了の 5 分前まで)。</value></data>
+  <data name="TipExtend15" xml:space="preserve"><value>クリック: 15分遅らせます。右クリックまたは Shift+クリック: 15分早めます (終了の5分前まで)。</value></data>
+  <data name="TipExtend60" xml:space="preserve"><value>クリック: 1時間遅らせます。右クリックまたは Shift+クリック: 1時間早めます (終了の5分前まで)。</value></data>
   <data name="SummaryAt" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="SummaryIn" xml:space="preserve"><value>{0}後</value></data>
   <data name="SpanDay" xml:space="preserve"><value>{0}日</value></data>

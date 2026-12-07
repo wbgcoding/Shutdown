@@ -68,7 +68,7 @@
   <data name="PendingSleep" xml:space="preserve"><value>Uyku planlandı</value></data>
   <data name="TitlePendingShutdown" xml:space="preserve"><value>Kapat: {0}</value></data>
   <data name="TitlePendingRestart" xml:space="preserve"><value>Yeniden başlat: {0}</value></data>
-  <data name="TitlePendingHibernate" xml:space="preserve"><value>Beklet: {0}</value></data>
+  <data name="TitlePendingHibernate" xml:space="preserve"><value>Hazırda beklet: {0}</value></data>
   <data name="TitlePendingSleep" xml:space="preserve"><value>Uyku: {0}</value></data>
   <data name="PendingRemaining" xml:space="preserve"><value>{0} kaldı</value></data>
   <data name="LastMinute" xml:space="preserve"><value>Bir dakikadan az kaldı.</value></data>

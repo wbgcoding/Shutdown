@@ -19,10 +19,10 @@
 ## Features
 
 - **Shut down, restart, hibernate or sleep** after a countdown with presets from 15 minutes to 3 hours, or at a chosen date and time.
-- **Set the time quickly:** hold an arrow to step faster and faster, or use the mouse wheel or arrow keys. The shortest choice is one minute ahead.
+- **Set the time quickly:** hold an arrow to step faster and faster, or use the mouse wheel or arrow keys. The shortest countdown is one minute, and a date and time must be at least 30 seconds ahead.
 - **See when it will happen** above the time fields. Once scheduled, the card and window title show the time left, and the taskbar shows progress.
-- **Extend or cancel** a pending timer from its card. Add 15 minutes or an hour with one click.
-- Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit and, while a timer is pending, +15 min and Cancel timer.
+- **Extend or cancel** a pending timer from its card. Add 15 minutes or an hour with one click, or take that time off again with a right-click (down to 5 minutes before the end).
+- Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit, Ask before closing and, while a timer is pending, +15 min and Cancel timer.
 - The **taskbar jump list** offers **Shut down in 30 minutes**, **Shut down in 1 hour** and **Cancel timer** when you right-click the taskbar icon.
 - **Fits into Windows:** English, German, Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese or Simplified Chinese from the Windows display language (English for any other), light or dark mode and the accent colour from your Windows settings.
 - Runs as **a single executable** with no network access or telemetry.
@@ -52,6 +52,8 @@ certutil -hashfile Shutdown.exe SHA256
 
 Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the timer is cancelled. Task Manager lists it as Shutdown under background processes. Signing out or restarting Windows ends it together with the timer. Opening the app again shows the pending timer with its time left, and you can cancel it there. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
 
+Closing the window while a timer is pending asks first. With **Timer active** on, the timer goes on without the window; switch it off and quitting cancels the timer. **Don't ask again** remembers that choice, and **Ask before closing** in the tray menu brings the question back.
+
 Starting the app a second time brings the open window to the front.
 
 ## Command line
@@ -65,7 +67,7 @@ Use `Shutdown.exe` or the filename of your portable copy. An action switch on it
 | `--at <hh:mm>` | Schedule at a local time on the 24-hour clock, for example `--at 22:30`. Uses today if that time is ahead, or tomorrow if it has passed. |
 | `--abort` | Cancel the timer set by Shutdown. Use this switch alone. |
 
-Switch names are case-insensitive and also accept a `/` prefix, as in `/sleep /in 30`. Scheduling requires at least one minute of lead time.
+Switch names are case-insensitive and also accept a `/` prefix, as in `/sleep /in 30`. A countdown needs at least 1 minute, and `--at` needs a time at least 20 seconds ahead.
 
 When Shutdown is already open, the second start ends with exit code 0 once the open window has taken the command, 2 when another command is still being handed over, and 3 when the open window did not answer. Invalid switches are reported in the window.
 

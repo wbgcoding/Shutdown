@@ -9,10 +9,14 @@ All notable changes to this project are documented here. The format follows Keep
 - A `Language` setting in `Shutdown.settings.json` overrides the Windows display language.
 
 ### Changed
-- Hibernate and sleep no longer need the window open: a hidden background process waits for the target time and runs the action. You can close the window; opening the app again shows the pending schedule, and Cancel schedule (also from the tray menu and the command line) ends the background process.
+- Hibernate and sleep no longer need the window open: a hidden background process waits for the target time and runs the action. You can close the window; opening the app again shows the pending schedule, and Cancel timer (also from the tray menu and the command line) ends the background process.
 - A pending hibernate or sleep schedule no longer blocks an update to a newer version. Setup asks before it ends a waiting background process, and Uninstall cancels it.
+- Closing the window while a timer is pending now asks "Quit the app?" with a Timer active switch: leave it on and the timer goes on without the window, switch it off and quitting cancels the timer. Don't ask again remembers the choice, and Ask before closing in the tray menu brings the question back.
+- When the window of a scheduled hibernate or sleep is closed unexpectedly, Windows shows a notification with the time and the buttons Cancel timer and Open Shutdown, so the timer does not run unnoticed.
 
 ### Fixed
+- When a timer cannot be stopped right after a +15 min or -15 min click, the card now shows the time that is really still running instead of the unsent change.
+- Choosing Exit in the tray menu while the timer has just ended no longer leaves the window hidden and running.
 - The window title sits level with the logo in the title bar instead of slightly below it.
 - Pasting a number with leading zeros, such as 00015, into the minutes field gives 15 instead of cutting it to 1.
 - A settings file from a newer version is kept as it is even when this version cannot read it, instead of being reset to defaults.

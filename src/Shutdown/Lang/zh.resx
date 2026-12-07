@@ -103,10 +103,10 @@
   <data name="MenuSelectAll" xml:space="preserve"><value>全选</value></data>
   <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown 已经以管理员身份运行。请切换到它的窗口，或将其关闭后重新启动 Shutdown。</value></data>
   <data name="InstallerWelcome" xml:space="preserve"><value>欢迎使用 Shutdown</value></data>
-  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdown 可以让你选择电脑何时关机、重启、休眠或睡眠。%n%n本向导将通过几个简单步骤安装 %1 版。%n单击“下一步”开始。</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdown 可以让您选择电脑何时关机、重启、休眠或睡眠。%n%n本向导将通过几个简单步骤安装 %1 版。%n单击“下一步”开始。</value></data>
   <data name="InstallerDowngrade" xml:space="preserve"><value>已安装 Shutdown %1。安装程序无法将其替换为 %2 版。</value></data>
   <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>无法删除现有安装。请先关闭 Shutdown 并在 Windows 设置中卸载它，然后再继续。</value></data>
-  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown 已仅为你的账户安装。请先在 Windows 设置中卸载该副本，然后重新运行安装程序。</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown 已仅为您的账户安装。请先在 Windows 设置中卸载该副本，然后重新运行安装程序。</value></data>
   <data name="InstallerPortable" xml:space="preserve"><value>便携安装</value></data>
   <data name="InstallerPortableDescription" xml:space="preserve"><value>仅将 Shutdown.exe 复制到所选文件夹。</value></data>
   <data name="InstallerRun" xml:space="preserve"><value>运行 Shutdown</value></data>
@@ -123,8 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>退出应用</value></data>
   <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
-  <data name="NotifyTitle" xml:space="preserve"><value>计时器仍在运行</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>定时器仍在运行</value></data>
   <data name="NotifyBody" xml:space="preserve"><value>{0} {1}。Shutdown 意外关闭了。</value></data>
-  <data name="NotifyCancel" xml:space="preserve"><value>取消计时器</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>取消定时器</value></data>
   <data name="NotifyOpen" xml:space="preserve"><value>打开 Shutdown</value></data>
 </root>

@@ -103,10 +103,10 @@
   <data name="MenuSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
   <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown draait al als beheerder. Schakel over naar dat venster, of sluit het en start Shutdown opnieuw.</value></data>
   <data name="InstallerWelcome" xml:space="preserve"><value>Welkom bij Shutdown</value></data>
-  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Met Shutdown bepaal je wanneer je pc wordt afgesloten, opnieuw wordt opgestart, in de sluimerstand of de slaapstand gaat.%n%nDeze wizard installeert versie %1 in een paar stappen.%nKlik op Volgende om te beginnen.</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Met Shutdown bepaalt u wanneer uw pc wordt afgesloten, opnieuw wordt opgestart, in de sluimerstand of de slaapstand gaat.%n%nDeze wizard installeert versie %1 in een paar stappen.%nKlik op Volgende om te beginnen.</value></data>
   <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1 is al geïnstalleerd. Setup kan deze niet vervangen door %2.</value></data>
-  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>De bestaande installatie kon niet worden verwijderd. Sluit Shutdown en verwijder het via de Windows-instellingen voordat je doorgaat.</value></data>
-  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown is al alleen voor jouw account geïnstalleerd. Verwijder die kopie eerst via de Windows-instellingen en voer Setup daarna opnieuw uit.</value></data>
+  <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>De bestaande installatie kon niet worden verwijderd. Sluit Shutdown en verwijder het via de Windows-instellingen voordat u doorgaat.</value></data>
+  <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown is al alleen voor uw account geïnstalleerd. Verwijder die kopie eerst via de Windows-instellingen en voer Setup daarna opnieuw uit.</value></data>
   <data name="InstallerPortable" xml:space="preserve"><value>Draagbare installatie</value></data>
   <data name="InstallerPortableDescription" xml:space="preserve"><value>Kopieert alleen Shutdown.exe naar de geselecteerde map.</value></data>
   <data name="InstallerRun" xml:space="preserve"><value>Shutdown starten</value></data>

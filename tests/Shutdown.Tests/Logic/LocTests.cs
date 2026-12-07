@@ -145,7 +145,7 @@ namespace Shutdown.Tests
             var de = NoticeTexts.From(Loc.I, PowerAction.Sleep, now.AddMinutes(150), now);
             Assert.Equal("Timer läuft noch", de.Title);
             Assert.Equal("Energie sparen um 14:30. Shutdown wurde unerwartet beendet.", de.Body);
-            Assert.Equal("Timer beenden", de.CancelLabel);
+            Assert.Equal("Timer abbrechen", de.CancelLabel);
             Assert.Equal("Shutdown öffnen", de.OpenLabel);
         }
 
