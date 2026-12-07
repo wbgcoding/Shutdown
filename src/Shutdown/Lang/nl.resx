@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>App afsluiten</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Terug</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Niet meer vragen</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Timer loopt nog</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0} om {1}. Shutdown is onverwacht gesloten.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Timer annuleren</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Shutdown openen</value></data>
 </root>

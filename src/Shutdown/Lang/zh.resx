@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>退出应用</value></data>
   <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>计时器仍在运行</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0} {1}。Shutdown 意外关闭了。</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>取消计时器</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>打开 Shutdown</value></data>
 </root>

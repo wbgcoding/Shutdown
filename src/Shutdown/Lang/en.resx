@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Quit app</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Back</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Don't ask again</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Timer still running</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0} at {1}. Shutdown was closed unexpectedly.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Cancel timer</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Open Shutdown</value></data>
 </root>

@@ -127,6 +127,29 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void Notice_texts_name_the_action_and_the_time_today_and_the_date_on_other_days()
+        {
+            var now = new DateTime(2026, 12, 7, 12, 0, 0);
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            Loc.I.Apply("en");
+            var today = NoticeTexts.From(Loc.I, PowerAction.Sleep, now.AddMinutes(150), now);
+            Assert.Equal("Timer still running", today.Title);
+            Assert.Equal("Sleep at 2:30 PM. Shutdown was closed unexpectedly.", today.Body);
+            Assert.Equal("Cancel timer", today.CancelLabel);
+            Assert.Equal("Open Shutdown", today.OpenLabel);
+            var later = NoticeTexts.From(Loc.I, PowerAction.Hibernate, now.AddDays(1), now);
+            Assert.Equal("Hibernate at Tue, 12/8/2026 12:00 PM. Shutdown was closed unexpectedly.", later.Body);
+
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            Loc.I.Apply("de");
+            var de = NoticeTexts.From(Loc.I, PowerAction.Sleep, now.AddMinutes(150), now);
+            Assert.Equal("Timer läuft noch", de.Title);
+            Assert.Equal("Energie sparen um 14:30. Shutdown wurde unerwartet beendet.", de.Body);
+            Assert.Equal("Timer beenden", de.CancelLabel);
+            Assert.Equal("Shutdown öffnen", de.OpenLabel);
+        }
+
+        [Fact]
         public void Indexer_returns_the_active_language()
         {
             Loc.I.Apply("en");

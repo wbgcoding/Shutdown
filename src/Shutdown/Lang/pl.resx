@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Zamknij aplikację</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Wstecz</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nie pytaj ponownie</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Minutnik nadal działa</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0}, {1}. Program Shutdown został nieoczekiwanie zamknięty.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Anuluj minutnik</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Otwórz Shutdown</value></data>
 </root>

@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Esci dall'app</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Non chiedere più</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Il timer è ancora attivo</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0}, {1}. Shutdown è stato chiuso in modo imprevisto.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Annulla timer</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Apri Shutdown</value></data>
 </root>

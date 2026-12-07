@@ -27,6 +27,13 @@ namespace Shutdown.Tests
             /// <summary>The signal arrives while the schedule stays saved (a stray signal, not the window's cancel).</summary>
             public bool StraySignal;
             public int Resets;
+            /// <summary>The notification's cancel button is pressed during this wait (1-based); 0 never.</summary>
+            public int NotificationCancelAtWait;
+            public bool NotificationResult;
+            /// <summary>The settings cannot be cleared (the saved schedule changed, or the save failed).</summary>
+            public bool ClearFails;
+            public int Signals, Settles;
+            public ScheduleRunner Runner;
             /// <summary>Time the clock moves on at each wait, beyond the wait itself (sleep time).</summary>
             public TimeSpan ExtraPerWait;
             int _waits;
@@ -40,12 +47,19 @@ namespace Shutdown.Tests
                 Stored = StoredSchedule.Read(settings, () => Marker);
             }
 
-            public RunnerOutcome Run() => new ScheduleRunner(
+            public RunnerOutcome Run()
+            {
+                Runner = new ScheduleRunner(
                 () => Stored, () => Now,
                 wait =>
                 {
                     _waits++;
                     Waits.Add(wait);
+                    if (NotificationCancelAtWait == _waits)
+                    {
+                        NotificationResult = Runner.CancelFromNotification();
+                        if (Signals > 0) return true;
+                    }
                     if (CancelAtWait != 0 && _waits >= CancelAtWait)
                     {
                         if (!StraySignal) Stored = null;
@@ -56,7 +70,16 @@ namespace Shutdown.Tests
                     return false;
                 },
                 () => { Resets++; CancelAtWait = 0; },
-                Awake.Add, Shutdown, Suspend, Log.Add).Run();
+                Awake.Add, Shutdown, Suspend, Log.Add,
+                expected =>
+                {
+                    if (ClearFails) return false;
+                    Stored = null;
+                    return true;
+                },
+                () => Signals++, () => Settles++);
+                return Runner.Run();
+            }
         }
 
         [Fact]
@@ -92,6 +115,60 @@ namespace Shutdown.Tests
             Assert.Equal(RunnerOutcome.Cancelled, rig.Run());
             Assert.Equal(0, rig.Suspend.Calls);
             Assert.Empty(rig.Shutdown.Calls);
+        }
+
+        [Fact]
+        public void The_notifications_cancel_clears_the_schedule_and_the_run_ends_cancelled_without_firing()
+        {
+            var rig = new Rig(PowerAction.Sleep, TimeSpan.FromMinutes(5)) { NotificationCancelAtWait = 2 };
+            Assert.Equal(RunnerOutcome.Cancelled, rig.Run());
+            Assert.True(rig.NotificationResult);
+            Assert.Null(rig.Stored);
+            Assert.Equal(1, rig.Signals);
+            Assert.Equal(0, rig.Suspend.Calls);
+            Assert.Empty(rig.Shutdown.Calls);
+            Assert.Contains("cancelled from notification", rig.Log);
+            Assert.Equal(1, rig.Settles);
+            Assert.Null(rig.Runner.Pending);
+        }
+
+        [Fact]
+        public void A_cancel_that_cannot_clear_the_settings_signals_nothing_and_the_schedule_still_runs()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(5)) { NotificationCancelAtWait = 2, ClearFails = true };
+            Assert.Equal(RunnerOutcome.Fired, rig.Run());
+            Assert.False(rig.NotificationResult);
+            Assert.Equal(0, rig.Signals);
+            Assert.NotNull(rig.Stored);
+            Assert.Equal(new[] { "/h /f" }, rig.Shutdown.Calls);
+        }
+
+        [Fact]
+        public void The_notification_is_taken_down_before_the_action_fires_and_when_the_run_ends()
+        {
+            var rig = new Rig(PowerAction.Sleep, TimeSpan.FromMinutes(1));
+            int settlesAtFire = -1;
+            var suspend = new HookSuspend(() => settlesAtFire = rig.Settles);
+            var runner = new ScheduleRunner(() => rig.Stored, () => rig.Now, wait => { rig.Now += wait; return false; }, () => { },
+                on => { }, rig.Shutdown, suspend, rig.Log.Add, null, null, () => rig.Settles++);
+            Assert.Equal(RunnerOutcome.Fired, runner.Run());
+            Assert.Equal(1, settlesAtFire);
+            Assert.Equal(2, rig.Settles);
+        }
+
+        [Fact]
+        public void Pending_names_the_schedule_the_run_waits_for_and_follows_a_replacement()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(5));
+            var seen = new List<PowerAction?>();
+            rig.AfterWait = n =>
+            {
+                seen.Add(rig.Runner.Pending?.Action);
+                if (n == 1) rig.Store(PowerAction.Sleep, TimeSpan.FromMinutes(30));
+            };
+            rig.Run();
+            Assert.Equal(PowerAction.Hibernate, seen[0]);
+            Assert.Equal(PowerAction.Sleep, seen[seen.Count - 1]);
         }
 
         [Fact]

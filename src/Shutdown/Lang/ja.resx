@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>アプリを終了</value></data>
   <data name="CloseBack" xml:space="preserve"><value>戻る</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>今後は確認しない</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>タイマーはまだ実行中です</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0} {1}。Shutdownが予期せず終了しました。</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>タイマーを取り消す</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Shutdownを開く</value></data>
 </root>

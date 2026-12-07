@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Uygulamadan çık</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Geri</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Bir daha sorma</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Zamanlayıcı hâlâ çalışıyor</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0}, {1}. Shutdown beklenmedik şekilde kapatıldı.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Zamanlayıcıyı iptal et</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Shutdown'ı aç</value></data>
 </root>

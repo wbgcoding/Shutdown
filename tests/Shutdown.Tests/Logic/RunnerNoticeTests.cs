@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Shutdown.Core;
+using Xunit;
+
+namespace Shutdown.Tests
+{
+    [Trait("Layer", "Logic")]
+    public class RunnerNoticeTests : IDisposable
+    {
+        sealed class FakeToast : IToast
+        {
+            public readonly List<string> Calls = new List<string>();
+            public string Title, Body;
+            public IReadOnlyList<ToastButton> Buttons;
+            public Action<string> Press;
+            public void Show(string title, string body, IReadOnlyList<ToastButton> buttons, Action<string> onActivated)
+            {
+                Calls.Add("show");
+                Title = title; Body = body; Buttons = buttons; Press = onActivated;
+            }
+            public void Hide() => Calls.Add("hide");
+        }
+
+        readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownNotice-" + Guid.NewGuid().ToString("N"));
+        public void Dispose() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
+
+        static readonly DateTime Now = new DateTime(2026, 12, 7, 12, 0, 0);
+
+        static StoredSchedule Schedule(PowerAction action, TimeSpan due)
+        {
+            var settings = new Settings();
+            StoredSchedule.Store(settings, action, due, "boot:1");
+            return StoredSchedule.Read(settings, () => "boot:1");
+        }
+
+        sealed class Rig
+        {
+            public readonly FakeToast Toast = new FakeToast();
+            public StoredSchedule Pending = Schedule(PowerAction.Sleep, TimeSpan.FromHours(10) + TimeSpan.FromMinutes(30));
+            public int Cancels, Opens;
+            public bool CancelResult = true;
+            public bool OpenFails;
+            public readonly List<string> Log = new List<string>();
+            public RunnerNotice Notice;
+
+            public Rig()
+            {
+                Notice = new RunnerNotice(Toast, () => Pending, () => TimeSpan.FromHours(10), () => Now,
+                    (s, target, now) => new NoticeTexts { Title = "T", Body = s.Action + "|" + target.ToString("HH:mm"), CancelLabel = "C", OpenLabel = "O" },
+                    () => { Cancels++; return CancelResult; },
+                    () => { Opens++; if (OpenFails) throw new InvalidOperationException("no exe"); },
+                    Log.Add);
+            }
+        }
+
+        [Fact]
+        public void A_killed_window_shows_one_notification_with_both_buttons_and_the_due_time()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            Assert.Equal(new[] { "show" }, rig.Toast.Calls);
+            Assert.Equal("T", rig.Toast.Title);
+            Assert.Equal("Sleep|12:30", rig.Toast.Body);
+            Assert.Equal(new[] { "C", "O" }, rig.Toast.Buttons.Select(b => b.Label));
+            Assert.Equal(new[] { "cancel", "open" }, rig.Toast.Buttons.Select(b => b.Argument));
+        }
+
+        [Fact]
+        public void Nothing_pending_shows_nothing()
+        {
+            var rig = new Rig { Pending = null };
+            rig.Notice.WindowKilled();
+            Assert.Empty(rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void A_window_that_is_back_takes_the_notification_away_once()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowPresent();
+            Assert.Empty(rig.Toast.Calls);
+            rig.Notice.WindowKilled();
+            rig.Notice.WindowPresent();
+            rig.Notice.WindowPresent();
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void The_cancel_button_ends_the_timer_and_hides_the_notification()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            rig.Toast.Press("cancel");
+            Assert.Equal(1, rig.Cancels);
+            Assert.Equal(0, rig.Opens);
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void A_cancel_that_fails_is_logged()
+        {
+            var rig = new Rig { CancelResult = false };
+            rig.Notice.WindowKilled();
+            rig.Toast.Press("cancel");
+            Assert.Contains(rig.Log, l => l.Contains("could not be cancelled"));
+        }
+
+        [Fact]
+        public void The_open_button_starts_the_window_and_hides_the_notification()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            rig.Toast.Press("open");
+            Assert.Equal(1, rig.Opens);
+            Assert.Equal(0, rig.Cancels);
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void A_window_that_cannot_be_started_is_logged_not_thrown()
+        {
+            var rig = new Rig { OpenFails = true };
+            rig.Notice.WindowKilled();
+            rig.Toast.Press("open");
+            Assert.Contains(rig.Log, l => l.Contains("no exe"));
+        }
+
+        [Fact]
+        public void An_unknown_button_does_nothing()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            rig.Toast.Press("other");
+            Assert.Equal(0, rig.Cancels + rig.Opens);
+        }
+
+        [Fact]
+        public void Stop_hides_the_notification_and_no_later_kill_shows_one()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            rig.Notice.Stop();
+            rig.Notice.WindowKilled();
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void A_second_kill_after_the_window_came_back_shows_a_new_notification()
+        {
+            var rig = new Rig();
+            rig.Notice.WindowKilled();
+            rig.Notice.WindowPresent();
+            rig.Notice.WindowKilled();
+            Assert.Equal(new[] { "show", "hide", "show" }, rig.Toast.Calls);
+        }
+
+        // ClearStored: the runner's own write after the notification's cancel.
+
+        SettingsStore Store() => new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
+
+        [Fact]
+        public void Clearing_drops_only_the_pending_fields_of_a_fresh_read()
+        {
+            var first = Store();
+            var saved = new Settings { Hours = 3, Minutes = 20, Theme = "dark" };
+            StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
+            Assert.True(first.Save(saved));
+            var expected = StoredSchedule.Read(saved, () => "boot:1");
+
+            // The window changes other settings after the runner started; they must survive.
+            var later = Store().Load();
+            later.Minutes = 45;
+            Assert.True(Store().Save(later));
+
+            Assert.True(RunnerEntry.ClearStored(Store, () => "boot:1", expected));
+            var after = Store().Load();
+            Assert.Null(after.PendingAction);
+            Assert.Null(after.PendingDue);
+            Assert.Null(after.PendingBoot);
+            Assert.Equal(45, after.Minutes);
+            Assert.Equal(3, after.Hours);
+            Assert.Equal("dark", after.Theme);
+        }
+
+        [Fact]
+        public void Clearing_leaves_a_replaced_or_missing_schedule_alone()
+        {
+            var saved = new Settings();
+            StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
+            Assert.True(Store().Save(saved));
+            var other = Schedule(PowerAction.Sleep, TimeSpan.FromHours(12));
+            Assert.False(RunnerEntry.ClearStored(Store, () => "boot:1", other));
+            Assert.NotNull(Store().Load().PendingAction);
+
+            var cleared = Store().Load();
+            cleared.ClearPending();
+            Assert.True(Store().Save(cleared));
+            Assert.False(RunnerEntry.ClearStored(Store, () => "boot:1", Schedule(PowerAction.Sleep, TimeSpan.FromHours(11))));
+        }
+
+        [Fact]
+        public void Clearing_reports_a_save_that_did_not_happen()
+        {
+            var saved = new Settings();
+            StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
+            Assert.True(Store().Save(saved));
+            // A settings file of a newer version is kept as it is: nothing is written, so nothing is cancelled.
+            File.WriteAllText(Path.Combine(_dir, SettingsStore.FileName), "{\"Version\": 99}");
+            Assert.False(RunnerEntry.ClearStored(Store, () => "boot:1", Schedule(PowerAction.Sleep, TimeSpan.FromHours(11))));
+        }
+    }
+}

@@ -29,7 +29,7 @@ namespace Shutdown.Core
                         // A signal sent before the lock was ours was meant for the runner before this one.
                         cancel.Reset();
                         Log.Write("runner: started");
-                        var outcome = Create(cancel).Run();
+                        var outcome = RunWithNotice(cancel);
                         Log.Write("runner: " + outcome);
                         return 0;
                     }
@@ -43,13 +43,63 @@ namespace Shutdown.Core
             }
         }
 
-        internal static ScheduleRunner Create(EventWaitHandle cancel) => new ScheduleRunner(
+        // The run itself stays on this thread; the window watch and the notification's buttons use others.
+        static RunnerOutcome RunWithNotice(EventWaitHandle cancel)
+        {
+            RunnerNotice notice = null;
+            var runner = Create(cancel, () => notice?.Stop());
+            notice = new RunnerNotice(new Toast(), () => runner.Pending, SystemUptime.Now, () => DateTime.Now, NoticeTextsFromSettings,
+                runner.CancelFromNotification, OpenWindow, what => Log.Write("runner: " + what));
+            using (var stop = new ManualResetEvent(false))
+            {
+                var watch = new WindowWatch(MutexWindowLock.Open, wait => stop.WaitOne(wait), notice.WindowKilled, notice.WindowPresent);
+                new Thread(watch.Run) { IsBackground = true, Name = "window watch" }.Start();
+                try { return runner.Run(); }
+                finally
+                {
+                    notice.Stop();
+                    stop.Set();
+                }
+            }
+        }
+
+        internal static ScheduleRunner Create(EventWaitHandle cancel, Action settle = null) => new ScheduleRunner(
             LoadSchedule, SystemUptime.Now,
             wait => cancel.WaitOne(wait),
             () => cancel.Reset(),
             // SetThreadExecutionState belongs to the thread that calls it, so Run must stay on this thread.
             on => SetThreadExecutionState(on ? EsContinuous | EsSystemRequired : EsContinuous),
-            new ShutdownRunner(), new SuspendRunner(), what => Log.Write("runner: " + what));
+            new ShutdownRunner(), new SuspendRunner(), what => Log.Write("runner: " + what),
+            schedule => ClearStored(SettingsStore.Default, BootInfo.ReadMarker, schedule), () => cancel.Set(), settle);
+
+        // The notification speaks the language of the window: the setting, else the Windows display language.
+        static NoticeTexts NoticeTextsFromSettings(StoredSchedule schedule, DateTime target, DateTime now)
+        {
+            Loc.I.Apply(SettingsStore.LoadSettled(SettingsStore.Default, out _).Language);
+            return NoticeTexts.From(Loc.I, schedule.Action, target, now);
+        }
+
+        // The window is gone, so the runner drops its own schedule after the notification's cancel. The file is read
+        // again first: a copy loaded earlier would write back whatever the window changed since.
+        internal static bool ClearStored(Func<SettingsStore> open, Func<string> bootMarker, StoredSchedule expected)
+        {
+            var settings = SettingsStore.LoadSettled(open, out var store);
+            var saved = StoredSchedule.Read(settings, bootMarker);
+            if (saved == null || saved.Action != expected.Action || saved.Due != expected.Due) return false;
+            settings.ClearPending();
+            return store.Save(settings);
+        }
+
+        // A normal start without arguments: the window opens, or an open one comes to the front.
+        static void OpenWindow()
+        {
+            string exe = System.Reflection.Assembly.GetEntryAssembly().Location;
+            using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System)
+            })) { }
+        }
 
         static bool TryOwn(Mutex gate)
         {

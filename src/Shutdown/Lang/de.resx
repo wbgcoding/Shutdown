@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Programm beenden</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nicht mehr fragen</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>Timer läuft noch</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0} um {1}. Shutdown wurde unerwartet beendet.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Timer beenden</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Shutdown öffnen</value></data>
 </root>

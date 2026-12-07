@@ -123,4 +123,8 @@
   <data name="CloseQuit" xml:space="preserve"><value>Sair do aplicativo</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Voltar</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Não perguntar novamente</value></data>
+  <data name="NotifyTitle" xml:space="preserve"><value>O temporizador ainda está ativo</value></data>
+  <data name="NotifyBody" xml:space="preserve"><value>{0}, {1}. O Shutdown foi fechado inesperadamente.</value></data>
+  <data name="NotifyCancel" xml:space="preserve"><value>Cancelar temporizador</value></data>
+  <data name="NotifyOpen" xml:space="preserve"><value>Abrir o Shutdown</value></data>
 </root>
