@@ -72,15 +72,15 @@ namespace Shutdown.Core
         public StoredSchedule Pending => _pending;
 
         /// <summary>
-        /// The cancel button of the notification, on another thread than <see cref="Run"/>: clears the schedule this run
-        /// waits for from the settings (the window is gone, so the runner does it) and wakes the wait, which then ends
-        /// as cancelled because nothing is saved any more. False when the schedule was already replaced or removed.
+        /// The cancel button of the notification, on another thread than <see cref="Run"/>: clears the schedule the
+        /// notification showed from the settings (the window is gone, so the runner does it) and wakes the wait, which
+        /// then ends as cancelled because nothing is saved any more. The shown schedule can be a later one than the run
+        /// waits for (the window postponed it); False when it was already replaced or removed.
         /// </summary>
-        public bool CancelFromNotification()
+        public bool CancelFromNotification(StoredSchedule shown)
         {
-            var schedule = _pending;
-            if (schedule == null || _clearStored == null || _signalCancel == null) return false;
-            if (!_clearStored(schedule))
+            if (shown == null || _clearStored == null || _signalCancel == null) return false;
+            if (!_clearStored(shown))
             {
                 _log("cancel from notification failed, the saved schedule changed or could not be saved");
                 return false;

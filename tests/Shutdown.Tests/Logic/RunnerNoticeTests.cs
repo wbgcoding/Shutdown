@@ -41,6 +41,7 @@ namespace Shutdown.Tests
             public readonly FakeToast Toast = new FakeToast();
             public StoredSchedule Pending = Schedule(PowerAction.Sleep, TimeSpan.FromHours(10) + TimeSpan.FromMinutes(30));
             public int Cancels, Opens;
+            public StoredSchedule CancelledWith;
             public bool CancelResult = true;
             public bool OpenFails;
             public readonly List<string> Log = new List<string>();
@@ -50,7 +51,7 @@ namespace Shutdown.Tests
             {
                 Notice = new RunnerNotice(Toast, () => Pending, () => TimeSpan.FromHours(10), () => Now,
                     (s, target, now) => new NoticeTexts { Title = "T", Body = s.Action + "|" + target.ToString("HH:mm"), CancelLabel = "C", OpenLabel = "O" },
-                    () => { Cancels++; return CancelResult; },
+                    s => { Cancels++; CancelledWith = s; return CancelResult; },
                     () => { Opens++; if (OpenFails) throw new InvalidOperationException("no exe"); },
                     Log.Add);
             }

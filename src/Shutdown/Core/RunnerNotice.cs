@@ -42,19 +42,20 @@ namespace Shutdown.Core
         readonly Func<TimeSpan> _uptime;
         readonly Func<DateTime> _now;
         readonly Func<StoredSchedule, DateTime, DateTime, NoticeTexts> _texts;
-        readonly Func<bool> _cancel;
+        readonly Func<StoredSchedule, bool> _cancel;
         readonly Action _openWindow;
         readonly Action<string> _log;
         readonly object _gate = new object();
         bool _up;
+        StoredSchedule _shown;
         bool _stopped;
 
-        /// <param name="pending">The schedule the runner waits for; null when none.</param>
+        /// <param name="pending">The schedule to report when the window was killed; null when none.</param>
         /// <param name="texts">The texts for a schedule, its target time and the time now.</param>
-        /// <param name="cancel">Ends the timer (the notification's cancel button); runs on the notification's thread.</param>
+        /// <param name="cancel">Ends the timer for the schedule the notification showed (its cancel button); runs on the notification's thread.</param>
         /// <param name="openWindow">Starts the window again.</param>
         public RunnerNotice(IToast toast, Func<StoredSchedule> pending, Func<TimeSpan> uptime, Func<DateTime> now,
-            Func<StoredSchedule, DateTime, DateTime, NoticeTexts> texts, Func<bool> cancel, Action openWindow, Action<string> log)
+            Func<StoredSchedule, DateTime, DateTime, NoticeTexts> texts, Func<StoredSchedule, bool> cancel, Action openWindow, Action<string> log)
         {
             _toast = toast;
             _pending = pending;
@@ -79,6 +80,7 @@ namespace Shutdown.Core
                 _toast.Show(texts.Title, texts.Body,
                     new List<ToastButton> { new ToastButton(texts.CancelLabel, CancelArgument), new ToastButton(texts.OpenLabel, OpenArgument) },
                     OnButton);
+                _shown = schedule;
                 _up = true;
                 _log("window was closed unexpectedly, notification shown");
             }
@@ -109,7 +111,7 @@ namespace Shutdown.Core
             if (argument == CancelArgument)
             {
                 Hide();
-                if (!_cancel()) _log("the timer could not be cancelled from the notification");
+                if (!_cancel(_shown)) _log("the timer could not be cancelled from the notification");
             }
             else if (argument == OpenArgument)
             {

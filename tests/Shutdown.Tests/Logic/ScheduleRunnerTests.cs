@@ -57,7 +57,7 @@ namespace Shutdown.Tests
                     Waits.Add(wait);
                     if (NotificationCancelAtWait == _waits)
                     {
-                        NotificationResult = Runner.CancelFromNotification();
+                        NotificationResult = Runner.CancelFromNotification(Runner.Pending);
                         if (Signals > 0) return true;
                     }
                     if (CancelAtWait != 0 && _waits >= CancelAtWait)

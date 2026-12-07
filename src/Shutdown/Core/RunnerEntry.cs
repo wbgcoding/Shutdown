@@ -48,7 +48,7 @@ namespace Shutdown.Core
         {
             RunnerNotice notice = null;
             var runner = Create(cancel, () => notice?.Stop());
-            notice = new RunnerNotice(new Toast(), () => runner.Pending, SystemUptime.Now, () => DateTime.Now, NoticeTextsFromSettings,
+            notice = new RunnerNotice(new Toast(), () => ScheduleToShow(LoadSchedule, () => runner.Pending), SystemUptime.Now, () => DateTime.Now, NoticeTextsFromSettings,
                 runner.CancelFromNotification, OpenWindow, what => Log.Write("runner: " + what));
             using (var stop = new ManualResetEvent(false))
             {
@@ -88,6 +88,19 @@ namespace Shutdown.Core
             if (saved == null || saved.Action != expected.Action || saved.Due != expected.Due) return false;
             settings.ClearPending();
             return store.Save(settings);
+        }
+
+        // The window can postpone a pending schedule without telling the runner, so the notification reports what is
+        // saved now; the runner's own schedule only stands in when nothing readable is saved.
+        internal static StoredSchedule ScheduleToShow(Func<StoredSchedule> load, Func<StoredSchedule> running)
+        {
+            try
+            {
+                var saved = load();
+                if (saved != null && Schedule.IsAppTimed(saved.Action)) return saved;
+            }
+            catch (Exception) { }
+            return running();
         }
 
         // A normal start without arguments: the window opens, or an open one comes to the front.
