@@ -51,6 +51,32 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void The_question_has_no_dark_edge_and_dims_the_window_lightly() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.Close();
+            w.UpdateLayout();
+
+            Assert.Equal(0.6, ((Border)w.CloseConfirm.Children[0]).Opacity);
+            // GhostButton and AccentButton keep an invisible 1 px: only a visible brush counts.
+            var edges = Descendants(w.CloseConfirm).OfType<Border>()
+                .Where(b => b.TemplatedParent != w.CloseCancelPlanButton && b.BorderThickness != new Thickness(0) && b.BorderBrush is System.Windows.Media.SolidColorBrush brush && brush.Color.A != 0)
+                .ToList();
+            Assert.Empty(edges);
+        });
+
+        static System.Collections.Generic.IEnumerable<DependencyObject> Descendants(DependencyObject root)
+        {
+            int n = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < n; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                yield return child;
+                foreach (var d in Descendants(child)) yield return d;
+            }
+        }
+
+        [Fact]
         public void Keep_closes_and_leaves_the_schedule_running() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);

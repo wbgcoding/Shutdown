@@ -284,9 +284,17 @@
        the schedule carries on. Covers the content, so nothing behind it can be used meanwhile. -->
   <Grid x:Name="CloseConfirm" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle"
         AutomationProperties.AutomationId="CloseConfirm">
-    <Border Background="{DynamicResource Bg}" Opacity="0.85"/>
-    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
-            CornerRadius="8" Padding="16,10,16,10" Margin="12,0,12,10" VerticalAlignment="Center">
+    <Border Background="{DynamicResource Bg}" Opacity="0.6"/>
+    <!-- The shadow sits on an underlay of its own, so the text on the card keeps ClearType. The edge is only
+         drawn in high contrast (DialogEdge); otherwise the shadow separates the card from the dimmed window. -->
+    <Grid Margin="12,0,12,10" VerticalAlignment="Center">
+    <Border Background="{DynamicResource Card}" CornerRadius="8" IsHitTestVisible="False">
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Opacity="0.25" Color="Black"/>
+      </Border.Effect>
+    </Border>
+    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="{DynamicResource DialogEdge}" CornerRadius="8" Padding="16,10,16,10">
       <StackPanel>
         <!-- X (or Esc) goes back to the window, like closing a dialog. -->
         <DockPanel Margin="0,0,0,10">
@@ -361,6 +369,7 @@
         </Grid>
       </StackPanel>
     </Border>
+    </Grid>
   </Grid>
   </Grid>
   </DockPanel>

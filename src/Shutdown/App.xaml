@@ -11,6 +11,7 @@
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
     <!-- Placeholder brushes; Theme.Apply replaces them before the window shows. -->
+    <Thickness x:Key="DialogEdge">0</Thickness>
     <SolidColorBrush x:Key="Bg" Color="#EBEBEB"/>
     <SolidColorBrush x:Key="Card" Color="#F5F5F5"/>
     <SolidColorBrush x:Key="CardBorder" Color="#BDBDBD"/>

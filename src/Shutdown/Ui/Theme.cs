@@ -29,6 +29,8 @@ namespace Shutdown.Ui
             bool Is(string v) => string.Equals(Override, v, StringComparison.OrdinalIgnoreCase);
             IsDark = Is("dark") || (!Is("light") && SystemPrefersDark());
 
+            // The close question has no edge (a shadow sets it off); high contrast needs one.
+            res["DialogEdge"] = new Thickness(SystemParameters.HighContrast ? 1 : 0);
             if (SystemParameters.HighContrast)
             {
                 Set(res, "Bg", SystemColors.WindowColor);
