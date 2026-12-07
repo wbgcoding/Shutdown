@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍在等待已计划的操作，例如休眠或睡眠。仍要关闭吗？定时器将被取消。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>关闭窗口？</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>关闭，保留定时器</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>关闭，取消定时器</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>退出应用？</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>定时器已启用</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>退出应用</value></data>
   <data name="CloseBack" xml:space="preserve"><value>返回</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>不再询问</value></data>
 </root>

@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The timer is then cancelled.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>Close the window?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Close, keep timer</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Close, cancel timer</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Quit the app?</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>Timer active</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>Quit app</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Back</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Don't ask again</value></data>
 </root>

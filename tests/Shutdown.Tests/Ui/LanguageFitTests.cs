@@ -340,7 +340,7 @@ namespace Shutdown.Tests
 
         [Theory]
         [MemberData(nameof(AllLanguages))]
-        public void The_close_question_keeps_each_button_on_one_line(string language) => Sta.Run(() =>
+        public void The_close_question_keeps_its_button_on_one_line(string language) => Sta.Run(() =>
         {
             var w = Make(language);
             w.CloseConfirm.Visibility = Visibility.Visible;
@@ -354,12 +354,9 @@ namespace Shutdown.Tests
             w.CloseClock.Text = Loc.I.ClockTime(longest);
             w.CloseClock.FontSize = 16;
             LayOut(w);
-            w.FitCloseButtons();
-            LayOut(w);
 
-            var cancelText = ((Panel)w.CloseCancelPlanButton.Content).Children.OfType<TextBlock>().Single();
-            foreach (var label in new[] { Assert.IsType<TextBlock>(w.CloseKeepButton.Content), cancelText })
-                Assert.True(OnOneLine(label), $"[{language}] \"{label.Text}\" wraps at {label.ActualWidth:F1} px.");
+            var quit = Assert.IsType<TextBlock>(w.CloseQuitButton.Content);
+            Assert.True(OnOneLine(quit), $"[{language}] \"{quit.Text}\" wraps at {quit.ActualWidth:F1} px.");
             Assert.True(OnOneLine(w.CloseTitle), $"[{language}] \"{w.CloseTitle.Text}\" wraps beside the countdown.");
             Assert.True(OnOneLine(w.CloseWhen), $"[{language}] \"{w.CloseWhen.Text}\" wraps beside the countdown.");
             var panel = (FrameworkElement)w.CloseDontAsk.Parent;

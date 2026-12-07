@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>休止状態やスリープなど、予約された操作をShutdownがまだ待っています。それでも閉じますか? タイマーは取り消されます。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdownをインストールできませんでした。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>インストールしたShutdownを起動できませんでした。</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>ウィンドウを閉じますか？</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>閉じる（タイマーは維持）</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>閉じる（タイマーを取り消す）</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>アプリを終了しますか？</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>タイマー有効</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>アプリを終了</value></data>
   <data name="CloseBack" xml:space="preserve"><value>戻る</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>今後は確認しない</value></data>
 </root>

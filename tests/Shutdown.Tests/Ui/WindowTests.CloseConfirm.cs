@@ -42,7 +42,7 @@ namespace Shutdown.Tests
             Assert.Equal(w.PendingClock.Text, w.CloseClock.Text);
             Assert.Equal(Visibility.Collapsed, w.CloseDays.Visibility);
             Assert.False(w.MainContent.IsEnabled);
-            Assert.True(w.CloseKeepButton.IsKeyboardFocused);
+            Assert.True(w.CloseQuitButton.IsKeyboardFocused);
             Assert.Empty(_runner.Calls);
             // A second close (Alt+F4 again) keeps the one question.
             w.Close();
@@ -60,7 +60,7 @@ namespace Shutdown.Tests
             Assert.Equal(0.6, ((Border)w.CloseConfirm.Children[0]).Opacity);
             // GhostButton and AccentButton keep an invisible 1 px: only a visible brush counts.
             var edges = Descendants(w.CloseConfirm).OfType<Border>()
-                .Where(b => b.TemplatedParent != w.CloseCancelPlanButton && b.BorderThickness != new Thickness(0) && b.BorderBrush is System.Windows.Media.SolidColorBrush brush && brush.Color.A != 0)
+                .Where(b => b.BorderThickness != new Thickness(0) && b.BorderBrush is System.Windows.Media.SolidColorBrush brush && brush.Color.A != 0)
                 .ToList();
             Assert.Empty(edges);
         });
@@ -77,12 +77,14 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void Keep_closes_and_leaves_the_schedule_running() => Sta.Run(() =>
+        public void Quit_with_the_timer_on_closes_and_leaves_the_schedule_running() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);
             _runner.Calls.Clear();
             w.Close();
-            Click(w.CloseKeepButton);
+            Assert.True(w.CloseTimerToggle.IsChecked);
+            Assert.Equal(1.0, w.CloseTile.Opacity);
+            Click(w.CloseQuitButton);
 
             Assert.True(closed[0]);
             Assert.Empty(_runner.Calls);
@@ -91,7 +93,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Cancel_schedule_stops_it_and_closes() => Sta.Run(() =>
+        public void Quit_with_the_timer_off_stops_it_and_closes() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);
             _runner.Calls.Clear();
@@ -99,7 +101,9 @@ namespace Shutdown.Tests
             // The window goes before the cancel starts, so it never sits there frozen while shutdown.exe runs.
             int callsWhenHidden = -1;
             w.IsVisibleChanged += (s, e) => { if (!w.IsVisible && callsWhenHidden < 0) callsWhenHidden = _runner.Calls.Count; };
-            Click(w.CloseCancelPlanButton);
+            w.CloseTimerToggle.IsChecked = false;
+            Assert.Equal(0.5, w.CloseTile.Opacity);
+            Click(w.CloseQuitButton);
 
             Assert.True(closed[0]);
             Assert.Equal(0, callsWhenHidden);
@@ -108,13 +112,14 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Cancel_schedule_that_fails_keeps_the_window_with_the_error() => Sta.Run(() =>
+        public void Quit_with_the_timer_off_that_fails_keeps_the_window_with_the_error() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);
             w.Close();
             _runner.Result = a => a == "/a" ? Core.ShutdownRunner.ErrorAccessDenied : 0;
             _runner.ApiResult = () => Core.ShutdownRunner.ErrorAccessDenied;
-            Click(w.CloseCancelPlanButton);
+            w.CloseTimerToggle.IsChecked = false;
+            Click(w.CloseQuitButton);
 
             Assert.False(closed[0]);
             Assert.True(w.IsVisible, "the window must come back with the error");
@@ -133,12 +138,18 @@ namespace Shutdown.Tests
             var w = ScheduledAndShown(out var closed);
             _runner.Calls.Clear();
             w.Close();
+            // Esc is the cancel button, Enter the default one.
+            Assert.True(w.CloseBackButton.IsCancel);
+            Assert.True(w.CloseQuitButton.IsDefault);
+            // Even with the timer switched off, going back cancels nothing.
+            w.CloseTimerToggle.IsChecked = false;
             Click(w.CloseBackButton);
 
             Assert.False(closed[0]);
             Assert.False(w.IsCloseConfirmOpen);
             Assert.True(w.MainContent.IsEnabled);
             Assert.Empty(_runner.Calls);
+            Assert.Equal("Shutdown", _store.Load().PendingAction);
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
         });
 
@@ -148,7 +159,7 @@ namespace Shutdown.Tests
             var w = ScheduledAndShown(out var closed);
             w.Close();
             w.CloseDontAsk.IsChecked = true;
-            Click(w.CloseKeepButton);
+            Click(w.CloseQuitButton);
             Assert.True(closed[0]);
             Assert.False(_store.Load().ConfirmClose);
 
@@ -246,12 +257,13 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Dont_ask_again_with_cancel_makes_every_later_close_cancel() => Sta.Run(() =>
+        public void Dont_ask_again_with_the_timer_off_makes_every_later_close_cancel() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);
             w.Close();
             w.CloseDontAsk.IsChecked = true;
-            Click(w.CloseCancelPlanButton);
+            w.CloseTimerToggle.IsChecked = false;
+            Click(w.CloseQuitButton);
             Assert.True(closed[0]);
             Assert.False(_store.Load().ConfirmClose);
             Assert.True(_store.Load().CloseCancelsPlan);
@@ -329,13 +341,75 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Dont_ask_again_with_keep_leaves_later_schedules_running() => Sta.Run(() =>
+        public void Dont_ask_again_with_the_timer_on_leaves_later_schedules_running() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out var closed);
             w.Close();
             w.CloseDontAsk.IsChecked = true;
-            Click(w.CloseKeepButton);
+            Click(w.CloseQuitButton);
             Assert.False(_store.Load().CloseCancelsPlan);
+        });
+
+        [Fact]
+        public void The_timer_switch_is_on_again_whenever_the_question_reopens() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.Close();
+            w.CloseTimerToggle.IsChecked = false;
+            Click(w.CloseBackButton);
+            w.Close();
+
+            Assert.True(w.IsCloseConfirmOpen);
+            Assert.True(w.CloseTimerToggle.IsChecked);
+            Assert.Equal(1.0, w.CloseTile.Opacity);
+        });
+
+        [Fact]
+        public void The_timer_switch_has_a_name_and_an_id_and_the_knob_rests_at_its_end() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.Close();
+            w.UpdateLayout();
+
+            Assert.Equal("CloseTimerToggle", AutomationProperties.GetAutomationId(w.CloseTimerToggle));
+            Assert.Equal(Loc.I["CloseTimerActive"], AutomationProperties.GetName(w.CloseTimerToggle));
+            var knob = (FrameworkElement)w.CloseTimerToggle.Template.FindName("Knob", w.CloseTimerToggle);
+            double onLeft = knob.TranslatePoint(new Point(), w.CloseTimerToggle).X;
+            w.CloseTimerToggle.IsChecked = false;
+            w.UpdateLayout();
+            double offLeft = knob.TranslatePoint(new Point(), w.CloseTimerToggle).X;
+            Assert.Equal(Ui.ToggleSwitch.Travel, onLeft - offLeft, 1);
+        });
+
+        [Fact]
+        public void The_knob_slides_when_motion_is_on_and_jumps_when_it_is_off() => Sta.Run(() =>
+        {
+            bool animations = Ui.Motion.Animations;
+            var allows = Ui.Motion.SystemAllows;
+            try
+            {
+                var w = ScheduledAndShown(out _);
+                w.Close();
+                FlushDispatcher();
+                w.UpdateLayout();
+                var knob = (FrameworkElement)w.CloseTimerToggle.Template.FindName("Knob", w.CloseTimerToggle);
+
+                Ui.Motion.Animations = true;
+                Ui.Motion.SystemAllows = () => true;
+                w.CloseTimerToggle.IsChecked = false;
+                var shift = Assert.IsType<System.Windows.Media.TranslateTransform>(knob.RenderTransform);
+                Assert.True(shift.HasAnimatedProperties, "the knob should slide");
+
+                Ui.Motion.SystemAllows = () => false;
+                w.CloseTimerToggle.IsChecked = true;
+                Assert.False(((System.Windows.Media.TranslateTransform)knob.RenderTransform).HasAnimatedProperties);
+                Assert.Equal(0, ((System.Windows.Media.TranslateTransform)knob.RenderTransform).X);
+            }
+            finally
+            {
+                Ui.Motion.Animations = animations;
+                Ui.Motion.SystemAllows = allows;
+            }
         });
 
         [Fact]
@@ -431,7 +505,7 @@ namespace Shutdown.Tests
             Assert.True(w.IsVisible);
             Assert.False(w.IsInTray);
             Assert.True(w.IsCloseConfirmOpen);
-            Assert.True(w.CloseKeepButton.IsKeyboardFocused);
+            Assert.True(w.CloseQuitButton.IsKeyboardFocused);
         });
     }
 }

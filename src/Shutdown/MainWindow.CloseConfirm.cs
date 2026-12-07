@@ -8,7 +8,8 @@ namespace Shutdown
 {
     /// <summary>
     /// Asks before the window closes while a schedule is pending: the schedule keeps running without the window, which
-    /// a stray click on close would otherwise hide. Keep exits, cancel stops the schedule and exits, X (or Esc) stays.
+    /// a stray click on close would otherwise hide. One button quits; the timer switch decides whether the schedule
+    /// goes on (on) or is cancelled first (off). X (or Esc) only hides the question.
     /// </summary>
     public partial class MainWindow
     {
@@ -56,10 +57,10 @@ namespace Shutdown
                 {
                     if (_pending == null) return;
                     BringToFront();
-                    if (IsCloseConfirmOpen) CloseKeepButton.Focus();
+                    if (IsCloseConfirmOpen) CloseQuitButton.Focus();
                     else ShowCloseConfirm();
                 }));
-            else if (IsCloseConfirmOpen) CloseKeepButton.Focus();
+            else if (IsCloseConfirmOpen) CloseQuitButton.Focus();
             else ShowCloseConfirm();
             return true;
         }
@@ -68,26 +69,14 @@ namespace Shutdown
         {
             _focusBeforeConfirm = Keyboard.FocusedElement;
             CloseDontAsk.IsChecked = false;
+            CloseTimerToggle.IsChecked = true;
             CloseClockBox.MinWidth = 0;
             RefreshCloseConfirm();
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
             CloseConfirm.Visibility = Visibility.Visible;
             UpdateLayout();
-            FitCloseButtons();
-            CloseKeepButton.Focus();
-        }
-
-        /// <summary>Puts the two exits side by side when both labels fit on one line there, else one above the other.</summary>
-        internal void FitCloseButtons()
-        {
-            double cell = (CloseButtons.ActualWidth - CloseButtons.ColumnDefinitions[1].ActualWidth) / 2;
-            bool sideBySide = NaturalWidth(CloseKeepButton) <= cell && NaturalWidth(CloseCancelPlanButton) <= cell;
-            Grid.SetColumnSpan(CloseKeepButton, sideBySide ? 1 : 3);
-            Grid.SetColumnSpan(CloseCancelPlanButton, sideBySide ? 1 : 3);
-            Grid.SetColumn(CloseCancelPlanButton, sideBySide ? 2 : 0);
-            Grid.SetRow(CloseCancelPlanButton, sideBySide ? 0 : 1);
-            CloseCancelPlanButton.Margin = new Thickness(0, sideBySide ? 0 : 6, 0, 0);
+            CloseQuitButton.Focus();
         }
 
         static double NaturalWidth(UIElement element)
@@ -148,17 +137,24 @@ namespace Shutdown
             _settings.CloseCancelsPlan = cancelsPlan;
         }
 
-        void OnCloseKeep(object sender, RoutedEventArgs e)
+        // Timer on: the schedule goes on without the window. Off: it is cancelled with the quit.
+        void OnCloseQuit(object sender, RoutedEventArgs e)
         {
-            RememberCloseChoice(false);
-            CloseWithoutAsking();
-        }
-
-        void OnCloseCancelPlan(object sender, RoutedEventArgs e)
-        {
+            if (CloseTimerToggle.IsChecked == true)
+            {
+                RememberCloseChoice(false);
+                CloseWithoutAsking();
+                return;
+            }
             HideCloseConfirm();
             RememberCloseChoice(true);
             CancelPlanAndClose();
+        }
+
+        void OnCloseTimerChanged(object sender, RoutedEventArgs e)
+        {
+            CloseTile.Opacity = CloseTimerToggle.IsChecked == true ? 1 : 0.5;
+            Ui.ToggleSwitch.Slide(CloseTimerToggle);
         }
 
         /// <summary>

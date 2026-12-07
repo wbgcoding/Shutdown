@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wacht nog op een geplande actie, bijvoorbeeld sluimerstand of slaapstand. Toch sluiten? De timer wordt dan geannuleerd.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installatie van Shutdown mislukt.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>De geïnstalleerde kopie van Shutdown kon niet worden gestart.</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>Venster sluiten?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Sluiten, timer blijft</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Sluiten, timer annuleren</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>App afsluiten?</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>Timer actief</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>App afsluiten</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Terug</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Niet meer vragen</value></data>
 </root>

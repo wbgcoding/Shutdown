@@ -890,11 +890,9 @@ namespace Shutdown.Tests
             var w = Make();
             Loc.I.Apply(language);
             Click(w.StartButton);
-            // The close question's cancel button has the same row; shown here only to be laid out.
-            w.CloseConfirm.Visibility = Visibility.Visible;
             LayOut(w);
 
-            foreach (var button in new[] { w.AbortButton, w.CloseCancelPlanButton })
+            foreach (var button in new[] { w.AbortButton })
             {
                 var row = (StackPanel)button.Content;
                 var icon = row.Children.OfType<IconGlyph>().Single();

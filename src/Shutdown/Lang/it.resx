@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown è ancora in attesa di un'azione pianificata, ad esempio ibernazione o sospensione. Chiuderlo comunque? Il timer verrà annullato.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Installazione di Shutdown non riuscita.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Impossibile avviare la copia installata di Shutdown.</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>Chiudere la finestra?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Chiudi, il timer resta</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Chiudi, annulla timer</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Uscire dall'app?</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>Timer attivo</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>Esci dall'app</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Non chiedere più</value></data>
 </root>

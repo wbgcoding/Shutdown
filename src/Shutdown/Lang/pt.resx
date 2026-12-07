@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>O Shutdown ainda está aguardando uma ação agendada, por exemplo hibernação ou suspensão. Fechar mesmo assim? O temporizador será cancelado.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Falha na instalação do Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Não foi possível iniciar a cópia instalada do Shutdown.</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>Fechar a janela?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Fechar, manter temporizador</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Fechar, cancelar temporizador</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Sair do aplicativo?</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>Temporizador ativo</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>Sair do aplicativo</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Voltar</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Não perguntar novamente</value></data>
 </root>

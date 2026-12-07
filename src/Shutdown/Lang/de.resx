@@ -118,9 +118,9 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wartet noch auf eine geplante Aktion, zum Beispiel Ruhezustand oder „Energie sparen“. Trotzdem schließen? Der Timer wird dann abgebrochen.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown konnte nicht installiert werden.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Die installierte Version von Shutdown konnte nicht gestartet werden.</value></data>
-  <data name="CloseConfirmTitle" xml:space="preserve"><value>Fenster schließen?</value></data>
-  <data name="CloseKeepPlan" xml:space="preserve"><value>Schließen, Timer bleibt</value></data>
-  <data name="CloseCancelPlan" xml:space="preserve"><value>Schließen, Timer abbrechen</value></data>
+  <data name="CloseConfirmTitle" xml:space="preserve"><value>Programm beenden?</value></data>
+  <data name="CloseTimerActive" xml:space="preserve"><value>Timer aktiv</value></data>
+  <data name="CloseQuit" xml:space="preserve"><value>Programm beenden</value></data>
   <data name="CloseBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="CloseDontAsk" xml:space="preserve"><value>Nicht mehr fragen</value></data>
 </root>
