@@ -86,6 +86,7 @@ Type: files; Name: "{autodesktop}\Shutdown.lnk"
 [Code]
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1';
+  NotificationKey = 'Software\Classes\AppUserModelId\BGCoding.Shutdown';
   ASFW_ANY = $FFFFFFFF;
   HWND_TOPMOST = -1;
   HWND_NOTOPMOST = -2;
@@ -887,6 +888,12 @@ begin
   begin
     // Asked after the standard confirmation, which Inno Setup always shows; data stays unless the user opts in.
     DeleteAppData := MsgBox(CustomMessage('InstallerDeleteAppData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
+  end;
+  if CurUninstallStep = usPostUninstall then
+  begin
+    // The app writes these itself when it first shows a notification, so the uninstall log does not list them.
+    RegDeleteKeyIncludingSubkeys(HKCU, NotificationKey);
+    DeleteFile(DataDir + '\notify.png');
   end;
   if (CurUninstallStep <> usPostUninstall) or not DeleteAppData then
     Exit;

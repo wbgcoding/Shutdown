@@ -2,7 +2,8 @@
 
 The symbol matches the in-app power glyph: a ring open at the top with round ends, and a short stem in the
 gap that stays clear of the ring. Small frames get a heavier, pixel-aligned stroke so they stay crisp in
-the title bar. Usage: python tools/make-icon.py [out.ico]
+the title bar. Also writes notify.png beside it.
+Usage: python tools/make-icon.py [out.ico]
 """
 import math
 import sys
@@ -93,7 +94,11 @@ def main():
             sys.exit(f'{s} px: stem and ring end only {clearance(s):.2f} px apart')
     frames = [frame(s) for s in sizes]
     frames[-1].save(out, format='ICO', sizes=[(s, s) for s in sizes], append_images=frames[:-1])
+    # The toast icon (a notification can not use an .ico): the 64 px frame, embedded in the exe.
+    png = out.with_name('notify.png')
+    frames[sizes.index(64)].save(png, format='PNG')
     print(out)
+    print(png)
 
 
 if __name__ == '__main__':

@@ -73,6 +73,8 @@ When Shutdown is already open, the second start ends with exit code 0 once the o
 
 Settings (`Shutdown.settings.json`) and a small log (rotated at 512 KB, one old copy kept) live in `%APPDATA%\Shutdown`. For an installed copy, use Windows Settings to uninstall Shutdown and optionally delete that data. Uninstalling also cancels a shutdown or restart that Shutdown scheduled. For a portable copy, delete the exe and optionally delete the data folder.
 
+When the window of a scheduled hibernate or sleep is closed unexpectedly, Shutdown shows a Windows notification so the timer does not run unnoticed. For its name and icon it writes one registry key, `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\BGCoding.Shutdown`, and the icon file `notify.png` in the data folder. Uninstalling removes both; for a portable copy, delete that key and file by hand.
+
 To use another language than the Windows display language, set `"Language"` in `Shutdown.settings.json` to `en`, `de`, `es`, `pt`, `it`, `nl`, `pl`, `tr`, `ja` or `zh`. The default `system` (also used for any unknown value) follows Windows. Restart Shutdown after changing it.
 
 ## Build from source
