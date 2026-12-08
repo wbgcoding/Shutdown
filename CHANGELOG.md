@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows Keep
 - A settings file from a newer version is kept as it is even when this version cannot read it, instead of being reset to defaults.
 - The start time in the log stays correct when the clock changes for daylight saving during startup.
 - Uninstalling no longer cancels a shutdown or restart that another program started, when the schedule saved by Shutdown is from before the last restart or already past its time.
+- The log now replaces your user folder with %USERPROFILE% in every message, not only in some error texts.
 
 ## [1.3.0] - 2026-11-27
 
