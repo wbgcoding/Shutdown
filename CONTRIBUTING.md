@@ -20,8 +20,8 @@ build.bat
 
 ## Guidelines
 
-- **Small and portable.** No installer, no extra runtime, no network access. Settings stay in
-  `%APPDATA%\Shutdown\`, never beside the exe.
+- **Small and portable.** One exe that also runs without Setup, no extra runtime, no network
+  access. Settings stay in `%APPDATA%\Shutdown\`, never beside the exe.
 - **Tests with every change.** New behaviour comes with a test; a bug fix comes with a test that
   failed before the fix.
 - **All languages.** Every user-facing text goes into every `Lang/<code>.resx` (en, de, es, pt, it, nl, pl, tr, ja, zh) with the same keys and placeholders. The window is a fixed 360 units wide, so a translation that does not fit is shortened; the tests check the fit.

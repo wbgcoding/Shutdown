@@ -21,5 +21,8 @@ changelog unless you prefer to stay anonymous.
 ## Scope
 
 Shutdown makes no network connections. It starts the Windows `shutdown.exe` with the chosen
-arguments and keeps its settings in `%APPDATA%\Shutdown\`. Reports about how it builds those
-arguments or handles its settings file are in scope.
+arguments, and for hibernation and sleep a hidden copy of itself (`Shutdown.exe --runner`) waits
+for the target time. It keeps its settings and log in `%APPDATA%\Shutdown\`, passes command-line
+switches to an open window within the same Windows session, and registers its notification name
+and icon under `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\BGCoding.Shutdown`. Reports about
+any of these, Setup or the uninstaller are in scope.
