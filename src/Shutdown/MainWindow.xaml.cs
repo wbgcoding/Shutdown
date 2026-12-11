@@ -91,7 +91,11 @@ namespace Shutdown
             AtHour.Value = start.Hour;
             AtMinute.Value = start.Minute;
 
-            foreach (var sp in new[] { AtHour, AtMinute }) sp.ValueChanged += (s, e) => OnInputChanged(s, null);
+            foreach (var sp in new[] { AtHour, AtMinute })
+            {
+                sp.ValueChanged += (s, e) => OnInputChanged(s, null);
+                sp.TypingEnded += (s, e) => OnInputChanged(s, null);
+            }
 
             _pending = RestorePending(settings);
             if (_pending == null)
@@ -215,7 +219,7 @@ namespace Shutdown
 
         ScheduleResult Compute(DateTime now) =>
             SelectedMode == TimeMode.At
-                ? Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now)
+                ? ComputeAt(now)
                 : ComputeCountdown(now);
 
         void RefreshTexts()
@@ -327,15 +331,8 @@ namespace Shutdown
         /// </summary>
         void KeepTargetAhead(DateTime now)
         {
-            if (_keepingAhead) return;
-            var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
-            if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return;
-            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
-            var earliest = now.ToUniversalTime().AddSeconds(Schedule.MinPickLeadSeconds).ToLocalTime();
-            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
-            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
-            for (int i = 0; i < 120 && !FarEnough(Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now), now); i++)
-                earliest = earliest.AddMinutes(1);
+            if (_keepingAhead || IsTypingTime) return;
+            if (!TryEarliest(now, out var earliest)) return;
             _keepingAhead = true;
             try
             {
@@ -344,6 +341,31 @@ namespace Shutdown
                 AtMinute.Value = earliest.Minute;
             }
             finally { _keepingAhead = false; }
+        }
+
+        // A time being typed is left alone until it is committed: snapping "1" to the next minute would rewrite
+        // the box before the "8" of "18" arrives.
+        bool IsTypingTime => AtHour.IsTyping || AtMinute.IsTyping;
+
+        /// <summary>The date and time as shown, or while typing the earliest valid one a commit would land on.</summary>
+        ScheduleResult ComputeAt(DateTime now) =>
+            IsTypingTime && TryEarliest(now, out var e)
+                ? Schedule.FromTarget(e.Date, e.Hour, e.Minute, now)
+                : Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
+
+        /// <summary>False while the shown date and time is fine; otherwise the earliest minute that is.</summary>
+        bool TryEarliest(DateTime now, out DateTime earliest)
+        {
+            earliest = default;
+            var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
+            if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return false;
+            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
+            earliest = now.ToUniversalTime().AddSeconds(Schedule.MinPickLeadSeconds).ToLocalTime();
+            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
+            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
+            for (int i = 0; i < 120 && !FarEnough(Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now), now); i++)
+                earliest = earliest.AddMinutes(1);
+            return true;
         }
 
         // Runs every second: a new resource reference only when the colour actually changes.
@@ -403,6 +425,12 @@ namespace Shutdown
         {
             // The typed minutes first: checked before, a value that turns out invalid would cancel the old schedule.
             if (SelectedMode == TimeMode.Countdown && !DurMinutes.Commit()) return;
+            // A typed time that has passed snaps to the earliest valid one now, before it is read.
+            if (SelectedMode == TimeMode.At)
+            {
+                AtHour.CommitTyping();
+                AtMinute.CommitTyping();
+            }
             if (!Compute(Now()).Ok) { UpdateUi(); return; }
             ReplaceSchedule(SelectedAction, () => Compute(Now()));
         }

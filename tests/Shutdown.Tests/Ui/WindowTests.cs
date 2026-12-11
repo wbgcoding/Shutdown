@@ -1862,6 +1862,88 @@ namespace Shutdown.Tests
             Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > _now.Hour * 60 + _now.Minute);
         });
 
+        static void LoseFocus(NumberSpinner sp) =>
+            sp.Box.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, sp.Box, null)
+            {
+                RoutedEvent = Keyboard.LostKeyboardFocusEvent
+            });
+
+        [Fact]
+        public void Typing_an_hour_that_is_past_today_waits_for_the_next_digit() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            // "1" alone is 01:00, long past; the "8" of "18" has to find the box as typed.
+            w.AtHour.Box.Text = "1";
+            Assert.Equal("1", w.AtHour.Box.Text);
+            // The summary and Start already show where a commit lands, and the 1 s tick leaves the box alone.
+            Assert.True(w.StartButton.IsEnabled);
+            Assert.NotEqual(Loc.I["ErrPast"], w.ResultText.Text);
+            w.OnTick();
+            Assert.Equal("1", w.AtHour.Box.Text);
+            w.AtHour.Box.Text = "18";
+            Assert.Equal(18, w.AtHour.Value);
+            Assert.Equal("18", w.AtHour.Box.Text);
+            LoseFocus(w.AtHour);
+            Assert.Equal(18, w.AtHour.Value);
+            Assert.Equal(0, w.AtMinute.Value);
+            Assert.Equal("in 6 h", w.ResultText.Text);
+        });
+
+        [Fact]
+        public void Typing_minutes_inside_the_current_hour_waits_for_the_next_digit() => Sta.Run(() =>
+        {
+            _now = _now.AddMinutes(30);
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Value = 12;
+            w.AtMinute.Box.Text = "4";
+            Assert.Equal("4", w.AtMinute.Box.Text);
+            w.AtMinute.Box.Text = "45";
+            LoseFocus(w.AtMinute);
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.Equal(45, w.AtMinute.Value);
+            Assert.Equal("in 15 min", w.ResultText.Text);
+        });
+
+        [Fact]
+        public void A_typed_past_time_snaps_when_it_is_committed() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Box.Text = "1";
+            LoseFocus(w.AtHour);
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.Equal(1, w.AtMinute.Value);
+            Assert.Equal("12", w.AtHour.Box.Text);
+            Assert.Equal("in 1 min", w.ResultText.Text);
+            Assert.True(w.StartButton.IsEnabled);
+        });
+
+        [Fact]
+        public void Start_with_a_typed_past_time_commits_it_first() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Box.Text = "1";
+            Click(w.StartButton);
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.Equal(1, w.AtMinute.Value);
+            Assert.Equal(new[] { "/a", "/s /f /t 60 /c \"Scheduled with the Shutdown app.\"" }, _runner.Calls);
+        });
+
+        [Fact]
+        public void Wheel_and_arrows_still_snap_a_past_time_at_once() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Box.Text = "18";
+            LoseFocus(w.AtHour);
+            for (int i = 0; i < 8; i++) Click(w.AtHour.DownButton);
+            Assert.Equal(12, w.AtHour.Value);
+            Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > _now.Hour * 60 + _now.Minute);
+        });
+
         [Fact]
         public void Date_mode_summary_reads_the_time_left_in_whole_minutes() => Sta.Run(() =>
         {

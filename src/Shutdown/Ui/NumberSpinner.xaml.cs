@@ -30,6 +30,12 @@ namespace Shutdown.Ui
 
         public event EventHandler ValueChanged;
         public event EventHandler PendingValueChanged;
+
+        /// <summary>The shown number comes from the keyboard and is not committed yet: owners hold back anything that would rewrite the box.</summary>
+        public bool IsTyping { get; private set; }
+
+        /// <summary>Typing ended (commit, or a value set from outside) without a value change event of its own.</summary>
+        public event EventHandler TypingEnded;
         public event EventHandler<int> Carry;
         internal Func<int, bool> TryCommitCarry { get; set; }
 
@@ -63,12 +69,20 @@ namespace Shutdown.Ui
         void SetClamped(int value, int maximum, int roll = 0)
         {
             int v = Clamp(value, maximum);
-            bool changed = v != _value;
+            bool changed = v != _value, wasTyping = IsTyping;
+            IsTyping = false;
             string before = Box.Text;
             _value = v;
             Render();
             if (changed && roll != 0) Roll(before, Math.Sign(roll));
             if (changed) ValueChanged?.Invoke(this, EventArgs.Empty);
+            else if (wasTyping) TypingEnded?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>Commits typed text that is still open (before an action that reads the value).</summary>
+        internal void CommitTyping()
+        {
+            if (IsTyping) Commit();
         }
 
         /// <summary>Sets AutomationIds of the field (key) and arrows (keyUp, keyDown).</summary>
@@ -132,8 +146,12 @@ namespace Shutdown.Ui
             int value = PendingValue;
             if (TryCommitCarry != null && value > Maximum)
             {
+                bool wasTyping = IsTyping;
+                IsTyping = false;
                 Render();
-                return TryCommitCarry(value - _value);
+                bool carried = TryCommitCarry(value - _value);
+                if (wasTyping) TypingEnded?.Invoke(this, EventArgs.Empty);
+                return carried;
             }
             SetClamped(value, TypedMaximum ?? Maximum);
             return true;
@@ -299,6 +317,7 @@ namespace Shutdown.Ui
         void OnTextChanged(object sender, TextChangedEventArgs e)
         {
             if (_rendering) return;
+            IsTyping = true;
             int v = PendingValue;
             if (v > Maximum || v == _value)
             {
