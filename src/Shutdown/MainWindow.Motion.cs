@@ -16,6 +16,9 @@ namespace Shutdown
         // The window height minus the mode area's, while the window holds its height during a slide.
         double _aroundModeArea;
         readonly TranslateTransform _belowShift = new TranslateTransform();
+        readonly TranslateTransform _pendingRise = new TranslateTransform();
+        const double PendingRise = 8;
+        int _pendingFade;
 
         internal DayRoll DayRoller => _days;
 
@@ -35,6 +38,28 @@ namespace Shutdown
         {
             if (_shownMode is TimeMode shown && shown != SelectedMode) ModeArea.FadeIn();
             _shownMode = SelectedMode;
+        }
+
+        /// <summary>
+        /// The card of a new schedule rises a few units and fades in, like new content in the mode area. It takes its
+        /// room at once; only the picture eases in. The animations are taken off when they end, so no clock is left
+        /// holding a value and the text is drawn sharp at rest.
+        /// </summary>
+        void FadeInPendingCard()
+        {
+            if (!Motion.On(PendingCard)) return;
+            int fadeIn = ++_pendingFade;
+            PendingCard.RenderTransform = _pendingRise;
+            var fade = Motion.Move(0, 1, SmoothHeight.FadeTime, Motion.Standard);
+            var rise = Motion.Move(PendingRise, 0, SmoothHeight.FadeTime, Motion.Standard);
+            fade.Completed += (s, e) =>
+            {
+                if (fadeIn != _pendingFade) return;
+                PendingCard.BeginAnimation(OpacityProperty, null);
+                _pendingRise.BeginAnimation(TranslateTransform.YProperty, null);
+            };
+            PendingCard.BeginAnimation(OpacityProperty, fade);
+            _pendingRise.BeginAnimation(TranslateTransform.YProperty, rise);
         }
 
         /// <summary>The picked day between the arrows; a change rolls there through every day in between.</summary>

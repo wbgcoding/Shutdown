@@ -32,7 +32,7 @@ namespace Shutdown.Tests
         {
             Sta.Run(() =>
             {
-                foreach (var w in _windows) w.Close();
+                foreach (var w in _windows) w.CloseWithoutAsking();
                 Motion.Animations = _animations;
                 Motion.SystemAllows = _systemAllows;
                 Loc.I.Apply("en");
@@ -547,6 +547,45 @@ namespace Shutdown.Tests
             card.Extend = 15;
             Assert.Equal(new Rect(0, 0, 76, 57), card.DrawnBounds);
             Assert.True(card.IsMeasureValid && card.IsArrangeValid);
+        });
+
+        [Fact]
+        public void The_pending_card_fades_in_and_rises_after_a_start_and_rests_sharp() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.True(w.PendingCard.HasAnimatedProperties, "the card should fade in");
+            double lastOpacity = 0, lastY = 8;
+            bool settled = PumpUntil(() => !w.PendingCard.HasAnimatedProperties, TimeSpan.FromSeconds(5), () =>
+            {
+                double opacity = w.PendingCard.Opacity, y = ((TranslateTransform)w.PendingCard.RenderTransform).Y;
+                Assert.True(opacity >= lastOpacity - 1e-9 && opacity <= 1, $"opacity {lastOpacity} -> {opacity}");
+                Assert.True(y <= lastY + 1e-9 && y >= 0 && y <= 8, $"rise {lastY} -> {y}");
+                lastOpacity = opacity;
+                lastY = y;
+            });
+            Assert.True(settled, "the card never came to rest");
+            Assert.Equal(1, w.PendingCard.Opacity);
+            Assert.Equal(0, ((TranslateTransform)w.PendingCard.RenderTransform).Y);
+        });
+
+        [Fact]
+        public void The_pending_card_appears_at_once_without_motion_and_is_not_redone_every_tick() => Sta.Run(() =>
+        {
+            var w = Shown(false);
+            Click(w.StartButton);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            Assert.False(w.PendingCard.HasAnimatedProperties);
+            Assert.Equal(1, w.PendingCard.Opacity);
+
+            // The card stays through later updates: no second fade once it is there.
+            Motion.Animations = true;
+            Motion.SystemAllows = () => true;
+            PumpUntil(() => false, TimeSpan.FromMilliseconds(1200));
+            Assert.False(w.PendingCard.HasAnimatedProperties);
+            Assert.Equal(1, w.PendingCard.Opacity);
         });
     }
 }

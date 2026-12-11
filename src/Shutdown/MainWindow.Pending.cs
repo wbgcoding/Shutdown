@@ -46,7 +46,9 @@ namespace Shutdown
                 _ => ("TitlePendingShutdown", "PendingShutdown")
             };
             Title = L.F(titleKey, clock);
+            bool appears = PendingCard.Visibility != Visibility.Visible;
             PendingCard.Visibility = Visibility.Visible;
+            if (appears) FadeInPendingCard();
             PendingTitle.Text = L[pendingKey];
             PendingWhen.Text = L.F("SummaryAt", L.RelativeDateText(pending.Target, now), L.TimeText(pending.Target));
             PendingClock.Text = clock;
