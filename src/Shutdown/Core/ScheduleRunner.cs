@@ -14,6 +14,12 @@ namespace Shutdown.Core
         Fired
     }
 
+    /// <summary>The settings file could not be read (locked, not damaged): no statement about whether a schedule is saved.</summary>
+    internal sealed class SettingsUnreadableException : System.IO.IOException
+    {
+        public SettingsUnreadableException() : base("settings file not readable") { }
+    }
+
     /// <summary>
     /// Waits for the stored hibernate or sleep schedule and runs it, without any window. Windows has no timer
     /// for these two actions, so this is what a closed window leaves behind. Everything the outside world
@@ -30,6 +36,11 @@ namespace Shutdown.Core
         /// </summary>
         public static readonly TimeSpan WaitStep = TimeSpan.FromSeconds(30);
 
+        /// <summary>How long an unreadable settings file is retried before the schedule the runner holds is acted on.</summary>
+        public static readonly TimeSpan UnreadableGrace = TimeSpan.FromSeconds(10);
+
+        static readonly TimeSpan UnreadablePause = TimeSpan.FromSeconds(1);
+
         readonly Func<StoredSchedule> _load;
         readonly Func<TimeSpan> _uptime;
         readonly Func<TimeSpan, bool> _waitForCancel;
@@ -41,9 +52,10 @@ namespace Shutdown.Core
         readonly Func<StoredSchedule, bool> _clearStored;
         readonly Action _signalCancel;
         readonly Action _settle;
+        readonly Action<TimeSpan> _pause;
         volatile StoredSchedule _pending;
 
-        /// <param name="load">Reads the stored schedule; null when there is none.</param>
+        /// <param name="load">Reads the stored schedule; null when there is none; throws <see cref="SettingsUnreadableException"/> when the file could not be read.</param>
         /// <param name="uptime">Time since Windows started.</param>
         /// <param name="waitForCancel">Waits up to the given time; true as soon as the schedule was cancelled.</param>
         /// <param name="resetCancel">Clears a cancel signal that turned out not to mean this schedule.</param>
@@ -51,9 +63,11 @@ namespace Shutdown.Core
         /// <param name="clearStored">Removes the given schedule from the settings when it is still the saved one; true when it is gone.</param>
         /// <param name="signalCancel">Wakes the wait for a cancel; used after the schedule was cleared.</param>
         /// <param name="settle">Called when the run is about to fire or has ended, so a notification can be taken down.</param>
+        /// <param name="pause">Sleeps between reads of an unreadable settings file (the thread sleeps when omitted).</param>
         public ScheduleRunner(Func<StoredSchedule> load, Func<TimeSpan> uptime, Func<TimeSpan, bool> waitForCancel,
             Action resetCancel, Action<bool> keepAwake, IShutdownRunner shutdown, ISuspendRunner suspend, Action<string> log,
-            Func<StoredSchedule, bool> clearStored = null, Action signalCancel = null, Action settle = null)
+            Func<StoredSchedule, bool> clearStored = null, Action signalCancel = null, Action settle = null,
+            Action<TimeSpan> pause = null)
         {
             _load = load;
             _uptime = uptime;
@@ -66,6 +80,7 @@ namespace Shutdown.Core
             _clearStored = clearStored;
             _signalCancel = signalCancel;
             _settle = settle;
+            _pause = pause ?? System.Threading.Thread.Sleep;
         }
 
         /// <summary>The schedule the run is waiting for right now; null before it started and after it ended.</summary>
@@ -92,8 +107,12 @@ namespace Shutdown.Core
 
         public RunnerOutcome Run()
         {
-            var schedule = Usable(_load());
-            if (schedule == null) return RunnerOutcome.NothingPending;
+            var schedule = ReadPatiently(out bool unreadable);
+            if (schedule == null)
+            {
+                if (unreadable) _log("settings unreadable, no schedule known, nothing run");
+                return RunnerOutcome.NothingPending;
+            }
 
             bool awake = false;
             _pending = schedule;
@@ -116,8 +135,15 @@ namespace Shutdown.Core
                     }
 
                     // At the target: read again, the window may have cancelled or postponed it in the meantime.
-                    var current = Usable(_load());
+                    // A file that cannot be read says nothing: it was never seen without this schedule, so it stays.
+                    var current = ReadPatiently(out unreadable);
+                    if (unreadable)
+                    {
+                        _log("settings unreadable, running the schedule held");
+                        current = schedule;
+                    }
                     if (current == null) return RunnerOutcome.Cancelled;
+                    left = schedule.Due - _uptime();
                     if (current.Due > schedule.Due || current.Action != schedule.Action)
                     {
                         schedule = current;
@@ -157,10 +183,39 @@ namespace Shutdown.Core
             // Cleared before the file is read: a window that saves and signals in between is then either seen in
             // the file or leaves its signal set for the next wait.
             _resetCancel();
-            var current = Usable(_load());
+            var current = Read(out _);
             if (current == null || current.Action != schedule.Action || current.Due != schedule.Due) return false;
             _log("cancel signal ignored, the schedule is still saved");
             return true;
+        }
+
+        StoredSchedule Read(out bool unreadable)
+        {
+            try
+            {
+                unreadable = false;
+                return Usable(_load());
+            }
+            catch (SettingsUnreadableException)
+            {
+                unreadable = true;
+                return null;
+            }
+        }
+
+        // A read that hits a lock is repeated for a while: a missing answer must not look like a cancel.
+        StoredSchedule ReadPatiently(out bool unreadable)
+        {
+            var schedule = Read(out unreadable);
+            if (!unreadable) return schedule;
+            _log("settings unreadable, trying again");
+            var giveUp = _uptime() + UnreadableGrace;
+            while (unreadable && _uptime() < giveUp)
+            {
+                _pause(UnreadablePause);
+                schedule = Read(out unreadable);
+            }
+            return schedule;
         }
 
         // Windows-timed actions are not this runner's; a target beyond the Windows timer limit is garbage.

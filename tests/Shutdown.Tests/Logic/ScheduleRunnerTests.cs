@@ -211,6 +211,65 @@ namespace Shutdown.Tests
             Assert.Empty(rig.Awake);
         }
 
+        /// <summary>A runner whose settings read fails from the target on, for the given number of reads (null: always).</summary>
+        static RunnerOutcome RunWithLockedSettings(Rig rig, int? failedReads, Func<StoredSchedule> afterLock, out int pauses)
+        {
+            var due = rig.Stored.Due;
+            int failed = 0, paused = 0;
+            var runner = new ScheduleRunner(
+                () =>
+                {
+                    if (rig.Now < due) return rig.Stored;
+                    if (failedReads == null || failed < failedReads) { failed++; throw new SettingsUnreadableException(); }
+                    return afterLock();
+                },
+                () => rig.Now, wait => { rig.Now += wait; return false; }, () => { },
+                rig.Awake.Add, rig.Shutdown, rig.Suspend, rig.Log.Add, null, null, () => rig.Settles++,
+                pause: wait => { paused++; rig.Now += wait; });
+            var outcome = runner.Run();
+            pauses = paused;
+            return outcome;
+        }
+
+        [Fact]
+        public void A_settings_file_locked_at_the_target_is_read_again_and_the_schedule_runs()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(1));
+            var stored = rig.Stored;
+            Assert.Equal(RunnerOutcome.Fired, RunWithLockedSettings(rig, 3, () => stored, out int pauses));
+            Assert.True(pauses >= 3);
+            Assert.Equal(new[] { "/h /f" }, rig.Shutdown.Calls);
+            Assert.Contains(rig.Log, l => l.StartsWith("settings unreadable, "));
+        }
+
+        [Fact]
+        public void A_settings_file_that_stays_locked_runs_the_schedule_the_runner_holds()
+        {
+            var rig = new Rig(PowerAction.Sleep, TimeSpan.FromMinutes(1));
+            Assert.Equal(RunnerOutcome.Fired, RunWithLockedSettings(rig, null, null, out int pauses));
+            Assert.Equal(1, rig.Suspend.Calls);
+            // Gives up after about the grace time, not at once and not endlessly.
+            Assert.InRange(pauses, 5, 15);
+            Assert.Contains(rig.Log, l => l.StartsWith("settings unreadable, "));
+        }
+
+        [Fact]
+        public void A_schedule_cleared_while_the_file_was_locked_still_cancels()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(1));
+            Assert.Equal(RunnerOutcome.Cancelled, RunWithLockedSettings(rig, 2, () => null, out _));
+            Assert.Empty(rig.Shutdown.Calls);
+        }
+
+        [Fact]
+        public void A_schedule_postponed_while_the_file_was_locked_waits_for_the_new_target()
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(1));
+            var later = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(11)).Stored;
+            Assert.Equal(RunnerOutcome.Fired, RunWithLockedSettings(rig, 2, () => later, out _));
+            Assert.True(rig.Now >= later.Due);
+        }
+
         [Fact]
         public void A_schedule_from_another_boot_is_not_read()
         {

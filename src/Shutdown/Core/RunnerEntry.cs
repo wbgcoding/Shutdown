@@ -138,8 +138,13 @@ namespace Shutdown.Core
             catch (AbandonedMutexException) { return true; }
         }
 
-        // The window replaces the file while it saves; a read that hits that moment is repeated.
-        static StoredSchedule LoadSchedule() =>
-            StoredSchedule.Read(SettingsStore.LoadSettled(SettingsStore.Default, out _), BootInfo.ReadMarker);
+        // The window replaces the file while it saves; a read that hits that moment is repeated. A file that stays
+        // unreadable is told apart from one without a schedule: the runner must not take it for a cancel.
+        static StoredSchedule LoadSchedule()
+        {
+            var settings = SettingsStore.LoadSettled(SettingsStore.Default, out var store);
+            if (store.ReadFailed) throw new SettingsUnreadableException();
+            return StoredSchedule.Read(settings, BootInfo.ReadMarker);
+        }
     }
 }
