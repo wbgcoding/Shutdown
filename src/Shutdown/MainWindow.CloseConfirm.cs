@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using Shutdown.Ui;
 
 namespace Shutdown
 {
@@ -17,7 +19,19 @@ namespace Shutdown
         bool _closeAnswered;
         IInputElement _focusBeforeConfirm;
 
-        internal bool IsCloseConfirmOpen => CloseConfirm.Visibility == Visibility.Visible;
+        // The question counts as open from the moment it is asked until the moment it is dismissed; the fade out that
+        // follows is only a picture of it going away.
+        bool _closeConfirmOpen;
+
+        // The card rises and fades in over the dimmed window; leaving it only fades, quicker. A newer start or stop
+        // of the fade makes the one before it end without a trace.
+        static readonly Duration CloseShowTime = new Duration(TimeSpan.FromMilliseconds(220));
+        static readonly Duration CloseHideTime = new Duration(TimeSpan.FromMilliseconds(140));
+        const double CloseRise = 8;
+        int _closeFade;
+        readonly TranslateTransform _closeShift = new TranslateTransform();
+
+        internal bool IsCloseConfirmOpen => _closeConfirmOpen;
 
         bool IsHiddenOrMinimized => !IsVisible || IsInTray || WindowState == WindowState.Minimized;
 
@@ -77,9 +91,44 @@ namespace Shutdown
             RefreshCloseConfirm();
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
+            _closeConfirmOpen = true;
+            // A question still fading out comes back from where it is.
+            bool leaving = CloseConfirm.Visibility == Visibility.Visible;
             CloseConfirm.Visibility = Visibility.Visible;
+            CloseConfirm.IsHitTestVisible = true;
             UpdateLayout();
+            FadeCloseConfirmIn(leaving);
             CloseQuitButton.Focus();
+        }
+
+        void FadeCloseConfirmIn(bool fromCurrent)
+        {
+            int fade = ++_closeFade;
+            if (!Motion.On(CloseConfirm))
+            {
+                SettleCloseConfirm();
+                return;
+            }
+            double opacity = fromCurrent ? CloseConfirm.Opacity : 0;
+            double rise = fromCurrent ? _closeShift.Y : CloseRise;
+            CloseCard.RenderTransform = _closeShift;
+            var show = Motion.Move(opacity, 1, CloseShowTime, Motion.Standard);
+            show.Completed += (s, e) =>
+            {
+                if (fade == _closeFade) SettleCloseConfirm();
+            };
+            CloseConfirm.Opacity = opacity;
+            CloseConfirm.BeginAnimation(OpacityProperty, show);
+            _closeShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(rise, 0, CloseShowTime, Motion.Standard));
+        }
+
+        // The question at rest: no animation left holding a value, so the text is drawn sharp.
+        void SettleCloseConfirm()
+        {
+            CloseConfirm.BeginAnimation(OpacityProperty, null);
+            CloseConfirm.Opacity = 1;
+            _closeShift.BeginAnimation(TranslateTransform.YProperty, null);
+            _closeShift.Y = 0;
         }
 
         static double NaturalWidth(UIElement element)
@@ -115,14 +164,37 @@ namespace Shutdown
 
         const double CloseClockSizeAlone = 22, CloseClockSizeUnderDays = 16;
 
-        void HideCloseConfirm()
+        /// <summary>
+        /// Dismisses the question: at once as far as state and focus go, with a short fade as the picture. A window that
+        /// is about to hide passes <paramref name="instant"/>, as a fade cannot run in a hidden window.
+        /// </summary>
+        void HideCloseConfirm(bool instant = false)
         {
             if (!IsCloseConfirmOpen) return;
-            CloseConfirm.Visibility = Visibility.Collapsed;
+            _closeConfirmOpen = false;
+            int fade = ++_closeFade;
             MainContent.IsEnabled = true;
             var back = _focusBeforeConfirm as UIElement;
             _focusBeforeConfirm = null;
             if (back == null || !back.IsVisible || !back.Focus()) StartButton.Focus();
+
+            if (instant || !Motion.On(CloseConfirm))
+            {
+                CloseConfirm.Visibility = Visibility.Collapsed;
+                SettleCloseConfirm();
+                return;
+            }
+            // Clicks go through to the window while the question fades out.
+            CloseConfirm.IsHitTestVisible = false;
+            var hide = Motion.Move(CloseConfirm.Opacity, 0, CloseHideTime, Motion.Exit);
+            hide.Completed += (s, e) =>
+            {
+                if (fade != _closeFade) return;
+                CloseConfirm.Visibility = Visibility.Collapsed;
+                CloseConfirm.IsHitTestVisible = true;
+                SettleCloseConfirm();
+            };
+            CloseConfirm.BeginAnimation(OpacityProperty, hide);
         }
 
         /// <summary>Closes without the question; the schedule stays as it is.</summary>
@@ -149,7 +221,7 @@ namespace Shutdown
                 CloseWithoutAsking();
                 return;
             }
-            HideCloseConfirm();
+            HideCloseConfirm(instant: true);
             RememberCloseChoice(true);
             CancelPlanAndClose();
         }
