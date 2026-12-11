@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows Keep
 - A pending hibernate or sleep schedule no longer blocks an update to a newer version. Setup asks before it ends a waiting background process, and Uninstall cancels it.
 - Closing the window while a timer is pending now asks "Quit the app?" with a Timer active switch: leave it on and the timer goes on without the window, switch it off and quitting cancels the timer. Don't ask again remembers the choice, and Ask before closing in the tray menu brings the question back.
 - When the window of a scheduled hibernate or sleep is closed unexpectedly, Windows shows a notification with the time and the buttons Cancel timer and Open Shutdown, so the timer does not run unnoticed.
+- Animations are calmer: the time area, the selection and the switch start softly and settle gently, the close question fades in and out, and the pending card fades in after Start.
 
 ### Fixed
 - When a timer cannot be stopped right after a +15 min or -15 min click, the card now shows the time that is really still running instead of the unsent change.
@@ -22,6 +23,8 @@ All notable changes to this project are documented here. The format follows Keep
 - A settings file from a newer version is kept as it is even when this version cannot read it, instead of being reset to defaults.
 - The start time in the log stays correct when the clock changes for daylight saving during startup.
 - Uninstalling no longer cancels a shutdown or restart that another program started, when the schedule saved by Shutdown is from before the last restart or already past its time.
+- On today's date you can type any later hour or minute, such as 18 at noon, instead of the field jumping to the current time after the first digit.
+- A scheduled hibernate or sleep still happens when the settings file is briefly locked by another program at the target time.
 - The log now replaces your user folder with %USERPROFILE% in every message, not only in some error texts.
 
 ## [1.3.0] - 2026-11-27
