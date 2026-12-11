@@ -35,8 +35,8 @@ namespace Shutdown.Ui
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
                 (d, e) => ((SelectionSlider)d)._itemPen = null));
 
-        static readonly Duration SlideTime = new Duration(TimeSpan.FromMilliseconds(200));
-        static readonly IEasingFunction Ease = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
+        internal static readonly Duration SlideTime = new Duration(TimeSpan.FromMilliseconds(240));
+        static readonly IEasingFunction Ease = Motion.Standard;
 
         readonly List<Rect> _itemRects = new List<Rect>();
         readonly List<Rect> _scan = new List<Rect>();

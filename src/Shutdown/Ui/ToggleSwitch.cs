@@ -15,8 +15,8 @@ namespace Shutdown.Ui
         /// <summary>Distance between the two resting knob positions: track width minus both margins and the knob.</summary>
         internal const double Travel = 20;
 
-        static readonly Duration SlideTime = new Duration(TimeSpan.FromMilliseconds(160));
-        static readonly IEasingFunction Ease = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
+        internal static readonly Duration SlideTime = new Duration(TimeSpan.FromMilliseconds(200));
+        static readonly IEasingFunction Ease = Motion.Standard;
 
         /// <summary>Moves the knob from where it just was to its resting place; a jump when motion is off.</summary>
         internal static void Slide(ToggleButton toggle)

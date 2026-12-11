@@ -435,9 +435,13 @@ namespace Shutdown.Tests
 
         static FrameworkElement RollText(NumberSpinner s) => (FrameworkElement)s.Box.Template.FindName("PART_ContentHost", s.Box);
 
-        // SineEase in-out: the steepest slope is pi/2 times the average one; CubicEase out starts three times as steep.
+        // SineEase out: the steepest slope is pi/2 times the average one; CubicEase out starts three times as steep;
+        // the standard curve (0.2, 0, 0, 1) peaks at 4.045 times the average (measured on 200000 steps), rounded up.
         const double SineSlope = Math.PI / 2;
         const double CubicSlope = 3;
+        const double StandardSlope = 4.05;
+
+        static double Ms(Duration time) => time.TimeSpan.TotalMilliseconds;
 
         static void Tune(Rec rec, string name, double vmax, int dir)
         {
@@ -470,8 +474,8 @@ namespace Shutdown.Tests
                 P("extend", () => w.MainCard.Extend, 1),
                 P("belowY", () => below.Y, 1),
                 P("winActual", () => w.ActualHeight),
-                P("fade", () => (w.ModeArea.Child as UIElement)?.Opacity ?? 1, SineSlope / 420, 1, 1),
-                P("riseY", () => TranslateY(w.ModeArea.Child), SineSlope * 8 / 420, -1, 0),
+                P("fade", () => (w.ModeArea.Child as UIElement)?.Opacity ?? 1, StandardSlope / Ms(SmoothHeight.FadeTime), 1, 1),
+                P("riseY", () => TranslateY(w.ModeArea.Child), StandardSlope * 8 / Ms(SmoothHeight.FadeTime), -1, 0),
                 P("sliderX", () => slider.IndicatorRect.X),
                 P("sliderTo", () => slider.IndicatorTarget.X),
             };
@@ -488,10 +492,10 @@ namespace Shutdown.Tests
             var offset = rec.Series("offset");
             double distance = offset.Select(Math.Abs).Max();
             int dir = distance == 0 ? 0 : -Sign(offset.First(x => x != 0));
-            double vmax = SineSlope * distance / SmoothHeight.ResizeTime.TimeSpan.TotalMilliseconds;
+            double vmax = StandardSlope * distance / Ms(SmoothHeight.ResizeTime);
             foreach (var n in new[] { "offset", "extend", "belowY" }) Tune(rec, n, vmax, dir);
             double sliderDistance = Math.Abs(rec.Series("sliderTo").Last() - rec.Series("sliderX").First());
-            Tune(rec, "sliderX", CubicSlope * sliderDistance / 200, Sign(rec.Series("sliderTo").Last() - rec.Series("sliderX").First()));
+            Tune(rec, "sliderX", StandardSlope * sliderDistance / Ms(SelectionSlider.SlideTime), Sign(rec.Series("sliderTo").Last() - rec.Series("sliderX").First()));
             var st = Analyze(rec);
             var win = rec.Series("winActual");
             var changes = new List<string>();
@@ -899,8 +903,8 @@ namespace Shutdown.Tests
                 }, 4000, 150);
             double from = rec.Series("x").First(), to = rec.Series("to").Last();
             double wFrom = rec.Series("w").First(), wTo = rec.Series("w").Last();
-            Tune(rec, "x", CubicSlope * Math.Abs(to - from) / 200, Sign(to - from));
-            Tune(rec, "w", Math.Max(1e-9, CubicSlope * Math.Abs(wTo - wFrom) / 200), Sign(wTo - wFrom));
+            Tune(rec, "x", StandardSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
+            Tune(rec, "w", Math.Max(1e-9, StandardSlope * Math.Abs(wTo - wFrom) / Ms(SelectionSlider.SlideTime)), Sign(wTo - wFrom));
             var st = Analyze(rec);
             Write(rec, st, $"  slide {F(from)} -> {F(to)} px (width {F(wFrom)} -> {F(wTo)})\n" + Latency(rec));
             CheckCommon(rec, st, 6);
@@ -951,7 +955,7 @@ namespace Shutdown.Tests
                 () => slider.IndicatorRect == slider.IndicatorTarget && !w.ModeArea.IsMoving && w.SizeToContent == SizeToContent.Height,
                 new[] { P("x", () => slider.IndicatorRect.X, 1), P("to", () => slider.IndicatorTarget.X) }, 4000, 150);
             double from = rec.Series("x").First(), to = rec.Series("to").Last();
-            Tune(rec, "x", CubicSlope * Math.Abs(to - from) / 200, Sign(to - from));
+            Tune(rec, "x", StandardSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
             var st = Analyze(rec);
             Write(rec, st, Latency(rec));
             Assert.Equal(to, rec.Series("x").Last());

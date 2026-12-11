@@ -24,10 +24,10 @@ namespace Shutdown.Ui
             "Offset", typeof(double), typeof(SmoothHeight),
             new PropertyMetadata(0.0, (d, e) => ((SmoothHeight)d).OnOffset()));
 
-        // Speeds up gently and slows down softly at the end; long enough to follow, short enough not to wait for.
-        internal static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(460));
-        static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(420));
-        static readonly IEasingFunction Ease = Frozen.Of(new SineEase { EasingMode = EasingMode.EaseInOut });
+        // Sets off at once and slows down softly at the end; long enough to follow, short enough not to wait for.
+        internal static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(380));
+        internal static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(320));
+        static readonly IEasingFunction Ease = Motion.Standard;
         const double RiseDistance = 8;
 
         /// <summary>
