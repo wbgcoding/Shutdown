@@ -22,7 +22,7 @@ namespace Shutdown
             if (WindowState != WindowState.Minimized || !IsVisible) return;
 
             _trayIcon ??= CreateTrayIcon(BringToFront, CreateTrayMenu);
-            _trayIcon.Show(Title);
+            _trayIcon.Show(TrayText);
             Hide();
             IsInTray = true;
         }

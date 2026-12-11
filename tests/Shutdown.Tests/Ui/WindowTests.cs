@@ -399,24 +399,25 @@ namespace Shutdown.Tests
 
             _now = start.AddMinutes(50);
             w.OnTick();
-            Assert.Equal("Shut down: 0:10:00", w.Title);
+            Assert.Equal("Shut down: 0:10:00", w.TrayText);
+            Assert.Equal("Shutdown", w.Title);
             Assert.Equal(TaskbarItemProgressState.Normal, w.TaskbarItemInfo.ProgressState);
             Assert.Equal(10d / 60, w.TaskbarItemInfo.ProgressValue, 8);
 
             _now = start.AddMinutes(56);
             w.OnTick();
-            Assert.Equal("Shut down: 0:04:00", w.Title);
+            Assert.Equal("Shut down: 0:04:00", w.TrayText);
             Assert.Equal(TaskbarItemProgressState.Paused, w.TaskbarItemInfo.ProgressState);
             Assert.Equal(4d / 60, w.TaskbarItemInfo.ProgressValue, 8);
 
             _now = start.AddSeconds(3570);
             w.OnTick();
-            Assert.Equal("Shut down: 0:00:30", w.Title);
+            Assert.Equal("Shut down: 0:00:30", w.TrayText);
             Assert.Equal(TaskbarItemProgressState.Error, w.TaskbarItemInfo.ProgressState);
             Assert.Equal(30d / 3600, w.TaskbarItemInfo.ProgressValue, 8);
 
             Click(w.AbortButton);
-            Assert.Equal("Shutdown", w.Title);
+            Assert.Equal("Shutdown", w.TrayText);
             Assert.Equal(TaskbarItemProgressState.None, w.TaskbarItemInfo.ProgressState);
             Assert.Equal(0d, w.TaskbarItemInfo.ProgressValue);
         });
@@ -425,11 +426,11 @@ namespace Shutdown.Tests
         public void Restored_restart_title_follows_the_active_language() => Sta.Run(() =>
         {
             var w = Make(new Settings { PendingAction = "Restart", PendingDue = Due(10), PendingBoot = Marker });
-            Assert.Equal("Restart: 0:10:00", w.Title);
+            Assert.Equal("Restart: 0:10:00", w.TrayText);
             try
             {
                 Loc.I.Apply("de");
-                Assert.Equal("Neustart: 0:10:00", w.Title);
+                Assert.Equal("Neustart: 0:10:00", w.TrayText);
             }
             finally { Loc.I.Apply("en"); }
         });
@@ -843,7 +844,7 @@ namespace Shutdown.Tests
             w.ActSleep.IsChecked = true;
             Click(w.StartButton);
             Assert.Equal("Sleep scheduled", w.PendingTitle.Text);
-            Assert.Equal("Sleep: 1:00:00", w.Title);
+            Assert.Equal("Sleep: 1:00:00", w.TrayText);
             var saved = _store.Load();
             Assert.Equal("Sleep", saved.Action);
             Assert.Equal("Sleep", saved.PendingAction);
@@ -952,7 +953,7 @@ namespace Shutdown.Tests
             var w = Make(WindowsPending(30));
             Click(w.Extend60Button);
             Assert.Equal("1:30:00", w.PendingClock.Text);
-            Assert.Equal("Shut down: 1:30:00", w.Title);
+            Assert.Equal("Shut down: 1:30:00", w.TrayText);
             Assert.Equal(1d, w.TaskbarItemInfo.ProgressValue, 8);
             Assert.Empty(_runner.Calls);
         });
@@ -1089,7 +1090,7 @@ namespace Shutdown.Tests
             Assert.Equal(1, _control.Starts);
             Assert.Equal(0, _control.Cancels);
             Assert.Equal("2:00:00", w.PendingClock.Text);
-            Assert.Equal("Hibernate: 2:00:00", w.Title);
+            Assert.Equal("Hibernate: 2:00:00", w.TrayText);
             Assert.Equal(Due(120), _store.Load().PendingDue);
 
             _now = _now.AddHours(1);

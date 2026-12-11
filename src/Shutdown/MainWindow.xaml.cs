@@ -312,7 +312,7 @@ namespace Shutdown
                 ? L.F("SummaryAt", L.RelativeDateText(r.Target, now), L.TimeText(r.Target))
                 : L.F("SummaryIn", L.Span(NearestMinute(r.TargetUtc - now.ToUniversalTime())));
             UpdatePending(now);
-            if (IsInTray) _trayIcon.Show(Title);
+            if (IsInTray) _trayIcon.Show(TrayText);
         }
 
         bool _keepingAhead;

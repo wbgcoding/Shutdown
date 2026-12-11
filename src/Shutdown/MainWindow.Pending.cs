@@ -16,6 +16,12 @@ namespace Shutdown
             _ => "Text"
         };
 
+        /// <summary>
+        /// The tray icon's tooltip: the action and the time left while a schedule is pending, else the product name.
+        /// The window title always shows only the product name; the card shows the time.
+        /// </summary>
+        internal string TrayText { get; private set; } = Loc.ProductName;
+
         void UpdatePending(DateTime now)
         {
             var pending = _pending;
@@ -26,7 +32,7 @@ namespace Shutdown
 
             if (pending == null)
             {
-                Title = Loc.ProductName;
+                TrayText = Loc.ProductName;
                 // Move focus before the card collapses so Tab can continue from Start.
                 if (PendingCard.IsKeyboardFocusWithin && !StartButton.Focus())
                     ActionButton(SelectedAction).Focus();
@@ -45,7 +51,7 @@ namespace Shutdown
                 PowerAction.Sleep => ("TitlePendingSleep", "PendingSleep"),
                 _ => ("TitlePendingShutdown", "PendingShutdown")
             };
-            Title = L.F(titleKey, clock);
+            TrayText = L.F(titleKey, clock);
             bool appears = PendingCard.Visibility != Visibility.Visible;
             PendingCard.Visibility = Visibility.Visible;
             if (appears) FadeInPendingCard();
