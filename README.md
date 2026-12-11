@@ -20,7 +20,7 @@
 
 - **Shut down, restart, hibernate or sleep** after a countdown with presets from 15 minutes to 3 hours, or at a chosen date and time.
 - **Set the time quickly:** hold an arrow to step faster and faster, or use the mouse wheel or arrow keys. The shortest countdown is one minute, and a date and time must be at least 30 seconds ahead.
-- **See when it will happen** above the time fields. Once scheduled, the card and window title show the time left, and the taskbar shows progress.
+- **See when it will happen** above the time fields. Once scheduled, the card shows the time left, the tray icon shows it on hover, and the taskbar shows progress.
 - **Extend or cancel** a pending timer from its card. Add 15 minutes or an hour with one click, or take that time off again with a right-click (down to 5 minutes before the end).
 - Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit, Ask before closing and, while a timer is pending, +15 min and Cancel timer.
 - The **taskbar jump list** offers **Shut down in 30 minutes**, **Shut down in 1 hour** and **Cancel timer** when you right-click the taskbar icon.

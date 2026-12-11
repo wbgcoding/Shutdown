@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows Keep
 - Closing the window while a timer is pending now asks "Quit the app?" with a Timer active switch: leave it on and the timer goes on without the window, switch it off and quitting cancels the timer. Don't ask again remembers the choice, and Ask before closing in the tray menu brings the question back.
 - When the window of a scheduled hibernate or sleep is closed unexpectedly, Windows shows a notification with the time and the buttons Cancel timer and Open Shutdown, so the timer does not run unnoticed.
 - Animations are calmer: the time area, the selection and the switch start softly and settle gently, the close question fades in and out, and the pending card fades in after Start.
+- The title bar and the taskbar button show only "Shutdown"; the time left stays on the card and in the tray icon tooltip, so it no longer appears twice in the window.
 
 ### Fixed
 - When a timer cannot be stopped right after a +15 min or -15 min click, the card now shows the time that is really still running instead of the unsent change.
