@@ -21,6 +21,7 @@
 - **Shut down, restart, hibernate or sleep** after a countdown with presets from 15 minutes to 3 hours, or at a chosen date and time.
 - **Set the time quickly:** hold an arrow to step faster and faster, or use the mouse wheel or arrow keys. The shortest countdown is one minute, and a date and time must be at least 30 seconds ahead.
 - **See when it will happen** above the time fields. Once scheduled, the card shows the time left, the tray icon shows it on hover, and the taskbar shows progress.
+- **Close the window any time:** every timer keeps running without it. Closing while a timer is pending asks whether to keep or cancel the timer.
 - **Extend or cancel** a pending timer from its card. Add 15 minutes or an hour with one click, or take that time off again with a right-click (down to 5 minutes before the end).
 - Minimizing moves the window to the **notification area**. Click the tray icon to reopen the window or right-click for a menu with Open, Exit, Ask before closing and, while a timer is pending, +15 min and Cancel timer.
 - The **taskbar jump list** offers **Shut down in 30 minutes**, **Shut down in 1 hour** and **Cancel timer** when you right-click the taskbar icon.
@@ -50,7 +51,7 @@ certutil -hashfile Shutdown.exe SHA256
 | Hibernate | A small background process of the app waits, then runs `shutdown /h /f` | Yes |
 | Sleep | A small background process of the app waits, then puts Windows to sleep | Yes |
 
-Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the timer is cancelled. Task Manager lists it as Shutdown under background processes. Signing out or restarting Windows ends it together with the timer. Opening the app again shows the pending timer with its time left, and you can cancel it there. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
+Shutting down or restarting always closes open apps, even with unsaved work. For hibernation and sleep, the background process has no window, taskbar button or tray icon. It keeps the PC awake until the target time and ends when it has run the action or the timer is cancelled. Task Manager lists it as Shutdown under background processes. Signing out or restarting Windows ends it together with the timer. Opening the app again shows the pending timer with its time left, and you can cancel it there. If Shutdown is closed unexpectedly while a hibernate or sleep timer waits, a Windows notification shows the time with **Cancel timer** and **Open Shutdown**. If you put the PC to sleep by hand and it wakes more than two minutes after the target time, the action is skipped and the app tells you it was missed.
 
 Closing the window while a timer is pending asks first. With **Timer active** on, the timer goes on without the window; switch it off and quitting cancels the timer. **Don't ask again** remembers that choice, and **Ask before closing** in the tray menu brings the question back.
 

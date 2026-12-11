@@ -2,31 +2,28 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
-## [1.3.1] - unreleased
+## [1.4.0] - 2026-12-11
 
 ### Added
-- Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese and Simplified Chinese, in the app and in Setup.
-- A `Language` setting in `Shutdown.settings.json` overrides the Windows display language.
+- Eight more languages in the app and in Setup: Spanish, Portuguese (Brazil), Italian, Dutch, Polish, Turkish, Japanese and Simplified Chinese. Shutdown follows your Windows display language, and a `Language` entry in its settings file lets you choose another one.
+- Hibernate and sleep timers keep running after you close the window, just like shutdown and restart. Open Shutdown again to see the time left or cancel the timer; Cancel timer also works from the tray menu and the command line.
+- If Shutdown is closed unexpectedly while a hibernate or sleep timer waits, a Windows notification shows the time with the buttons Cancel timer and Open Shutdown, so the PC never goes to sleep without you knowing.
+- Closing the window while a timer is pending asks first. Leave Timer active on and the timer goes on without the window, or switch it off to cancel it. Don't ask again remembers your choice, and Ask before closing in the tray menu brings the question back.
 
 ### Changed
-- Hibernate and sleep no longer need the window open: a hidden background process waits for the target time and runs the action. You can close the window; opening the app again shows the pending schedule, and Cancel timer (also from the tray menu and the command line) ends the background process.
-- A pending hibernate or sleep schedule no longer blocks an update to a newer version. Setup asks before it ends a waiting background process, and Uninstall cancels it.
-- Closing the window while a timer is pending now asks "Quit the app?" with a Timer active switch: leave it on and the timer goes on without the window, switch it off and quitting cancels the timer. Don't ask again remembers the choice, and Ask before closing in the tray menu brings the question back.
-- When the window of a scheduled hibernate or sleep is closed unexpectedly, Windows shows a notification with the time and the buttons Cancel timer and Open Shutdown, so the timer does not run unnoticed.
-- Animations are calmer: the time area, the selection and the switch start softly and settle gently, the close question fades in and out, and the pending card fades in after Start.
-- The title bar and the taskbar button show only "Shutdown"; the time left stays on the card and in the tray icon tooltip, so it no longer appears twice in the window.
+- Updating Shutdown no longer has to wait for a pending hibernate or sleep timer: the timer carries on after the update. Uninstalling cancels it.
+- Calmer, smoother animations: the time area, the selection and the switch start softly and settle gently, and the close question and the timer card fade in.
+- The title bar and the taskbar button show just "Shutdown"; the time left stays on the card and in the tray icon tooltip.
 
 ### Fixed
-- When a timer cannot be stopped right after a +15 min or -15 min click, the card now shows the time that is really still running instead of the unsent change.
-- Choosing Exit in the tray menu while the timer has just ended no longer leaves the window hidden and running.
-- The window title sits level with the logo in the title bar instead of slightly below it.
-- Pasting a number with leading zeros, such as 00015, into the minutes field gives 15 instead of cutting it to 1.
-- A settings file from a newer version is kept as it is even when this version cannot read it, instead of being reset to defaults.
-- The start time in the log stays correct when the clock changes for daylight saving during startup.
-- Uninstalling no longer cancels a shutdown or restart that another program started, when the schedule saved by Shutdown is from before the last restart or already past its time.
-- On today's date you can type any later hour or minute, such as 18 at noon, instead of the field jumping to the current time after the first digit.
-- A scheduled hibernate or sleep still happens when the settings file is briefly locked by another program at the target time.
-- The log now replaces your user folder with %USERPROFILE% in every message, not only in some error texts.
+- Typing a time works as expected: today's date accepts any later hour such as 18 at noon, the field no longer jumps while you type, and pasting 00015 as minutes gives 15.
+- A hibernate or sleep timer still runs when another program briefly locks the settings file at the target time.
+- The card always shows the time that is really running, also when a +15 min or -15 min change could not be applied.
+- Choosing Exit in the tray menu right as the timer ends closes Shutdown properly instead of leaving it hidden.
+- Settings saved by a newer version are kept instead of being reset to defaults.
+- Uninstalling no longer cancels a shutdown or restart that another program set up.
+- The log replaces your user folder with %USERPROFILE% in every message and keeps correct times across a daylight saving change.
+- The window title sits level with the logo.
 
 ## [1.3.0] - 2026-11-27
 
