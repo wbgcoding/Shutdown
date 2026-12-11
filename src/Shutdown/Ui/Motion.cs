@@ -65,6 +65,15 @@ namespace Shutdown.Ui
             return Math.Max(MinFrameRate, Math.Min(MaxFrameRate, hertz + 1));
         }
 
+        /// <summary>
+        /// The ease of everything that arrives or moves: a soft start, so the first frame already follows the click
+        /// without a jerk, and a long gentle landing.
+        /// </summary>
+        internal static readonly IEasingFunction Standard = Frozen.Of(new BezierEase(0.2, 0, 0, 1));
+
+        /// <summary>The ease of everything that leaves: slow away from rest, quick at the end, so it clears out of the way.</summary>
+        internal static readonly IEasingFunction Exit = Frozen.Of(new BezierEase(0.3, 0, 1, 1));
+
         /// <summary>Sets the current frame rate on a timeline before it starts (or is frozen) and returns it.</summary>
         internal static T Paced<T>(T timeline) where T : Timeline
         {
