@@ -82,6 +82,7 @@ Name: "{autoprograms}\Shutdown"; Filename: "{app}\Shutdown.exe"; WorkingDir: "{a
 
 [Code]
 const
+  ShellLinkClass = '{00021401-0000-0000-C000-000000000046}';
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1';
   NotificationKey = 'Software\Classes\AppUserModelId\BGCoding.Shutdown';
   ASFW_ANY = $FFFFFFFF;
@@ -104,9 +105,23 @@ const
   RunnerMutex = 'Local\BGCoding.Shutdown.Runner';
   RunnerCancelEvent = 'Local\BGCoding.Shutdown.Runner.Cancel';
 
+type
+  // Declared up to the last method that is called.
+  IShellLinkW = interface(IUnknown)
+    '{000214F9-0000-0000-C000-000000000046}'
+    function GetPath(Path: String; Size, FindData: Integer; Flags: Cardinal): HResult;
+  end;
+  IPersistFile = interface(IUnknown)
+    '{0000010B-0000-0000-C000-000000000046}'
+    function GetClassID(var ClassId: TGUID): HResult;
+    function IsDirty: HResult;
+    function Load(FileName: String; Mode: Cardinal): HResult;
+  end;
+
 var
   ExistingRoot: Integer;
   RunnerStopped: Boolean;
+  ForeignShortcutSaved: Boolean;
   // The copy whose background process setup ended; it is started again from there when setup stops early.
   EndedRunnerExe: String;
   // The installed copy this setup updates, empty on a first install.
@@ -452,7 +467,7 @@ end;
 function CloseRunningApp(const Exe: String; Resume: Boolean; SilentAnswer: Integer): Boolean;
 var
   ResultCode, Waited: Integer;
-  WindowStayed, HadSettings: Boolean;
+  WindowStayed, HadRunner, HadSettings: Boolean;
   SettingsPath: String;
   Settings: AnsiString;
 begin
@@ -485,14 +500,17 @@ begin
   SettingsPath := ExpandConstant('{userappdata}\Shutdown\Shutdown.settings.json');
   HadSettings := LoadStringFromFile(SettingsPath, Settings);
   ClearSavedSchedule(ExpandConstant('{userappdata}\Shutdown'));
+  HadRunner := CheckForMutexes(RunnerMutex);
   SignalEvent(RunnerCancelEvent);
   if not WaitUntilClosed(Exe, 1000) then
     EndAppProcesses(Exe);
   Result := WaitUntilClosed(Exe, 5000);
   if not Result then
   begin
-    // Nothing is installed or removed then, so the schedule stays as it was.
-    if HadSettings and SaveStringToFile(SettingsPath, Settings, False) then
+    // Nothing is installed or removed then, so the schedule stays as it was. Only an uninstall that already ended
+    // the background process leaves it cancelled, as the message box said: nothing would carry it out.
+    if HadSettings and (Resume or not HadRunner or CheckForMutexes(RunnerMutex)) and
+      SaveStringToFile(SettingsPath, Settings, False) then
       RunnerStopped := Resume;
     Exit;
   end;
@@ -589,18 +607,23 @@ begin
 end;
 
 // "Shutdown" is also a common name for a shortcut the user made to switch the PC off, so only one that starts the
-// app counts as ours.
+// app counts as ours. Read through IShellLinkW: WScript.Shell loses characters outside the system code page.
 function IsShortcutTo(const Link, Exe: String): Boolean;
 var
-  Shell, Shortcut: Variant;
+  Shortcut: IUnknown;
+  Target: String;
 begin
   Result := False;
   if (Exe = '') or not FileExists(Link) then
     Exit;
   try
-    Shell := CreateOleObject('WScript.Shell');
-    Shortcut := Shell.CreateShortcut(Link);
-    Result := CompareText(VariantText(Shortcut.TargetPath), Exe) = 0;
+    Shortcut := CreateComObject(StringToGuid(ShellLinkClass));
+    OleCheck(IPersistFile(Shortcut).Load(Link, 0));
+    Target := StringOfChar(#0, 1024);
+    OleCheck(IShellLinkW(Shortcut).GetPath(Target, Length(Target), 0, 0));
+    if Pos(#0, Target) > 0 then
+      SetLength(Target, Pos(#0, Target) - 1);
+    Result := CompareText(Target, Exe) = 0;
   except
     Log('Shortcut not readable: ' + GetExceptionMessage);
   end;
@@ -940,6 +963,11 @@ begin
     CancelPendingTimer(DataDir);
     ClearSavedSchedule(DataDir);
   end;
+  // Up to 1.4.0 setup listed the desktop shortcut in the uninstall log, which an update carries on: a shortcut of the
+  // user's own by that name would go with it, so it is put back afterwards.
+  if (CurUninstallStep = usUninstall) and FileExists(DesktopShortcut) and
+    not IsShortcutTo(DesktopShortcut, ExpandConstant('{app}\Shutdown.exe')) then
+    ForeignShortcutSaved := CopyFile(DesktopShortcut, ExpandConstant('{tmp}\Shutdown.lnk'), False);
   if (CurUninstallStep = usUninstall) and not UninstallSilent then
   begin
     // Asked after the standard confirmation, which Inno Setup always shows; data stays unless the user opts in.
@@ -950,6 +978,9 @@ begin
     // Created from the finish page, so the uninstall log does not list it.
     if IsShortcutTo(DesktopShortcut, ExpandConstant('{app}\Shutdown.exe')) then
       DeleteFile(DesktopShortcut);
+    if ForeignShortcutSaved and not FileExists(DesktopShortcut) and
+      not CopyFile(ExpandConstant('{tmp}\Shutdown.lnk'), DesktopShortcut, True) then
+      Log('Desktop shortcut not put back: ' + DesktopShortcut);
     // The app writes these itself when it first shows a notification, so the uninstall log does not list them.
     RegDeleteKeyIncludingSubkeys(HKCU, NotificationKey);
     DeleteFile(DataDir + '\notify.png');
