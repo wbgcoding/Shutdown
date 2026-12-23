@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="437" alt="Shutdown in dark mode with a countdown of 1 hour 30 minutes">
+  <img src=".github/images/screenshot.png" width="437" alt="Shutdown in dark mode with a countdown of 1 hour 30 minutes">
 </p>
 
 ## Features
@@ -90,7 +90,13 @@ build.bat
 
 This builds `dist\Shutdown.exe` without starting it. Set `NOPAUSE=1` to never wait for a key on errors. A second run with nothing changed reports "up to date" and builds nothing; `build.bat --force` or `FORCE=1` rebuilds.
 
-`release.bat` uses Inno Setup 6 to build `Shutdown-Setup-<version>.exe`. It writes the installer, portable exe and `SHA256SUMS.txt` to `dist\release`.
+To build the installer as well, install Inno Setup 6 and run this after `build.bat`:
+
+```bat
+powershell -ExecutionPolicy RemoteSigned -File tools\build-installer.ps1
+```
+
+It writes `Shutdown-Setup-<version>.exe` to `dist\release`.
 
 Run the tests:
 

@@ -3,8 +3,8 @@
 Usage: python tools/make-images.py <render.png>
 render.png: the whole window at 200 % from tools/ShotHost (shot-render.png), dark theme
 (tests/vm/screenshot-setup.ps1). The app draws its own title bar, so the render already shows it.
-Writes docs/screenshot.png (window with rounded corners, transparent outside)
-and docs/social-preview.png (1280x640: app icon, name and a short description beside the window,
+Writes .github/images/screenshot.png (window with rounded corners, transparent outside)
+and .github/images/social-preview.png (1280x640: app icon, name and a short description beside the window,
 on a dark background).
 """
 import sys
@@ -77,7 +77,7 @@ def text_column():
 
 def main(render_path):
     window = rounded(Image.open(render_path).convert("RGB"), RADIUS)
-    window.save(ROOT / "docs" / "screenshot.png", optimize=True)
+    window.save(ROOT / ".github" / "images" / "screenshot.png", optimize=True)
 
     scale = PREVIEW_WINDOW_HEIGHT / window.height
     small = window.resize((round(window.width * scale), PREVIEW_WINDOW_HEIGHT), Image.LANCZOS)
@@ -96,8 +96,8 @@ def main(render_path):
         else:
             text, font, colour = item
             draw.text((left, top + y), text, font=font, fill=colour)
-    canvas.convert("RGB").save(ROOT / "docs" / "social-preview.png", optimize=True)
-    print("docs/screenshot.png", window.size, "docs/social-preview.png", PREVIEW)
+    canvas.convert("RGB").save(ROOT / ".github" / "images" / "social-preview.png", optimize=True)
+    print(".github/images/screenshot.png", window.size, ".github/images/social-preview.png", PREVIEW)
 
 
 if __name__ == "__main__":
