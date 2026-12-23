@@ -310,13 +310,21 @@ namespace Shutdown.Tests
         [Fact]
         public void A_window_at_the_taskbar_glides_up_for_the_timer_card_and_back_afterwards() => Sta.Run(() => AtTheTaskbar((w, home) =>
         {
+            var tops = new List<double> { home };
+            w.LocationChanged += (o, e) => tops.Add(w.Top);
             Click(w.StartButton);
-            var tops = new List<double>();
-            Assert.True(PumpUntil(() => w.Top < home - 40 && w.SizeToContent == SizeToContent.Height, () => tops.Add(w.Top)), $"top {w.Top}, was {home}");
-            Assert.True(tops.Distinct().Count() >= 5, "it jumped");
+            Assert.True(PumpUntil(() => w.Top < home - 40 && w.SizeToContent == SizeToContent.Height), $"top {w.Top}, was {home}");
             Assert.True(PumpUntil(() => Math.Abs(w.Top + w.ActualHeight - WindowLift.WorkArea().Bottom) < 1.5), $"bottom {w.Top + w.ActualHeight}");
+            Assert.True(tops.Count >= 5, "it jumped");
+            for (int i = 1; i < tops.Count; i++) Assert.True(tops[i] <= tops[i - 1] + 0.01, "up: " + string.Join(" ", tops));
+
+            tops = new List<double> { w.Top };
             Click(w.AbortButton);
             Assert.True(PumpUntil(() => Math.Abs(w.Top - home) < 1), $"top {w.Top}, was {home}");
+            int turns = 0;
+            PumpUntil(() => turns >= 30, () => turns++);
+            Assert.True(tops.Count >= 5, "it jumped back");
+            for (int i = 1; i < tops.Count; i++) Assert.True(tops[i] >= tops[i - 1] - 0.01, "back: " + string.Join(" ", tops));
         }));
 
         [Fact]

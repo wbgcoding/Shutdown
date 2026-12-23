@@ -29,8 +29,9 @@ namespace Shutdown.Ui
         internal static void Rest(DependencyObject target, DependencyProperty property, object value)
         {
             NextRun(target, property);
-            ((IAnimatable)target).BeginAnimation(property, null);
+            // The value under the animation first: dropping the animation would show the old one for a moment.
             target.SetValue(property, value);
+            ((IAnimatable)target).BeginAnimation(property, null);
         }
 
         /// <summary>Runs an animation from a start value to an end state; a newer run on the same value replaces it.</summary>
@@ -45,8 +46,8 @@ namespace Shutdown.Ui
                 done?.Invoke();
             };
             // The start value right away, so nothing shows the end state, or where a replaced run was, before the first frame.
-            ((IAnimatable)target).BeginAnimation(property, null);
             target.SetValue(property, from);
+            ((IAnimatable)target).BeginAnimation(property, null);
             ((IAnimatable)target).BeginAnimation(property, animation);
         }
 
