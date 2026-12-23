@@ -152,11 +152,16 @@ namespace Shutdown.Tests
         {
             // A rate no monitor gives: only reading the monitor's rate can move it into the valid range.
             const int sentinel = 1;
-            typeof(Motion).GetField("<FrameRate>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
-                .SetValue(null, sentinel);
-            Shown(false);
-            Assert.NotEqual(sentinel, Motion.FrameRate);
-            Assert.InRange(Motion.FrameRate, Motion.MinFrameRate, Motion.MaxFrameRate);
+            var field = typeof(Motion).GetField("<FrameRate>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            int rate = Motion.FrameRate;
+            try
+            {
+                field.SetValue(null, sentinel);
+                Shown(false);
+                Assert.NotEqual(sentinel, Motion.FrameRate);
+                Assert.InRange(Motion.FrameRate, Motion.MinFrameRate, Motion.MaxFrameRate);
+            }
+            finally { field.SetValue(null, rate); }
         });
 
         // ---- day strip ----
@@ -575,7 +580,8 @@ namespace Shutdown.Tests
             // The card stays through later updates: no second fade once it is there.
             Motion.Animations = true;
             Motion.SystemAllows = () => true;
-            PumpUntil(() => false, TimeSpan.FromMilliseconds(1200));
+            w.OnTick();
+            w.OnTick();
             Assert.False(w.PendingCard.HasAnimatedProperties);
             Assert.Equal(1, w.PendingCard.Opacity);
         });
