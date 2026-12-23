@@ -95,7 +95,8 @@ namespace Shutdown.Tests
                 int span = Grid.GetColumnSpan(segment);
                 double cell = rowWidth / columns * Math.Max(1, span);
                 double need = NaturalWidth(segment);
-                Assert.True(need <= cell, $"[{language}] {what}: segment {segment.Name} needs {need:F1} px, its cell has {cell:F1} px.");
+                // Text runs a few pixels wider on some PCs (other font version or rendering), so a label may not use the last ones.
+                Assert.True(need + 4 <= cell, $"[{language}] {what}: segment {segment.Name} needs {need:F1} px, its cell has {cell:F1} px.");
             }
         }
 

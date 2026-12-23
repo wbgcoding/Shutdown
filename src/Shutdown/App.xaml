@@ -410,7 +410,7 @@
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="MinHeight" Value="30"/>
-      <Setter Property="Padding" Value="4,4"/>
+      <Setter Property="Padding" Value="2,4"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
       <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
       <Setter Property="Template">

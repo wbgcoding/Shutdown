@@ -10,13 +10,13 @@
   <data name="ActSleep" xml:space="preserve"><value>Suspender</value></data>
   <data name="HibernateUnavailable" xml:space="preserve"><value>A hibernação está desativada neste PC.</value></data>
   <data name="SleepUnavailable" xml:space="preserve"><value>A suspensão não está disponível neste PC.</value></data>
-  <data name="ModeCountdown" xml:space="preserve"><value>Contagem regressiva</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Duração</value></data>
   <data name="ModeAt" xml:space="preserve"><value>Data e hora</value></data>
   <data name="TipShutdown" xml:space="preserve"><value>Desliga o PC. Os programas abertos são fechados sem perguntar.</value></data>
   <data name="TipRestart" xml:space="preserve"><value>Reinicia o PC. Os programas abertos são fechados sem perguntar.</value></data>
   <data name="TipHibernate" xml:space="preserve"><value>Salva a sessão no disco e desliga o PC. Na próxima inicialização, tudo volta como você deixou.</value></data>
   <data name="TipSleep" xml:space="preserve"><value>Coloca o PC em um estado de baixo consumo. Ele volta em segundos, com tudo ainda aberto.</value></data>
-  <data name="TipCountdown" xml:space="preserve"><value>Executa quando a contagem regressiva termina.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Executa após a duração escolhida.</value></data>
   <data name="TipAt" xml:space="preserve"><value>Executa na data e hora definidas.</value></data>
   <data name="Hours" xml:space="preserve"><value>Horas</value></data>
   <data name="Minutes" xml:space="preserve"><value>Minutos</value></data>
