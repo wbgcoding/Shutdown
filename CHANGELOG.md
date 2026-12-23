@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows Keep
 - Switching to another program and back while the close question is open no longer changes the selected action to Shut down.
 - A command sent while the close question is open is carried out; before, it was refused as unavailable on this PC.
 - A command with only a time no longer schedules hibernation or sleep on a PC where it has since been turned off, and an action that has become available is shown at once.
+- The close X stays white on its red background while the window is in the background, and the switch in the close question stays visible under the pointer in high contrast.
+- Holding a time arrow keeps its pace when the pointer leaves the arrow and comes back.
 
 ## [1.4.0] - 2026-12-11
 

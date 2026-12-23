@@ -485,8 +485,10 @@ namespace Shutdown.Tests
             s.RepeatTick();
             Assert.Equal(49, s.Value);
             held = false;
-            s.RepeatTick();
+            var pace = s.RepeatInterval;
+            for (int i = 0; i < 20; i++) s.RepeatTick();
             Assert.Equal(49, s.Value);
+            Assert.Equal(pace, s.RepeatInterval);
             held = true;
             s.RepeatTick();
             Assert.Equal(48, s.Value);

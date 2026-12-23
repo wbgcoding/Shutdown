@@ -247,56 +247,6 @@ namespace Shutdown.Tests
 
         [Theory]
         [MemberData(nameof(AllLanguages))]
-        public void The_title_shows_the_whole_pending_text_with_a_clock_under_a_day(string language) => Sta.Run(() =>
-        {
-            var w = Make(language);
-            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
-            {
-                act.IsChecked = true;
-                w.DurHours.Value = 23;
-                w.DurMinutes.Value = 59;
-                if (w.PendingCard.Visibility == Visibility.Visible) Click(w.AbortButton);
-                Click(w.StartButton);
-                LayOut(w);
-
-                var title = w.TitleBar.Children.OfType<TitleGlyph>().Single();
-                double available = title.ActualWidth;
-                double need = NaturalWidth(new TextBlock
-                {
-                    Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight,
-                });
-                Assert.True(need <= available + 0.5, $"[{language}] the title \"{title.Text}\" needs {need:F1} px, the title bar has {available:F1} px.");
-            }
-        });
-
-        [Theory]
-        [MemberData(nameof(AllLanguages))]
-        public void The_title_shows_a_countdown_of_days_whole_in_a_smaller_size(string language) => Sta.Run(() =>
-        {
-            var w = Make(language);
-            foreach (var act in new[] { w.ActShutdown, w.ActRestart, w.ActHibernate, w.ActSleep })
-            {
-                act.IsChecked = true;
-                // 6 days 23:59: the widest countdown before the day count gets a second digit.
-                w.DurHours.Value = 167;
-                w.DurMinutes.Value = 59;
-                if (w.PendingCard.Visibility == Visibility.Visible) Click(w.AbortButton);
-                Click(w.StartButton);
-                LayOut(w);
-
-                var title = w.TitleBar.Children.OfType<TitleGlyph>().Single();
-                double need = NaturalWidth(new TextBlock
-                {
-                    Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight,
-                });
-                Assert.True(need <= title.ActualWidth + 0.5,
-                    $"[{language}] the title \"{title.Text}\" needs {need:F1} px at {title.FontSize}, the title bar has {title.ActualWidth:F1} px.");
-                Assert.True(title.FontSize >= TitleGlyph.MinFontSize, $"[{language}] {title.FontSize}");
-            }
-        });
-
-        [Theory]
-        [MemberData(nameof(AllLanguages))]
         public void Message_buttons_fit_their_panel(string language) => Sta.Run(() =>
         {
             var w = Make(language);

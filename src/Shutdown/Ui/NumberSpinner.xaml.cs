@@ -255,7 +255,9 @@ namespace Shutdown.Ui
         internal void RepeatTick()
         {
             if (_held == null) return;
-            if (IsHeld(_held)) Step(_heldDelta);
+            // Off the arrow the repeat waits at its pace, so coming back does not race on at full speed.
+            if (!IsHeld(_held)) return;
+            Step(_heldDelta);
             if (_repeat == null) return;
             var next = _repeat.Interval == RepeatDelay ? RepeatStart
                 : TimeSpan.FromTicks((long)(_repeat.Interval.Ticks * RepeatSpeedUp));

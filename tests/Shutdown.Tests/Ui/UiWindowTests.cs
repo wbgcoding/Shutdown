@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Shutdown.Core;
@@ -859,6 +860,20 @@ namespace Shutdown.Tests
                 Assert.True(w.DateLabel.ActualWidth <= column);
             }
             finally { System.Threading.Thread.CurrentThread.CurrentCulture = previous; }
+        });
+
+        [Fact]
+        public void An_inactive_window_greys_its_caption_buttons_only_while_they_are_not_hovered() => Sta.Run(() =>
+        {
+            var w = Make();
+            foreach (var button in new[] { w.MinimizeButton, w.CloseButton })
+            {
+                var style = button.Style;
+                while (style.Triggers.Count == 0) style = style.BasedOn;
+                var trigger = Assert.IsType<MultiDataTrigger>(Assert.Single(style.Triggers));
+                Assert.Contains(trigger.Conditions, c => ((Binding)c.Binding).Path.Path == "IsActive" && (string)c.Value == "False");
+                Assert.Contains(trigger.Conditions, c => ((Binding)c.Binding).Path.Path == "IsMouseOver" && (string)c.Value == "False");
+            }
         });
 
         [Theory]

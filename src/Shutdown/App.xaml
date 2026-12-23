@@ -90,8 +90,6 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-      <!-- A long countdown title ("Energie sparen: noch 12 Tage …") must not run under the caption buttons. -->
-      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
       <Style.Triggers>
         <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
           <Setter Property="Foreground" Value="{DynamicResource TextSub}"/>
@@ -127,9 +125,14 @@
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+        <!-- Not while hovered: a style trigger outranks the template's hover colour, and grey is hard to read on the red. -->
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"/>
+            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="False"/>
+          </MultiDataTrigger.Conditions>
           <Setter Property="Foreground" Value="{DynamicResource TextSub}"/>
-        </DataTrigger>
+        </MultiDataTrigger>
       </Style.Triggers>
     </Style>
 
@@ -323,6 +326,7 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Track" Property="Fill" Value="{DynamicResource ControlHover}"/>
+                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource ControlHoverText}"/>
                 <Setter TargetName="Knob" Property="Width" Value="14"/>
                 <Setter TargetName="Knob" Property="Height" Value="14"/>
                 <Setter TargetName="Knob" Property="Margin" Value="3,0,0,0"/>
