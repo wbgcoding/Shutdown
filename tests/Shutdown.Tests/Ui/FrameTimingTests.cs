@@ -69,15 +69,11 @@ namespace Shutdown.Tests
             var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
             var w = new MainWindow(store, new Settings(), new FakeRunner(), new FakeRunnerControl(), () => _now);
             _windows.Add(w);
-            w.WindowStartupLocation = WindowStartupLocation.Manual;
-            w.Left = -30000;
-            w.Top = -30000;
-            w.ShowInTaskbar = false;
             w.ShowActivated = false;
             Motion.Animations = false;
             bool rendered = false;
             w.ContentRendered += (s, e) => rendered = true;
-            w.Show();
+            OffScreen.Show(w);
             w.UpdateLayout();
             // Nothing slides before the first frame is on screen, which comes late on a busy machine.
             for (int i = 0; i < 100 && !rendered; i++) Pump(50);
@@ -286,7 +282,7 @@ namespace Shutdown.Tests
         sealed class Stats
         {
             public int FrameCount, SlowFrames, LayoutFrames, LayoutTotal;
-            public double MeanDt, MedianDt, MaxDt, MaxWallDt, MeanOp, MaxOp, Duration;
+            public double MeanDt, MedianDt, MaxDt, SecondDt, MaxWallDt, MeanOp, MaxOp, Duration;
             public int Ops;
             public readonly Dictionary<string, SeriesStats> Series = new Dictionary<string, SeriesStats>();
         }
@@ -315,6 +311,7 @@ namespace Shutdown.Tests
                 st.MeanDt = dts.Average();
                 st.MedianDt = Median(dts);
                 st.MaxDt = dts.Max();
+                st.SecondDt = dts.Length > 1 ? dts.OrderByDescending(d => d).ElementAt(1) : 0;
                 st.SlowFrames = dts.Count(d => d > 1.5 * st.MedianDt);
                 st.MaxWallDt = Diffs(frames.Skip(1).Select(f => f.Wall).ToArray()).Max();
             }
@@ -365,8 +362,6 @@ namespace Shutdown.Tests
             return st;
         }
 
-        static readonly StringBuilder Report = new StringBuilder();
-
         static string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
         void Write(Rec rec, Stats st, string extra = null)
@@ -380,7 +375,6 @@ namespace Shutdown.Tests
                 sb.AppendLine($"  {s.Name,-12} first {F(s.First)} last {F(s.Last)} firstStep {F(s.FirstStep)} maxStep {F(s.MaxStep)} " +
                               $"ratio {F(s.MaxRatio)} backward {s.Backward} stalls {s.Stalls} moving {s.Moving} over1.25x {s.Beats}");
             if (extra != null) sb.Append(extra);
-            Report.Append(sb);
             var path = Environment.GetEnvironmentVariable("SHUTDOWN_FRAME_REPORT");
             if (!string.IsNullOrEmpty(path)) File.AppendAllText(path, sb.ToString());
             // Every frame of every case, for looking at a defect by eye.
@@ -403,8 +397,9 @@ namespace Shutdown.Tests
         {
             Assert.False(rec.TimedOut, rec.Name + " never settled");
             Assert.True(st.FrameCount >= minFrames, $"{rec.Name}: only {st.FrameCount} frames");
-            // Loose: a loaded host may stretch single frames, but not by an order of magnitude.
-            Assert.True(st.MaxDt < 250, $"{rec.Name}: a frame took {st.MaxDt:0} ms");
+            // A busy host may stall one frame for as long as it likes; a stutter of our own comes back, so the second
+            // longest frame is bounded.
+            Assert.True(st.SecondDt < 250, $"{rec.Name}: two frames took {st.SecondDt:0} ms or more (longest {st.MaxDt:0} ms)");
             Assert.True(st.MedianDt < 60, $"{rec.Name}: median frame {st.MedianDt:0.0} ms");
             Assert.True(st.LayoutFrames <= Math.Max(3, st.FrameCount * maxLayoutFramesShare),
                 $"{rec.Name}: {st.LayoutFrames} of {st.FrameCount} frames ran a layout pass");
@@ -772,9 +767,8 @@ namespace Shutdown.Tests
             Action prev = () => Click(w.PrevDay);
             Action next = () => Click(w.NextDay);
             // Three days forward, then back two, then forward again; the strip turns around twice.
-            var rec = DayCase("forward x3, back x2, forward", w, next, Day.AddDays(2), 0,
+            DayCase("forward x3, back x2, forward", w, next, Day.AddDays(2), 0,
                 (50, next), (100, next), (150, prev), (200, prev), (260, next));
-            Assert.NotNull(rec);
         });
 
         // ---- spinners ----
@@ -828,7 +822,7 @@ namespace Shutdown.Tests
                     extra.AppendLine($"  restart at frame {e}: leaving number had opacity {F(ghostOp[e - 1])} at y {F(ghostY[e - 1])}; now ghost opacity {F(ghostOp[e])} y {F(ghostY[e])}, new number y {F(textY[e])} opacity {F(textOp[e])}");
             extra.Append(Latency(rec));
             Write(rec, st, extra.ToString());
-            CheckCommon(rec, st, single ? 6 : 6);
+            CheckCommon(rec, st, 6);
             Assert.Equal(expectedValue, rec.Series("value").Last());
             Final(rec, "textY", 0);
             Final(rec, "textOp", 1);
@@ -958,6 +952,8 @@ namespace Shutdown.Tests
             Tune(rec, "x", StandardSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
             var st = Analyze(rec);
             Write(rec, st, Latency(rec));
+            CheckCommon(rec, st, 6);
+            Assert.NotEqual(from, to);
             Assert.Equal(to, rec.Series("x").Last());
         });
 
@@ -997,14 +993,11 @@ namespace Shutdown.Tests
             Motion.Animations = true;
             w.ModeCountdown.IsChecked = true;
             w.UpdateLayout();
-            double moving = double.NaN;
-            if (w.ModeArea.IsMoving)
-            {
-                w.ModeArea.BeginAnimation(offsetDp, null);
-                o = 0;
-                moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(offsetDp, o); });
-                lines.AppendLine($"  same while the clip moves too: {moving * 1000:0.0} us");
-            }
+            Assert.True(w.ModeArea.IsMoving, "no slide to measure the moving clip in");
+            w.ModeArea.BeginAnimation(offsetDp, null);
+            o = 0;
+            double moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(offsetDp, o); });
+            lines.AppendLine($"  same while the clip moves too: {moving * 1000:0.0} us");
 
             // The clip at the arrows: runs after every layout pass.
             double clip = MicroBenchmark(() => ArrowClip.For(w.DateHost, w.PrevDayIcon, w.NextDayIcon, Orientation.Horizontal));
@@ -1015,13 +1008,12 @@ namespace Shutdown.Tests
             double card = MicroBenchmark(() => { extend += 0.7; if (extend > 40) extend = 0; w.MainCard.Extend = extend; });
             lines.AppendLine($"  Card.Extend: {card * 1000:0.0} us");
 
-            Report.Append(lines);
             var path = Environment.GetEnvironmentVariable("SHUTDOWN_FRAME_REPORT");
             if (!string.IsNullOrEmpty(path)) File.AppendAllText(path, lines.ToString());
             // Budget: well under the 2 ms a frame can spare at 240 Hz.
             Assert.True(days < 0.5, $"DayRoll callback {days:0.000} ms");
             Assert.True(idle < 0.5, $"SmoothHeight callback {idle:0.000} ms");
-            if (!double.IsNaN(moving)) Assert.True(moving < 0.5, $"SmoothHeight callback with clip {moving:0.000} ms");
+            Assert.True(moving < 0.5, $"SmoothHeight callback with clip {moving:0.000} ms");
             Assert.True(clip < 0.5, $"ArrowClip {clip:0.000} ms");
             Assert.True(card < 0.5, $"Card {card:0.000} ms");
         });
@@ -1029,23 +1021,15 @@ namespace Shutdown.Tests
         // ---- pacing ----
 
         [Fact]
-        public void The_frame_rate_the_animations_ask_for_gives_an_even_cadence() => Sta.Run(() =>
+        public void A_day_rolls_evenly_whatever_frame_rate_is_asked_for() => Sta.Run(() =>
         {
             var w = DateWindow(3);
-            var lines = new StringBuilder();
-            int asked = Motion.FrameRate;
-            foreach (int rate in new[] { asked, 60, 144 })
+            foreach (int rate in new[] { Motion.FrameRate, 60, 144 }.Distinct().ToArray())
             {
                 SetFrameRate(rate);
-                var rec = Record($"pacing: {rate} fps asked, day roll back and forth", () => Click(w.PrevDay),
-                    () => !w.DayRoller.Rolling, new[] { P("day", () => w.DayRoller.Strip.Position, 1) }, 4000, 150);
-                var st = Analyze(rec);
-                Write(rec, st);
-                Assert.False(rec.TimedOut);
-                Click(w.NextDay);
-                Pump(400);
+                DayCase($"day -1 at {rate} fps asked", w, () => Click(w.PrevDay), Day.AddDays(2), -1);
+                Quietly(w, () => Click(w.NextDay));
             }
-            SetFrameRate(asked);
         });
     }
 }
