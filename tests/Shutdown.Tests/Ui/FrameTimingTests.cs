@@ -478,7 +478,7 @@ namespace Shutdown.Tests
             };
         }
 
-        void ModeCase(string name, MainWindow w, Action start)
+        void ModeCase(string name, MainWindow w, Action start, bool shrinks = false)
         {
             var slider = Ancestor<SelectionSlider>(w.ModeAt);
             var rec = Record(name, start,
@@ -500,7 +500,8 @@ namespace Shutdown.Tests
                 if (win[k] != win[k - 1])
                     changes.Add($"frame {k}: {F(win[k - 1])} -> {F(win[k])} (dt {F(rec.Frames[k].Rt - rec.Frames[k - 1].Rt)} ms)");
             Write(rec, st, $"  slide distance {F(distance)} px, slider distance {F(sliderDistance)} px\n  window height changes: {string.Join("; ", changes)}\n" + Latency(rec));
-            CheckCommon(rec, st, 8);
+            // A shrinking window follows the slide, one resize per frame at most.
+            CheckCommon(rec, st, 8, shrinks ? 1 : 0.25);
             Assert.True(distance > 0, "no slide happened");
             Final(rec, "offset", 0);
             Final(rec, "extend", 0);
@@ -514,7 +515,13 @@ namespace Shutdown.Tests
                 Assert.Equal(offset[k], extend[k], 9);
                 Assert.Equal(offset[k], belowY[k], 9);
             }
-            // The window changes height at the start and at the end of the slide, never in between.
+            if (shrinks)
+            {
+                Assert.True(changes.Count >= 5, "the window did not follow: " + string.Join("; ", changes));
+                for (int k = 1; k < win.Length; k++) Assert.True(win[k] <= win[k - 1] + 0.01, string.Join("; ", changes));
+                return;
+            }
+            // A growing window changes height at the start and at the end of the slide, never in between.
             Assert.True(changes.Count <= 2, "window height changes: " + string.Join("; ", changes));
             Assert.True(st.LayoutFrames <= 5, $"{st.LayoutFrames} frames ran a layout pass");
         }
@@ -528,11 +535,11 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Mode_switch_date_to_countdown_slides_without_layout_per_frame() => Sta.Run(() =>
+        public void Mode_switch_date_to_countdown_takes_the_window_edge_along() => Sta.Run(() =>
         {
             var w = Shown();
             Quietly(w, () => w.ModeAt.IsChecked = true);
-            ModeCase("mode date->countdown", w, () => w.ModeCountdown.IsChecked = true);
+            ModeCase("mode date->countdown", w, () => w.ModeCountdown.IsChecked = true, shrinks: true);
         });
 
         // ---- the day between the arrows ----

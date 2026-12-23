@@ -33,7 +33,7 @@ namespace Shutdown.Ui
 
         /// <summary>
         /// A move starts: the laid-out height before, the height drawn right now and the new height. The window
-        /// can make room for the taller of the two at once instead of resizing every frame.
+        /// can make room for the taller of the two at once.
         /// </summary>
         public event Action<double, double, double> Moving;
 
@@ -62,6 +62,12 @@ namespace Shutdown.Ui
 
         /// <summary>How far the drawn bottom lies below the laid-out one right now (negative: above it).</summary>
         public double Offset => (double)GetValue(OffsetProperty);
+
+        /// <summary>The laid-out height the area has or is moving to.</summary>
+        public double Target => double.IsNaN(_height) ? 0 : _height;
+
+        /// <summary>The room the area needs from now on: the taller of what is drawn right now and where it is going.</summary>
+        public double Room => Target + Math.Max(0, Offset);
 
         internal bool IsMoving { get; private set; }
 
@@ -223,7 +229,7 @@ namespace Shutdown.Ui
             IsMoving ? _clip : base.GetLayoutClip(layoutSlotSize);
 
         void UpdateClip(double width) =>
-            _clip.Rect = ClipRect(new Size(width, Math.Max(0, (double.IsNaN(_height) ? 0 : _height) + Offset)));
+            _clip.Rect = ClipRect(new Size(width, Math.Max(0, Target + Offset)));
 
         internal Rect ClipRect(Size size) => new Rect(-ClipOverhang.Left, -ClipOverhang.Top,
             size.Width + ClipOverhang.Left + ClipOverhang.Right, size.Height + ClipOverhang.Top + ClipOverhang.Bottom);

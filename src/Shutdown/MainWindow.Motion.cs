@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
 
@@ -13,8 +14,10 @@ namespace Shutdown
         DayRoll _days;
         TimeMode? _shownMode;
         bool _heldHeight;
-        // While the window holds its height during a slide: the height around both areas, and the room each one takes.
-        double _aroundAreas, _modeRoom, _noticeRoom;
+        // While the window's height follows a slide: the height around both areas.
+        double _aroundAreas;
+        bool _shrinkAsked, _messageNew;
+        WindowLift _lift;
         readonly TranslateTransform _belowShift = new TranslateTransform();
         readonly TranslateTransform _startShift = new TranslateTransform();
 
@@ -23,12 +26,21 @@ namespace Shutdown
         void InitializeMotion()
         {
             Motion.Follow(this);
+            _lift = new WindowLift(this);
             ModeArea.Moving += (previous, drawn, height) => OnAreaMoving(ModeArea, previous, Math.Max(drawn, height));
             ModeArea.Shifted += OnModeAreaShifted;
             ModeArea.Settled += OnAreaSettled;
             BelowCard.RenderTransform = _belowShift;
-            NoticeArea.Moving += (previous, drawn, height) => OnAreaMoving(NoticeArea, previous, Math.Max(drawn, height));
-            NoticeArea.Shifted += offset => _startShift.Y = offset;
+            NoticeArea.Moving += (previous, drawn, height) =>
+            {
+                OnAreaMoving(NoticeArea, previous, Math.Max(drawn, height));
+                SlideMessage();
+            };
+            NoticeArea.Shifted += offset =>
+            {
+                _startShift.Y = offset;
+                AskToShrink();
+            };
             NoticeArea.Settled += OnAreaSettled;
             StartButton.RenderTransform = _startShift;
             ArrowClip.Attach(DateHost, PrevDayIcon, NextDayIcon, Orientation.Horizontal);
@@ -43,12 +55,29 @@ namespace Shutdown
         }
 
         /// <summary>Shows or hides a card above the start button. The card is there or gone at once; only its picture fades.</summary>
-        void ShowNotice(FrameworkElement card, bool show)
+        internal void ShowNotice(FrameworkElement card, bool show)
         {
             if (show == (card.Visibility == Visibility.Visible)) return;
             if (!show) NoticeArea.FadeOut(card);
             card.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (show && card == MessageCard)
+            {
+                // It has no earlier place to come from until the next layout pass is over.
+                _messageNew = true;
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => _messageNew = false));
+            }
             if (show) Effects.Arrive(card, Motion.Rise, Motion.ContentTime);
+        }
+
+        // The timer card comes and goes above the message: the message slides to its new place with the area.
+        // Runs while the area is measured, so the message is still arranged where it was.
+        void SlideMessage()
+        {
+            if (_messageNew || MessageCard.Visibility != Visibility.Visible || !Motion.On(MessageCard)) return;
+            var shift = Effects.Transform<TranslateTransform>(MessageCard);
+            double before = VisualTreeHelper.GetOffset(MessageCard).Y, after = PendingCard.DesiredSize.Height;
+            if (Math.Abs(before - after) < 0.5) return;
+            Effects.Run(shift, TranslateTransform.YProperty, before + shift.Y - after, 0, SmoothHeight.ResizeTime, Motion.Standard);
         }
 
         const double FigureRise = 6;
@@ -69,22 +98,20 @@ namespace Shutdown
         /// <summary>The picked day between the arrows; a change rolls there through every day in between.</summary>
         void ShowDate() => _days.Show(_date, Motion.On(DateRow));
 
-        // Resizing the window every frame stutters and makes Windows paint the new strip black for a moment: the
-        // window takes the taller of the old and new height at once, the rows slide inside it, and it fits the
-        // content again when the slide has ended (by then the strip it drops is empty).
+        // Windows paints the new strip of a growing window black for a moment, so the window takes a taller height at
+        // once and the rows slide inside it. A window that gets smaller uncovers nothing of its own: its bottom edge
+        // follows the slide (AskToShrink).
         void OnAreaMoving(SmoothHeight area, double previous, double room)
         {
             if (WindowState != WindowState.Normal) return;
+            var other = area == ModeArea ? NoticeArea : ModeArea;
             if (!_heldHeight)
             {
                 _heldHeight = true;
-                _modeRoom = area == ModeArea ? previous : ModeArea.ActualHeight;
-                _noticeRoom = area == NoticeArea ? previous : NoticeArea.ActualHeight;
-                _aroundAreas = ActualHeight - _modeRoom - _noticeRoom;
+                _aroundAreas = ActualHeight - previous - other.ActualHeight;
                 SizeToContent = SizeToContent.Manual;
             }
-            if (area == ModeArea) _modeRoom = room; else _noticeRoom = room;
-            Height = _aroundAreas + _modeRoom + _noticeRoom;
+            Height = _aroundAreas + room + other.Room;
         }
 
         // The card's bottom edge and everything below it follow the drawn bottom of the mode area.
@@ -92,13 +119,38 @@ namespace Shutdown
         {
             MainCard.Extend = offset;
             _belowShift.Y = offset;
+            AskToShrink();
         }
+
+        // Called while a frame is being built, where the window must not be resized: it follows right after, so the
+        // edge is never ahead of the content it would cut off.
+        void AskToShrink()
+        {
+            if (!_heldHeight || _shrinkAsked) return;
+            _shrinkAsked = true;
+            // As important as a click, not more: input keeps its turn while the window follows.
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                _shrinkAsked = false;
+                if (!_heldHeight || WindowState != WindowState.Normal) return;
+                double scale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+                double height = Math.Ceiling((_aroundAreas + ModeArea.Room + NoticeArea.Room) * scale - 0.01) / scale;
+                if (height < Height) Height = height;
+            }));
+        }
+
+        /// <summary>Keeps the window above the taskbar, for the height it has once everything has come to rest.</summary>
+        void KeepOnScreen() =>
+            _lift.Fit(_heldHeight ? _aroundAreas + ModeArea.Target + NoticeArea.Target : ActualHeight, !_heldHeight);
 
         void OnAreaSettled(object sender, EventArgs e)
         {
             if (!_heldHeight || ModeArea.IsMoving || NoticeArea.IsMoving) return;
             _heldHeight = false;
             SizeToContent = SizeToContent.Height;
+            // The height may already fit, and then nothing else tells the window that it has its room back.
+            UpdateLayout();
+            KeepOnScreen();
         }
     }
 }

@@ -170,17 +170,6 @@ namespace Shutdown
             left < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 100 &&
             top < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 100;
 
-        // The window grows when a status or message card appears; keep its bottom inside the work area.
-        void KeepOnScreen()
-        {
-            if (WindowState != WindowState.Normal || !IsLoaded) return;
-            var area = SystemParameters.WorkArea;
-            // WorkArea is the primary monitor; leave windows on other monitors alone (beside, above or below).
-            if (Left < area.Left || Left > area.Right || Top < area.Top || Top >= area.Bottom) return;
-            double overflow = Top + ActualHeight - area.Bottom;
-            if (overflow > 0) Top = Math.Max(area.Top, Top - overflow);
-        }
-
         public void BringToFront()
         {
             Show();
@@ -575,7 +564,7 @@ namespace Shutdown
             _settings.Mode = SelectedMode.ToString();
             _settings.Hours = DurHours.Value;
             _settings.Minutes = DurMinutes.Value;
-            if (WindowState == WindowState.Normal && IsLoaded) { _settings.Left = Left; _settings.Top = Top; }
+            if (WindowState == WindowState.Normal && IsLoaded) { _settings.Left = Left; _settings.Top = _lift.HomeTop; }
             bool ok = _store.Save(_settings);
             _pendingUnsaved = !ok && _pending?.AppTimed == false;
             return ok;

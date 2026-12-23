@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -71,7 +72,7 @@ namespace Shutdown.Tests
             {
                 if (DateTime.UtcNow > end) return false;
                 var frame = new DispatcherFrame();
-                var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(5), DispatcherPriority.Background,
+                var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(5), DispatcherPriority.Input,
                     (s, e) => frame.Continue = false, Dispatcher.CurrentDispatcher);
                 Dispatcher.PushFrame(frame);
                 timer.Stop();
@@ -229,6 +230,7 @@ namespace Shutdown.Tests
             }), "never at rest");
             PumpUntil(() => !w.PendingCard.HasAnimatedProperties, Record);
             Assert.True(Y() > rest + 40);
+            // Growing takes the new height at once.
             Assert.InRange(heights.Count, 1, 2);
 
             Click(w.AbortButton);
@@ -241,6 +243,134 @@ namespace Shutdown.Tests
             Assert.True(PumpUntil(() => Math.Abs(w.ActualHeight - height) < 0.6), $"window {w.ActualHeight}, was {height}");
             Assert.Equal(SizeToContent.Height, w.SizeToContent);
         });
+
+        [Fact]
+        public void The_window_edge_follows_the_start_button_when_the_timer_is_cancelled() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double Bottom() => w.StartButton.TranslatePoint(new Point(0, w.StartButton.ActualHeight), w).Y;
+            double rest = w.ActualHeight, margin = rest - Bottom();
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height), "never at rest");
+            w.UpdateLayout();
+            double tall = w.ActualHeight;
+            Assert.True(tall > rest + 40);
+
+            Click(w.AbortButton);
+            var heights = new List<double> { tall };
+            var margins = new List<double>();
+            w.SizeChanged += (o, e) =>
+            {
+                heights.Add(w.ActualHeight);
+                margins.Add(w.ActualHeight - Bottom());
+            };
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => !w.NoticeArea.IsMoving), "never at rest");
+            string all = string.Join(" ", heights);
+            Assert.True(heights.Count >= 8, $"only {heights.Count} heights: {all}");
+            for (int i = 1; i < heights.Count; i++) Assert.True(heights[i] <= heights[i - 1] + 0.01, all);
+            // Never ahead of the button: that would cut it off.
+            Assert.All(margins, m => Assert.True(m >= margin - 1, $"margin {m}, at rest {margin}"));
+            Assert.True(PumpUntil(() => Math.Abs(w.ActualHeight - rest) < 0.6), $"window {w.ActualHeight}, was {rest}");
+        });
+
+        [Fact]
+        public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.ShowError("ErrStart", "file not found", true);
+            double Y() => w.MessageCard.TranslatePoint(new Point(), w).Y;
+            bool AtRest() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height && !w.MessageCard.HasAnimatedProperties;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
+            double below = Y();
+
+            void Slides(bool show)
+            {
+                double from = Y(), last = from;
+                w.ShowNotice(w.PendingCard, show);
+                w.UpdateLayout();
+                Assert.Equal(from, Y(), 0);
+                int steps = 0;
+                Assert.True(PumpUntil(AtRest, () =>
+                {
+                    double y = Y();
+                    Assert.True(show ? y >= last - 0.01 : y <= last + 0.01, $"{last} -> {y}");
+                    if (y != last) steps++;
+                    last = y;
+                }), "never at rest");
+                Assert.True(steps >= 5, $"{steps} steps");
+            }
+
+            Slides(false);
+            Assert.True(Y() < below - 40);
+            Slides(true);
+            Assert.Equal(below, Y(), 1);
+        });
+
+        [Fact]
+        public void A_window_at_the_taskbar_glides_up_for_the_timer_card_and_back_afterwards() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        {
+            Click(w.StartButton);
+            var tops = new List<double>();
+            Assert.True(PumpUntil(() => w.Top < home - 40 && w.SizeToContent == SizeToContent.Height, () => tops.Add(w.Top)), $"top {w.Top}, was {home}");
+            Assert.True(tops.Distinct().Count() >= 5, "it jumped");
+            Assert.True(PumpUntil(() => Math.Abs(w.Top + w.ActualHeight - WindowLift.WorkArea().Bottom) < 1.5), $"bottom {w.Top + w.ActualHeight}");
+            Click(w.AbortButton);
+            Assert.True(PumpUntil(() => Math.Abs(w.Top - home) < 1), $"top {w.Top}, was {home}");
+        }));
+
+        [Fact]
+        public void A_window_moved_while_it_is_lifted_stays_where_it_was_put() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        {
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.Top < home - 40 && Math.Abs(w.Top + w.ActualHeight - WindowLift.WorkArea().Bottom) < 1.5 && w.SizeToContent == SizeToContent.Height));
+            double put = w.Top - 60;
+            w.Top = put;
+            Click(w.AbortButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => !w.NoticeArea.IsMoving));
+            int turns = 0;
+            PumpUntil(() => turns >= 30, () => turns++);
+            Assert.Equal(put, w.Top, 0);
+        }));
+
+        [Fact]
+        public void Starting_while_the_taller_mode_is_still_leaving_does_not_lift_the_window() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        {
+            // Room for the timer card in the shorter mode, not for the card and the taller mode together.
+            var area = WindowLift.WorkArea();
+            w.ModeAt.IsChecked = true;
+            Assert.True(PumpUntil(() => w.ModeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height));
+            double date = w.ActualHeight;
+            w.ModeCountdown.IsChecked = true;
+            Assert.True(PumpUntil(() => w.ModeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height));
+            bool dateTaller = date > w.ActualHeight;
+            (dateTaller ? w.ModeAt : w.ModeCountdown).IsChecked = true;
+            Assert.True(PumpUntil(() => w.ModeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height));
+            WindowLift.WorkArea = () => new Rect(area.X, area.Y, area.Width, area.Height + 1000);
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height));
+            double both = w.ActualHeight;
+            Click(w.AbortButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height));
+            double top = w.Top;
+            WindowLift.WorkArea = () => new Rect(area.X, area.Y, area.Width, top + both - 2 - area.Y);
+
+            (dateTaller ? w.ModeCountdown : w.ModeAt).IsChecked = true;
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height, () => Assert.Equal(top, w.Top, 0)));
+            Assert.Equal(top, w.Top, 0);
+        }));
+
+        // A shown window whose bottom touches the bottom of the work area.
+        void AtTheTaskbar(Action<MainWindow, double> test)
+        {
+            var w = Shown(true);
+            var before = WindowLift.WorkArea;
+            double home = w.Top, bottom = w.Top + w.ActualHeight;
+            WindowLift.WorkArea = () => new Rect(w.Left - 100, home - 1000, 2000, bottom - home + 1000);
+            try { test(w, home); }
+            finally { WindowLift.WorkArea = before; }
+        }
 
         [Fact]
         public void Two_cards_that_leave_together_both_fade() => Sta.Run(() =>
@@ -370,7 +500,9 @@ namespace Shutdown.Tests
             double min = 0, max = 0;
             w.DurMinutes.Step(1);
             var shift = Assert.IsType<TranslateTransform>(w.CountdownPanel.RenderTransform);
-            Assert.True(PumpUntil(() => !shift.HasAnimatedProperties, () => { min = Math.Min(min, shift.X); max = Math.Max(max, shift.X); }));
+            // Every step the animation takes, not only those a poll happens to see on a busy PC.
+            shift.Changed += (o, e) => { min = Math.Min(min, shift.X); max = Math.Max(max, shift.X); };
+            Assert.True(PumpUntil(() => !shift.HasAnimatedProperties));
             Assert.True(min < -1 && max > 1, $"{min} to {max}");
             Assert.Equal(0, shift.X);
             w.DurMinutes.Step(1);

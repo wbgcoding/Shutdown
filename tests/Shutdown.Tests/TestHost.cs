@@ -152,6 +152,7 @@ namespace Shutdown.Tests
     static class OffScreen
     {
         const double Far = -30000;
+        const int Hidden = -20000;
         const int WmWindowPosChanging = 0x0046;
         const uint SwpNoMove = 0x0002;
 
@@ -162,7 +163,7 @@ namespace Shutdown.Tests
             w.Top = Far;
             w.ShowInTaskbar = false;
             // Windows parks a minimised window without a taskbar button as a small bar at the bottom of the screen;
-            // every move is sent far off screen instead.
+            // every move that would show it is sent far off screen instead.
             w.SourceInitialized += (s, e) =>
                 HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).AddHook(KeepAway);
             w.Show();
@@ -173,7 +174,7 @@ namespace Shutdown.Tests
             if (msg == WmWindowPosChanging)
             {
                 var pos = Marshal.PtrToStructure<WindowPos>(lParam);
-                if ((pos.Flags & SwpNoMove) == 0)
+                if ((pos.Flags & SwpNoMove) == 0 && (pos.X > Hidden || pos.Y > Hidden))
                 {
                     pos.X = (int)Far;
                     pos.Y = (int)Far;

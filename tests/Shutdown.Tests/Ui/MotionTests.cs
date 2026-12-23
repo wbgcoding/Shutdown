@@ -468,7 +468,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_mode_switch_slides_the_card_edge_and_the_rows_below_without_resizing_each_frame() => Sta.Run(() =>
+        public void A_growing_mode_switch_slides_the_card_edge_and_the_rows_below_without_resizing_each_frame() => Sta.Run(() =>
         {
             var w = Shown(true);
             double before = w.ActualHeight;
