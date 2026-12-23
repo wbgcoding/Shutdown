@@ -66,13 +66,19 @@ namespace Shutdown.Tests
 
         static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
 
-        /// <summary>Shows a window far outside every monitor: a test run never puts anything on the screen.</summary>
-        static void ShowOffScreen(Window w)
+        static void ShowOffScreen(Window w) => OffScreen.Show(w);
+
+        /// <summary>
+        /// Records what the code under test sets <see cref="Window.ShowInTaskbar"/> to. The shown window starts without
+        /// a taskbar button, so "still in the taskbar" means: never switched off without being switched on again.
+        /// </summary>
+        static Func<bool> TaskbarKept(Window w)
         {
-            w.WindowStartupLocation = WindowStartupLocation.Manual;
-            w.Left = -30000;
-            w.Top = -30000;
-            w.Show();
+            var changes = new List<bool>();
+            System.ComponentModel.DependencyPropertyDescriptor
+                .FromProperty(Window.ShowInTaskbarProperty, typeof(Window))
+                .AddValueChanged(w, (s, e) => changes.Add(w.ShowInTaskbar));
+            return () => changes.Count == 0 || changes[changes.Count - 1];
         }
 
         sealed class FakeTray : ITrayIcon
@@ -1546,7 +1552,9 @@ namespace Shutdown.Tests
             var tray = new FakeTray();
             w.CreateTrayIcon = tray.Create;
             w.ShowActivated = false;
+            Assert.True(w.ShowInTaskbar);
             ShowOffScreen(w);
+            var taskbarKept = TaskbarKept(w);
             FlushDispatcher();
             Assert.Null(tray.Restore);
 
@@ -1569,7 +1577,7 @@ namespace Shutdown.Tests
             tray.Restore();
             Assert.Equal(WindowState.Normal, w.WindowState);
             Assert.True(w.IsVisible);
-            Assert.True(w.ShowInTaskbar);
+            Assert.True(taskbarKept());
             Assert.False(w.IsInTray);
             Assert.False(tray.Visible);
 
@@ -1647,6 +1655,7 @@ namespace Shutdown.Tests
                 w.CreateTrayIcon = tray.Create;
                 w.ShowActivated = false;
                 ShowOffScreen(w);
+                var taskbarKept = TaskbarKept(w);
                 w.ShowActivated = true;
                 Click(w.StartButton);
                 w.WindowState = WindowState.Minimized;
@@ -1658,7 +1667,7 @@ namespace Shutdown.Tests
                 Assert.Equal(WindowState.Normal, w.WindowState);
                 Assert.False(w.IsActive);
                 Assert.True(w.ShowActivated);
-                Assert.True(w.ShowInTaskbar);
+                Assert.True(taskbarKept());
                 Assert.False(w.IsInTray);
                 Assert.False(tray.Visible);
             }

@@ -51,15 +51,11 @@ namespace Shutdown.Tests
             var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
             var w = new MainWindow(store, new Settings(), new FakeRunner(), new FakeRunnerControl(), () => _now);
             _windows.Add(w);
-            w.WindowStartupLocation = WindowStartupLocation.Manual;
-            w.Left = -30000;
-            w.Top = -30000;
-            w.ShowInTaskbar = false;
             w.ShowActivated = false;
             Motion.Animations = false;
             bool rendered = false;
             w.ContentRendered += (s, e) => rendered = true;
-            w.Show();
+            OffScreen.Show(w);
             w.UpdateLayout();
             // A user can click only once the first frame is on screen; changes before it never slide.
             Assert.True(PumpUntil(() => rendered, TimeSpan.FromSeconds(5)), "the window never drew its first frame");
@@ -121,10 +117,6 @@ namespace Shutdown.Tests
             var w = new MainWindow(store, new Settings { Mode = "At", Action = "Hibernate" }, new FakeRunner(),
                 new FakeRunnerControl(), () => _now);
             _windows.Add(w);
-            w.WindowStartupLocation = WindowStartupLocation.Manual;
-            w.Left = -30000;
-            w.Top = -30000;
-            w.ShowInTaskbar = false;
             w.ShowActivated = false;
             int moves = 0;
             var heights = new List<double>();
@@ -136,7 +128,7 @@ namespace Shutdown.Tests
             CompositionTarget.Rendering += frame;
             try
             {
-                w.Show();
+                OffScreen.Show(w);
                 PumpUntil(() => false, TimeSpan.FromMilliseconds(700));
             }
             finally { CompositionTarget.Rendering -= frame; }

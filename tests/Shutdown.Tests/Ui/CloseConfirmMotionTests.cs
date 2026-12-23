@@ -65,15 +65,11 @@ namespace Shutdown.Tests
             var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
             var w = new MainWindow(store, new Settings(), new FakeRunner(), new FakeRunnerControl(), () => _now);
             _windows.Add(w);
-            w.WindowStartupLocation = WindowStartupLocation.Manual;
-            w.Left = -30000;
-            w.Top = -30000;
-            w.ShowInTaskbar = false;
             w.ShowActivated = false;
             Motion.Animations = false;
             bool rendered = false;
             w.ContentRendered += (s, e) => rendered = true;
-            w.Show();
+            OffScreen.Show(w);
             w.UpdateLayout();
             Assert.True(PumpUntil(() => rendered, TimeSpan.FromSeconds(5)), "the window never drew its first frame");
             Click(w.StartButton);

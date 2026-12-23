@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
@@ -125,6 +127,50 @@ namespace Shutdown.Tests
             MainWindow.HibernateAllowed = () => true;
             MainWindow.SleepAllowed = () => true;
             Log.Dir = Path.Combine(Path.GetTempPath(), "ShutdownTestLog");
+        }
+    }
+
+    /// <summary>The one way a test shows a window: nothing a test run does appears on the screen or the taskbar.</summary>
+    static class OffScreen
+    {
+        const double Far = -30000;
+        const int WmWindowPosChanging = 0x0046;
+        const uint SwpNoMove = 0x0002;
+
+        public static void Show(Window w)
+        {
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = Far;
+            w.Top = Far;
+            w.ShowInTaskbar = false;
+            // Windows parks a minimised window without a taskbar button as a small bar at the bottom of the screen;
+            // every move is sent far off screen instead.
+            w.SourceInitialized += (s, e) =>
+                HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).AddHook(KeepAway);
+            w.Show();
+        }
+
+        static IntPtr KeepAway(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WmWindowPosChanging)
+            {
+                var pos = Marshal.PtrToStructure<WindowPos>(lParam);
+                if ((pos.Flags & SwpNoMove) == 0)
+                {
+                    pos.X = (int)Far;
+                    pos.Y = (int)Far;
+                    Marshal.StructureToPtr(pos, lParam, false);
+                }
+            }
+            return IntPtr.Zero;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct WindowPos
+        {
+            public IntPtr Hwnd, InsertAfter;
+            public int X, Y, Width, Height;
+            public uint Flags;
         }
     }
 
