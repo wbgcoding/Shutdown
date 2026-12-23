@@ -195,6 +195,9 @@
     <!-- Everything below the card slides along with its bottom edge (a transform set in code). -->
     <StackPanel x:Name="BelowCard">
 
+    <!-- The cards that come and go: what lies below slides to its new place instead of jumping. -->
+    <ui:SmoothHeight x:Name="NoticeArea" ClipOverhang="12,4,12,0">
+    <StackPanel>
     <!-- Pending -->
     <Border x:Name="PendingCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}"
             BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8"
@@ -228,7 +231,7 @@
                   AutomationProperties.HelpText="{Binding [TipExtend60], Source={x:Static core:Loc.I}}"
                   AutomationProperties.Name="{Binding [Postpone60], Source={x:Static core:Loc.I}}"/>
           <Button x:Name="AbortButton" Style="{StaticResource GhostButton}" Click="OnAbort"
-                  HorizontalAlignment="Right" AutomationProperties.AutomationId="Abort"
+                  HorizontalAlignment="Right" ui:Effects.PressDepth="2" AutomationProperties.AutomationId="Abort"
                   AutomationProperties.Name="{Binding [Abort], Source={x:Static core:Loc.I}}">
             <StackPanel Orientation="Horizontal">
               <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE711;" FontSize="14" Margin="0,3,8,0"/>
@@ -253,8 +256,13 @@
                   AutomationProperties.AutomationId="RetryAbort"
                   Content="{Binding [Retry], Source={x:Static core:Loc.I}}"/>
           <Button x:Name="CopyButton" Style="{StaticResource ChipButton}" Click="OnCopyMessage"
-                  AutomationProperties.AutomationId="CopyMessage"
-                  Content="{Binding [Copy], Source={x:Static core:Loc.I}}"/>
+                  AutomationProperties.AutomationId="CopyMessage" AutomationProperties.LiveSetting="Polite"
+                  AutomationProperties.Name="{Binding [Copy], Source={x:Static core:Loc.I}}">
+            <Grid>
+              <TextBlock x:Name="CopyLabel" Text="{Binding [Copy], Source={x:Static core:Loc.I}}"/>
+              <ui:IconGlyph x:Name="CopyCheck" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12" Opacity="0"/>
+            </Grid>
+          </Button>
           <Button x:Name="OpenLogButton" Style="{StaticResource ChipButton}" Click="OnOpenLog"
                   AutomationProperties.AutomationId="OpenLog"
                   Content="{Binding [OpenLog], Source={x:Static core:Loc.I}}"/>
@@ -265,9 +273,12 @@
       </StackPanel>
     </Border>
 
+    </StackPanel>
+    </ui:SmoothHeight>
+
     <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Click="OnStart" MinHeight="36"
             IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter">
-      <StackPanel Orientation="Horizontal">
+      <StackPanel x:Name="StartLabel" Orientation="Horizontal">
         <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" Text="&#xE7E8;"/>
         <TextBlock x:Name="StartText" TextWrapping="Wrap"/>
       </StackPanel>
@@ -294,7 +305,7 @@
         <!-- X (or Esc) goes back to the window, like closing a dialog. -->
         <DockPanel Margin="0,0,0,10">
           <Button x:Name="CloseBackButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="OnCloseBack"
-                  IsCancel="True" Width="32" Height="32" MinHeight="0" Padding="0" Margin="0,0,-8,0" VerticalAlignment="Top"
+                  IsCancel="True" ui:Effects.PressDepth="2" Width="32" Height="32" MinHeight="0" Padding="0" Margin="0,0,-8,0" VerticalAlignment="Top"
                   AutomationProperties.AutomationId="CloseBack"
                   AutomationProperties.Name="{Binding [CloseBack], Source={x:Static core:Loc.I}}">
             <ui:IconGlyph Style="{StaticResource Icon}" Text="&#xE8BB;" FontSize="10" Weight="0"/>

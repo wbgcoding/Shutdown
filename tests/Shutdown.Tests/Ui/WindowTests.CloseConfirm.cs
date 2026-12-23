@@ -427,13 +427,13 @@ namespace Shutdown.Tests
                 Ui.Motion.Animations = true;
                 Ui.Motion.SystemAllows = () => true;
                 w.CloseTimerToggle.IsChecked = false;
-                var shift = Assert.IsType<System.Windows.Media.TranslateTransform>(knob.RenderTransform);
+                var shift = Assert.IsType<System.Windows.Media.TransformGroup>(knob.RenderTransform).Children[1];
                 Assert.True(shift.HasAnimatedProperties, "the knob should slide");
 
                 Ui.Motion.SystemAllows = () => false;
                 w.CloseTimerToggle.IsChecked = true;
-                Assert.False(((System.Windows.Media.TranslateTransform)knob.RenderTransform).HasAnimatedProperties);
-                Assert.Equal(0, ((System.Windows.Media.TranslateTransform)knob.RenderTransform).X);
+                Assert.False(shift.HasAnimatedProperties);
+                Assert.Equal(0, ((System.Windows.Media.TranslateTransform)shift).X);
             }
             finally
             {

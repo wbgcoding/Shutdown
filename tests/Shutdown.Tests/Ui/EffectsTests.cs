@@ -1,0 +1,396 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Shutdown.Core;
+using Shutdown.Ui;
+using Xunit;
+
+namespace Shutdown.Tests
+{
+    /// <summary>
+    /// The shared small movements: each one is caught on its way, ends at rest without a clock, carries on when it is
+    /// interrupted, and is a jump with reduced motion.
+    /// </summary>
+    [Collection("window")]
+    [Trait("Layer", "Ui")]
+    public class EffectsTests : IDisposable
+    {
+        readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownEffectsTests-" + Guid.NewGuid().ToString("N"));
+        readonly DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        readonly List<MainWindow> _windows = new List<MainWindow>();
+        readonly bool _animations = Motion.Animations;
+        readonly Func<bool> _systemAllows = Motion.SystemAllows;
+        readonly TimeSpan _copiedTime = MainWindow.CopiedTime;
+        TimeSpan _later;
+
+        public EffectsTests() { Directory.CreateDirectory(_dir); }
+
+        public void Dispose()
+        {
+            Sta.Run(() =>
+            {
+                foreach (var w in _windows) w.CloseWithoutAsking();
+                Motion.Animations = _animations;
+                Motion.SystemAllows = _systemAllows;
+                MainWindow.CopiedTime = _copiedTime;
+                TestEnvironment.RestoreWindowSeams();
+            });
+            try { Directory.Delete(_dir, true); } catch { }
+        }
+
+        MainWindow Shown(bool animate)
+        {
+            Loc.I.Apply("en");
+            MainWindow.Uptime = () => _now.ToUniversalTime() - Boot + _later;
+            MainWindow.BootMarker = () => "boot:7";
+            var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
+            var w = new MainWindow(store, new Settings(), new FakeRunner(), new FakeRunnerControl(), () => _now + _later);
+            _windows.Add(w);
+            w.ShowActivated = false;
+            Motion.Animations = false;
+            bool rendered = false;
+            w.ContentRendered += (s, e) => rendered = true;
+            OffScreen.Show(w);
+            w.UpdateLayout();
+            Assert.True(PumpUntil(() => rendered), "the window never drew its first frame");
+            Motion.Animations = true;
+            Motion.SystemAllows = () => animate;
+            return w;
+        }
+
+        static bool PumpUntil(Func<bool> done, Action eachFrame = null)
+        {
+            var end = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+            while (!done())
+            {
+                if (DateTime.UtcNow > end) return false;
+                var frame = new DispatcherFrame();
+                var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(5), DispatcherPriority.Background,
+                    (s, e) => frame.Continue = false, Dispatcher.CurrentDispatcher);
+                Dispatcher.PushFrame(frame);
+                timer.Stop();
+                eachFrame?.Invoke();
+            }
+            return true;
+        }
+
+        static void Click(ButtonBase b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
+
+        /// <summary>Waits for a value strictly between two others, a frame in the middle of the movement.</summary>
+        static void SeenBetween(Func<double> value, double a, double b, string what) =>
+            Assert.True(PumpUntil(() => value() > Math.Min(a, b) + 0.001 && value() < Math.Max(a, b) - 0.001), what + " never seen on its way");
+
+        // ---- press ----
+
+        static ScaleTransform Dip(Control c) => Effects.Face(c).RenderTransform as ScaleTransform;
+
+        [Theory]
+        [InlineData(400, 2, 0.99)]
+        [InlineData(100, 2, 0.96)]
+        [InlineData(20, 2, Effects.SmallestDip)]
+        [InlineData(100, 0, 1)]
+        [InlineData(0, 2, 1)]
+        public void A_wide_button_dips_no_further_than_a_narrow_one(double width, double depth, double expected) =>
+            Assert.Equal(expected, Effects.DipScale(width, depth), 6);
+
+        [Fact]
+        public void A_pressed_button_dips_and_comes_back_from_where_it_is() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            foreach (Control c in new Control[] { w.StartButton, w.ActRestart, w.ModeAt, (Control)w.Chips.Children[0] })
+            {
+                double deep = Effects.DipScale(c.ActualWidth, 2);
+                Assert.True(deep < 1);
+                Effects.SetPressed(c, true);
+                Assert.True(PumpUntil(() => Dip(c).ScaleX < 1), c.Name + " never went down");
+                Assert.True(Dip(c).ScaleX >= deep - 1e-9);
+                double before = Dip(c).ScaleX;
+                Effects.SetPressed(c, false);
+                Assert.Equal(before, Dip(c).ScaleX, 2);
+                Assert.True(PumpUntil(() => !Dip(c).HasAnimatedProperties), c.Name + " never came to rest");
+                Assert.Equal(1, Dip(c).ScaleX);
+                Assert.Equal(1, Dip(c).ScaleY);
+            }
+        });
+
+        [Fact]
+        public void The_styles_pass_a_press_on_and_arrows_stay_still() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            // IsPressed has no public setter; the trigger in the style is what connects it.
+            foreach (var key in new object[] { typeof(Button), "ChipToggle", "Segment" })
+            {
+                var style = (Style)w.FindResource(key);
+                var trigger = Assert.IsType<Trigger>(Assert.Single(style.Triggers));
+                Assert.Same(ButtonBase.IsPressedProperty, trigger.Property);
+                Assert.Same(Effects.PressedProperty, ((Setter)Assert.Single(trigger.Setters)).Property);
+            }
+            Assert.Equal(0, Effects.GetPressDepth(w.NextDay));
+            Assert.Equal(0, Effects.GetPressDepth(w.DurHours.UpButton));
+            Assert.Equal(2, Effects.GetPressDepth(w.AbortButton));
+            Assert.Equal(2, Effects.GetPressDepth(w.CloseBackButton));
+        });
+
+        [Fact]
+        public void With_reduced_motion_nothing_moves() => Sta.Run(() =>
+        {
+            var w = Shown(false);
+            Effects.SetPressed(w.StartButton, true);
+            Assert.Equal(1, Dip(w.StartButton)?.ScaleX ?? 1);
+            Click(w.StartButton);
+            Assert.False(w.PendingCard.HasAnimatedProperties);
+            Assert.False(w.NoticeArea.IsMoving);
+            Assert.False(w.StartLabel.HasAnimatedProperties);
+            Click(w.Extend15Button);
+            Assert.False(w.PendingClock.HasAnimatedProperties);
+            Click(w.AbortButton);
+            Assert.False(w.NoticeArea.IsFadingOut);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Effects.Shake(w.CountdownPanel);
+            Assert.False(w.CountdownPanel.RenderTransform.HasAnimatedProperties);
+        });
+
+        // ---- cards ----
+
+        [Fact]
+        public void The_start_button_slides_out_of_the_way_of_the_timer_card_and_back() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double Y() => w.StartButton.TranslatePoint(new Point(), w).Y;
+            double rest = Y(), height = w.ActualHeight;
+            var heights = new List<double>();
+            void Record() { if (heights.Count == 0 || heights[heights.Count - 1] != w.ActualHeight) heights.Add(w.ActualHeight); }
+
+            Click(w.StartButton);
+            w.UpdateLayout();
+            Assert.Equal(rest, Y(), 0);
+            double last = Y();
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving, () =>
+            {
+                Assert.True(Y() >= last - 0.01, $"{last} -> {Y()}");
+                last = Y();
+                Record();
+            }), "never at rest");
+            PumpUntil(() => !w.PendingCard.HasAnimatedProperties, Record);
+            Assert.True(Y() > rest + 40);
+            Assert.InRange(heights.Count, 1, 2);
+
+            Click(w.AbortButton);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.True(w.NoticeArea.IsFadingOut, "the card leaves a picture that fades");
+            SeenBetween(Y, rest, last, "start button on its way back");
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving && !w.NoticeArea.IsFadingOut), "never at rest");
+            w.UpdateLayout();
+            Assert.Equal(rest, Y(), 1);
+            Assert.True(PumpUntil(() => Math.Abs(w.ActualHeight - height) < 0.6), $"window {w.ActualHeight}, was {height}");
+            Assert.Equal(SizeToContent.Height, w.SizeToContent);
+        });
+
+        [Fact]
+        public void A_schedule_cancelled_at_once_ends_where_it_began() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double height = w.ActualHeight, rest = w.StartButton.TranslatePoint(new Point(), w).Y;
+            for (int i = 0; i < 3; i++)
+            {
+                Click(w.StartButton);
+                int frames = 0;
+                PumpUntil(() => frames >= 6, () => frames++);
+                Click(w.AbortButton);
+                PumpUntil(() => frames >= 9, () => frames++);
+            }
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving && !w.NoticeArea.IsFadingOut && Math.Abs(w.ActualHeight - height) < 0.6));
+            Assert.Equal(rest, w.StartButton.TranslatePoint(new Point(), w).Y, 1);
+        });
+
+        [Fact]
+        public void A_card_and_a_mode_switch_at_the_same_time_leave_the_window_at_its_height() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.ModeAt.IsChecked = true;
+            Assert.True(PumpUntil(() => w.ModeArea.IsMoving && w.NoticeArea.IsMoving), "both areas should move");
+            Assert.True(PumpUntil(() => !w.ModeArea.IsMoving && !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height), "never at rest");
+            w.UpdateLayout();
+            double animated = w.ActualHeight;
+            Motion.Animations = false;
+            w.InvalidateMeasure();
+            w.UpdateLayout();
+            Assert.Equal(w.ActualHeight, animated, 1);
+            var content = (FrameworkElement)w.Content;
+            Assert.Equal(content.DesiredSize.Height, content.ActualHeight, 0);
+        });
+
+        // ---- figures and labels ----
+
+        [Fact]
+        public void A_postponed_timer_brings_its_new_time_in_and_a_passing_second_does_not() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            Assert.False(w.PendingClock.HasAnimatedProperties);
+            _later = TimeSpan.FromSeconds(1);
+            w.OnTick();
+            Assert.False(w.PendingClock.HasAnimatedProperties);
+
+            Click(w.Extend15Button);
+            var shift = (TranslateTransform)w.PendingClock.RenderTransform;
+            Assert.Equal(6, shift.Y);
+            SeenBetween(() => shift.Y, 6, 0, "clock");
+            Assert.True(PumpUntil(() => !w.PendingClock.HasAnimatedProperties && !shift.HasAnimatedProperties));
+            Assert.Equal(1, w.PendingClock.Opacity);
+            Assert.Equal(0, shift.Y);
+        });
+
+        [Fact]
+        public void The_last_minute_blends_into_its_colour_and_follows_the_theme_again() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            w.DurHours.Value = 0;
+            w.DurMinutes.Value = 10;
+            Click(w.StartButton);
+            Assert.Same(w.FindResource("Text"), w.PendingClock.Foreground);
+            _later = TimeSpan.FromMinutes(9.5);
+            w.OnTick();
+            Assert.NotSame(w.FindResource("Urgent"), w.PendingClock.Foreground);
+            Assert.True(PumpUntil(() => w.PendingClock.Foreground == w.FindResource("Urgent")), "never reached the theme's colour");
+        });
+
+        [Fact]
+        public void Another_action_fades_the_start_label_over() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            w.ActRestart.IsChecked = true;
+            Assert.Equal(Loc.I["StartRestart"], w.StartText.Text);
+            SeenBetween(() => w.StartLabel.Opacity, 0, 1, "label");
+            Assert.True(PumpUntil(() => !w.StartLabel.HasAnimatedProperties));
+            Assert.Equal(1, w.StartLabel.Opacity);
+        });
+
+        [Fact]
+        public void A_refused_duration_shakes_the_fields_once() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            w.DurHours.Value = 999;
+            w.DurMinutes.Value = 59;
+            double min = 0, max = 0;
+            w.DurMinutes.Step(1);
+            var shift = Assert.IsType<TranslateTransform>(w.CountdownPanel.RenderTransform);
+            Assert.True(PumpUntil(() => !shift.HasAnimatedProperties, () => { min = Math.Min(min, shift.X); max = Math.Max(max, shift.X); }));
+            Assert.True(min < -1 && max > 1, $"{min} to {max}");
+            Assert.Equal(0, shift.X);
+            w.DurMinutes.Step(1);
+            Assert.False(shift.HasAnimatedProperties);
+        });
+
+        // ---- check mark, switch, menu, copy ----
+
+        [Fact]
+        public void A_check_mark_pops_in() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.Close();
+            Assert.True(PumpUntil(() => !w.CloseConfirm.HasAnimatedProperties));
+            w.CloseDontAsk.IsChecked = true;
+            var mark = (UIElement)w.CloseDontAsk.Template.FindName("Check", w.CloseDontAsk);
+            Assert.Equal(Visibility.Visible, mark.Visibility);
+            SeenBetween(() => mark.Opacity, 0, 1, "check mark");
+            Assert.True(PumpUntil(() => !mark.HasAnimatedProperties));
+            Assert.Equal(1, mark.Opacity);
+            Assert.Equal(1, ((ScaleTransform)mark.RenderTransform).ScaleX);
+        });
+
+        [Fact]
+        public void The_switch_stretches_on_its_way_and_turns_back_from_where_it_is() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.Close();
+            Assert.True(PumpUntil(() => !w.CloseConfirm.HasAnimatedProperties));
+            var knob = (FrameworkElement)w.CloseTimerToggle.Template.FindName("Knob", w.CloseTimerToggle);
+            double Left() => knob.TranslatePoint(new Point(knob.ActualWidth / 2, 0), w.CloseTimerToggle).X;
+            double on = Left();
+
+            w.CloseTimerToggle.IsChecked = false;
+            w.UpdateLayout();
+            Assert.Equal(on, Left(), 0);
+            var group = (TransformGroup)knob.RenderTransform;
+            var stretch = (ScaleTransform)group.Children[0];
+            double widest = 1;
+            Assert.True(PumpUntil(() => Left() < on - 5 && widest > 1.05, () => widest = Math.Max(widest, stretch.ScaleX)), "no stretch seen");
+
+            double before = Left();
+            w.CloseTimerToggle.IsChecked = true;
+            w.UpdateLayout();
+            Assert.InRange(Left(), before - 1, before + 6);
+            Assert.True(PumpUntil(() => !stretch.HasAnimatedProperties && !group.Children[1].HasAnimatedProperties));
+            Assert.Equal(on, Left(), 1);
+            Assert.Equal(1, stretch.ScaleX);
+        });
+
+        [Fact]
+        public void A_menu_grows_from_the_point_nearest_to_the_pointer()
+        {
+            var size = new Size(200, 100);
+            Assert.Equal(new Point(0, 0), Effects.Origin(new Point(-5, -5), size));
+            Assert.Equal(new Point(1, 1), Effects.Origin(new Point(400, 300), size));
+            Assert.Equal(new Point(0.5, 0), Effects.Origin(new Point(100, -9), size));
+            Assert.Equal(new Point(0, 0), Effects.Origin(new Point(5, 5), new Size()));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void An_opening_menu_grows_unless_motion_is_reduced(bool animate) => Sta.Run(() =>
+        {
+            var w = Shown(animate);
+            var menu = new ContextMenu { PlacementTarget = w.StartButton, Placement = PlacementMode.Absolute, HorizontalOffset = -30000, VerticalOffset = -30000 };
+            menu.Items.Add(new MenuItem { Header = "One" });
+            // The built-in effect would run on top of ours.
+            Assert.Equal(PopupAnimation.None, w.FindResource(SystemParameters.MenuPopupAnimationKey));
+            menu.IsOpen = true;
+            try
+            {
+                Assert.True(PumpUntil(() => VisualTreeHelper.GetChildrenCount(menu) > 0 && menu.IsVisible));
+                var face = (FrameworkElement)VisualTreeHelper.GetChild(menu, 0);
+                if (!animate)
+                {
+                    Assert.False(face.HasAnimatedProperties);
+                    return;
+                }
+                Assert.IsType<ScaleTransform>(face.RenderTransform);
+                Assert.True(PumpUntil(() => !face.HasAnimatedProperties));
+                Assert.Equal(1, face.Opacity);
+                Assert.Equal(1, ((ScaleTransform)face.RenderTransform).ScaleX);
+            }
+            finally { menu.IsOpen = false; }
+        });
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void The_copy_button_shows_a_check_for_a_moment(bool animate) => Sta.Run(() =>
+        {
+            MainWindow.CopiedTime = TimeSpan.FromMilliseconds(400);
+            var w = Shown(animate);
+            w.ShowError("ErrStart", "detail", false);
+            w.UpdateLayout();
+            double width = w.CopyButton.ActualWidth;
+            w.ShowCopied();
+            Assert.True(w.ShowsCopied);
+            Assert.Equal(Loc.I["Copied"], System.Windows.Automation.AutomationProperties.GetName(w.CopyButton));
+            Assert.True(PumpUntil(() => w.CopyCheck.Opacity == 1 && w.CopyLabel.Opacity == 0), "check never shown");
+            w.UpdateLayout();
+            Assert.Equal(width, w.CopyButton.ActualWidth);
+            Assert.True(PumpUntil(() => !w.ShowsCopied && w.CopyCheck.Opacity == 0 && w.CopyLabel.Opacity == 1), "label never came back");
+            Assert.Equal(Loc.I["Copy"], System.Windows.Automation.AutomationProperties.GetName(w.CopyButton));
+        });
+    }
+}

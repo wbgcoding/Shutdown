@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>Wiersz polecenia zawiera nieprawidłowe argumenty.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Coś poszło nie tak. Szczegóły są w dzienniku.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiuj</value></data>
+  <data name="Copied" xml:space="preserve"><value>Skopiowano</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Otwórz folder dzienników</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Odrzuć</value></data>
   <data name="Retry" xml:space="preserve"><value>Spróbuj ponownie</value></data>

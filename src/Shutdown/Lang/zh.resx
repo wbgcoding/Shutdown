@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>命令行包含无效参数。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>出了点问题。详细信息在日志中。</value></data>
   <data name="Copy" xml:space="preserve"><value>复制</value></data>
+  <data name="Copied" xml:space="preserve"><value>已复制</value></data>
   <data name="OpenLog" xml:space="preserve"><value>打开日志文件夹</value></data>
   <data name="Dismiss" xml:space="preserve"><value>忽略</value></data>
   <data name="Retry" xml:space="preserve"><value>重试</value></data>

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace Shutdown.Ui
@@ -24,11 +25,9 @@ namespace Shutdown.Ui
             "Offset", typeof(double), typeof(SmoothHeight),
             new PropertyMetadata(0.0, (d, e) => ((SmoothHeight)d).OnOffset()));
 
-        // Sets off at once and slows down softly at the end; long enough to follow, short enough not to wait for.
-        internal static readonly Duration ResizeTime = new Duration(TimeSpan.FromMilliseconds(380));
-        internal static readonly Duration FadeTime = new Duration(TimeSpan.FromMilliseconds(320));
+        internal static readonly Duration ResizeTime = new Duration(Motion.AreaTime);
+        internal static readonly Duration FadeTime = new Duration(Motion.ContentTime);
         static readonly IEasingFunction Ease = Motion.Standard;
-        const double RiseDistance = 8;
 
         /// <summary>
         /// A move starts: the laid-out height before, the height drawn right now and the new height. The window
@@ -45,7 +44,9 @@ namespace Shutdown.Ui
         double _height = double.NaN;
         int _move;
         readonly RectangleGeometry _clip = new RectangleGeometry();
-        readonly TranslateTransform _rise = new TranslateTransform();
+        readonly Ghost _ghost = new Ghost();
+
+        public SmoothHeight() => AddVisualChild(_ghost);
 
         /// <summary>
         /// How far past its own edges the content may draw while the height moves: the padding of the card around it,
@@ -61,14 +62,72 @@ namespace Shutdown.Ui
         /// <summary>The content rises a few units and fades in, for a switch to different content.</summary>
         public void FadeIn()
         {
-            if (Child == null || !Motion.On(this)) return;
-            Child.RenderTransform = _rise;
-            Child.BeginAnimation(OpacityProperty, Motion.Move(0, 1, FadeTime, Ease));
-            _rise.BeginAnimation(TranslateTransform.YProperty, Motion.Move(RiseDistance, 0, FadeTime, Ease));
+            if (Child != null && Motion.On(this)) Effects.Arrive(Child, Motion.Rise, FadeTime);
         }
+
+        /// <summary>
+        /// Call it right before a part of the content is collapsed: a picture of the part fades out in its place while
+        /// the area closes up. The part itself is gone at once.
+        /// </summary>
+        public void FadeOut(FrameworkElement part)
+        {
+            if (!Motion.On(this) || !part.IsVisible || part.ActualWidth <= 0 || part.ActualHeight <= 0) return;
+            _ghost.Show(part, new Rect(part.TranslatePoint(new Point(), this), part.RenderSize));
+            Effects.Run(_ghost, OpacityProperty, 1, 0, Motion.LeaveTime, Motion.Exit, _ghost.Clear);
+        }
+
+        internal bool IsFadingOut => _ghost.IsShown;
+
+        /// <summary>The picture of a part that has left. It is no control: nothing to click and nothing to read out.</summary>
+        sealed class Ghost : FrameworkElement
+        {
+            ImageSource _picture;
+            Rect _place;
+
+            public Ghost() { IsHitTestVisible = false; }
+
+            public bool IsShown => _picture != null;
+
+            public void Show(FrameworkElement part, Rect place)
+            {
+                var dpi = VisualTreeHelper.GetDpi(part);
+                var size = part.RenderSize;
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                    dc.DrawRectangle(new VisualBrush(part)
+                    {
+                        ViewboxUnits = BrushMappingMode.Absolute,
+                        Viewbox = new Rect(size)
+                    }, null, new Rect(size));
+                var picture = new RenderTargetBitmap((int)Math.Ceiling(size.Width * dpi.DpiScaleX),
+                    (int)Math.Ceiling(size.Height * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+                picture.Render(visual);
+                picture.Freeze();
+                _picture = picture;
+                _place = new Rect(place.TopLeft, new Size(picture.Width, picture.Height));
+                InvalidateVisual();
+            }
+
+            public void Clear()
+            {
+                _picture = null;
+                InvalidateVisual();
+            }
+
+            protected override void OnRender(DrawingContext dc)
+            {
+                if (_picture != null) dc.DrawImage(_picture, _place);
+            }
+        }
+
+        // The picture lies under the content, so something new in the same place covers it.
+        protected override int VisualChildrenCount => base.VisualChildrenCount + 1;
+
+        protected override Visual GetVisualChild(int index) => index == 0 ? _ghost : base.GetVisualChild(index - 1);
 
         protected override Size MeasureOverride(Size constraint)
         {
+            _ghost.Measure(constraint);
             if (Child == null) return new Size();
             Child.Measure(new Size(constraint.Width, double.PositiveInfinity));
             var desired = Child.DesiredSize;
@@ -128,6 +187,7 @@ namespace Shutdown.Ui
 
         protected override Size ArrangeOverride(Size arrangeSize)
         {
+            _ghost.Arrange(new Rect(arrangeSize));
             Child?.Arrange(new Rect(0, 0, arrangeSize.Width, Math.Max(arrangeSize.Height, Child.DesiredSize.Height)));
             if (IsMoving) UpdateClip(arrangeSize.Width);
             return arrangeSize;

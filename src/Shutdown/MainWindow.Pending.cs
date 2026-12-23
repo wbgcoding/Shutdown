@@ -22,6 +22,9 @@ namespace Shutdown
         /// </summary>
         internal string TrayText { get; private set; } = Loc.ProductName;
 
+        // The end time on the card, to tell a changed schedule from a second that went by.
+        TimeSpan? _shownDue;
+
         void UpdatePending(DateTime now)
         {
             var pending = _pending;
@@ -36,7 +39,8 @@ namespace Shutdown
                 // Move focus before the card collapses so Tab can continue from Start.
                 if (PendingCard.IsKeyboardFocusWithin && !StartButton.Focus())
                     ActionButton(SelectedAction).Focus();
-                PendingCard.Visibility = Visibility.Collapsed;
+                ShowNotice(PendingCard, false);
+                _shownDue = null;
                 // Nothing left to keep or cancel: the question is moot.
                 HideCloseConfirm();
                 return;
@@ -52,9 +56,9 @@ namespace Shutdown
                 _ => ("TitlePendingShutdown", "PendingShutdown")
             };
             TrayText = L.F(titleKey, clock);
-            bool appears = PendingCard.Visibility != Visibility.Visible;
-            PendingCard.Visibility = Visibility.Visible;
-            if (appears) FadeInPendingCard();
+            ShowNotice(PendingCard, true);
+            if (_shownDue is TimeSpan due && due != pending.Due) ShowJump(PendingClock, pending.Due > due);
+            _shownDue = pending.Due;
             PendingTitle.Text = L[pendingKey];
             PendingWhen.Text = L.F("SummaryAt", L.RelativeDateText(pending.Target, now), L.TimeText(pending.Target));
             PendingClock.Text = clock;

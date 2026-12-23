@@ -35,12 +35,46 @@ namespace Shutdown.Ui
         /// <summary>The Windows setting "Show animations in Windows"; off means reduced motion.</summary>
         internal static Func<bool> SystemAllows = () => SystemParameters.ClientAreaAnimation;
 
+        /// <summary>Whether anything animates at all.</summary>
+        internal static bool Allowed => Animations && SystemAllows();
+
+        // How long things take. Feedback under the pointer is quickest, what leaves is quicker than what arrives,
+        // and only the slide of the whole lower half of the window takes longer than a third of a second.
+
+        /// <summary>A pressed face goes down.</summary>
+        internal static readonly TimeSpan PressTime = TimeSpan.FromMilliseconds(80);
+        /// <summary>A released face comes back up.</summary>
+        internal static readonly TimeSpan ReleaseTime = TimeSpan.FromMilliseconds(160);
+        /// <summary>Something that goes away fades out.</summary>
+        internal static readonly TimeSpan LeaveTime = TimeSpan.FromMilliseconds(140);
+        /// <summary>A menu grows out of the pointer.</summary>
+        internal static readonly TimeSpan MenuTime = TimeSpan.FromMilliseconds(150);
+        /// <summary>One digit of a number field rolls.</summary>
+        internal static readonly TimeSpan DigitTime = TimeSpan.FromMilliseconds(190);
+        /// <summary>A small part changes: switch knob, check mark, label, figure.</summary>
+        internal static readonly TimeSpan SmallTime = TimeSpan.FromMilliseconds(200);
+        /// <summary>A dialog comes up.</summary>
+        internal static readonly TimeSpan DialogTime = TimeSpan.FromMilliseconds(220);
+        /// <summary>The accent slides to another choice.</summary>
+        internal static readonly TimeSpan SlideTime = TimeSpan.FromMilliseconds(240);
+        /// <summary>A refused input shakes.</summary>
+        internal static readonly TimeSpan ShakeTime = TimeSpan.FromMilliseconds(280);
+        /// <summary>A colour blends into another.</summary>
+        internal static readonly TimeSpan ColourTime = TimeSpan.FromMilliseconds(300);
+        /// <summary>New content fades in; one day rolls by.</summary>
+        internal static readonly TimeSpan ContentTime = TimeSpan.FromMilliseconds(320);
+        /// <summary>An area slides to its new height; long enough to follow, short enough not to wait for.</summary>
+        internal static readonly TimeSpan AreaTime = TimeSpan.FromMilliseconds(380);
+
+        /// <summary>How far below its place new content starts, in units.</summary>
+        internal const double Rise = 8;
+
         /// <summary>
         /// Whether an element animates now: motion is on, Windows allows it, the element can be seen and its window
         /// has drawn its first frame.
         /// </summary>
         internal static bool On(UIElement element) =>
-            Animations && SystemAllows() && element.IsVisible &&
+            Allowed && element.IsVisible &&
             (!(element is FrameworkElement fe) || fe.IsLoaded) && !IsOpening(element);
 
         // Followed windows that have not drawn their first frame yet, or are being laid out for a new monitor scale.

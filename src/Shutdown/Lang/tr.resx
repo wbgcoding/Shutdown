@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>Komut satırında geçersiz bağımsız değişkenler var.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Bir şeyler ters gitti. Ayrıntılar günlükte.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="Copied" xml:space="preserve"><value>Kopyalandı</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
   <data name="Retry" xml:space="preserve"><value>Yeniden dene</value></data>

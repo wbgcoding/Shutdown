@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
 using Shutdown.Core;
+using Shutdown.Ui;
 
 namespace Shutdown
 {
@@ -103,7 +104,11 @@ namespace Shutdown
             if (total > MaxCountdownMinutes)
             {
                 UpdateUi();
-                if (_msgKind != MessageKind.Info || _msgKey != "ErrTooLong") ShowInfo("ErrTooLong");
+                if (_msgKind != MessageKind.Info || _msgKey != "ErrTooLong")
+                {
+                    ShowInfo("ErrTooLong");
+                    Effects.Shake(CountdownPanel);
+                }
                 return false;
             }
             // A countdown never goes below one minute: stepping down stops there instead of showing an error.

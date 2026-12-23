@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopiëren</value></data>
+  <data name="Copied" xml:space="preserve"><value>Gekopieerd</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Logmap openen</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Negeren</value></data>
   <data name="Retry" xml:space="preserve"><value>Opnieuw proberen</value></data>

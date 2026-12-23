@@ -198,6 +198,11 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="ui:Effects.Pressed" Value="True"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -241,6 +246,7 @@
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="Padding" Value="6,2"/>
       <Setter Property="MinHeight" Value="26"/>
+      <Setter Property="ui:Effects.PressDepth" Value="0"/>
       <Setter Property="Foreground" Value="{DynamicResource TextSub}"/>
     </Style>
 
@@ -290,6 +296,7 @@
                 <Setter TargetName="Face" Property="Fill" Value="{DynamicResource Accent}"/>
                 <Setter TargetName="Face" Property="Stroke" Value="{DynamicResource Accent}"/>
                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Check" Property="ui:Effects.Shown" Value="True"/>
               </Trigger>
               <MultiTrigger>
                 <MultiTrigger.Conditions>
@@ -377,7 +384,7 @@
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}"
                     SnapsToDevicePixels="True">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter x:Name="Dip" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -400,6 +407,11 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="ui:Effects.Pressed" Value="True"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <!-- Segmented control item; its SelectionSlider draws the accent that slides to the checked item. -->
@@ -418,7 +430,7 @@
           <ControlTemplate TargetType="RadioButton">
             <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}"
                     Margin="2" SnapsToDevicePixels="True">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter x:Name="Dip" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -437,6 +449,11 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="ui:Effects.Pressed" Value="True"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <Style x:Key="SegmentHost" TargetType="Border">
@@ -476,7 +493,10 @@
     </Style>
 
     <!-- Right-click menus: same card look as the window instead of the grey system menu -->
+    <!-- Windows' own menu effect is off here: the menu grows out of the pointer instead (Effects). -->
+    <PopupAnimation x:Key="{x:Static SystemParameters.MenuPopupAnimationKey}">None</PopupAnimation>
     <Style TargetType="ContextMenu">
+      <Setter Property="ui:Effects.Grows" Value="True"/>
       <Setter Property="Background" Value="{DynamicResource Card}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
       <Setter Property="BorderThickness" Value="1"/>

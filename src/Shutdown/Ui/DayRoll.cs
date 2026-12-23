@@ -73,7 +73,7 @@ namespace Shutdown.Ui
             new PropertyMetadata(0.0, (d, e) => ((DayRoll)d).Render()));
 
         /// <summary>One day.</summary>
-        internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(320);
+        internal static readonly TimeSpan StepTime = Motion.ContentTime;
         /// <summary>Each further day adds this much, up to <see cref="MaxTime"/>.</summary>
         internal static readonly TimeSpan PerDay = TimeSpan.FromMilliseconds(25);
         /// <summary>Beyond this many days' worth of time a jump no longer shows every day, it ends in this time.</summary>

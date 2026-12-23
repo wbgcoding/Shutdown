@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>The command line contains invalid arguments.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Something went wrong. Details are in the log.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Open log folder</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>

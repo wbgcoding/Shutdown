@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>コマンドラインに無効な引数が含まれています。</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>問題が発生しました。詳細はログに記録されています。</value></data>
   <data name="Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Copied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="OpenLog" xml:space="preserve"><value>ログフォルダーを開く</value></data>
   <data name="Dismiss" xml:space="preserve"><value>閉じる</value></data>
   <data name="Retry" xml:space="preserve"><value>再試行</value></data>

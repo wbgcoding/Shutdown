@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows Keep
 
 ## [1.5.0] - unreleased
 
+### Added
+- More of the window moves with you: buttons give a little when pressed, menus grow out of the pointer, the timer card and messages make room and close up smoothly, a changed time rolls in, and Copy turns into a check. With animations off in Windows everything still changes at once.
+
 ### Changed
 - One name for each thing in all ten languages: the notification area menu now says Quit app and Ask before quitting like the close question, and the countdown and the timer no longer share a name in Portuguese and Italian.
 - Tooltips that only repeated the button they belong to are gone.

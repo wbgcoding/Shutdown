@@ -23,12 +23,7 @@ namespace Shutdown
         // follows is only a picture of it going away.
         bool _closeConfirmOpen;
 
-        // The card rises and fades in over the dimmed window; leaving it only fades, quicker. A newer start or stop
-        // of the fade makes the one before it end without a trace.
-        static readonly Duration CloseShowTime = new Duration(TimeSpan.FromMilliseconds(220));
-        static readonly Duration CloseHideTime = new Duration(TimeSpan.FromMilliseconds(140));
-        const double CloseRise = 8;
-        int _closeFade;
+        // The card rises and fades in over the dimmed window; leaving it only fades, quicker.
         readonly TranslateTransform _closeShift = new TranslateTransform();
 
         internal bool IsCloseConfirmOpen => _closeConfirmOpen;
@@ -103,32 +98,23 @@ namespace Shutdown
 
         void FadeCloseConfirmIn(bool fromCurrent)
         {
-            int fade = ++_closeFade;
             if (!Motion.On(CloseConfirm))
             {
                 SettleCloseConfirm();
                 return;
             }
             double opacity = fromCurrent ? CloseConfirm.Opacity : 0;
-            double rise = fromCurrent ? _closeShift.Y : CloseRise;
+            double rise = fromCurrent ? _closeShift.Y : Motion.Rise;
             CloseCard.RenderTransform = _closeShift;
-            var show = Motion.Move(opacity, 1, CloseShowTime, Motion.Standard);
-            show.Completed += (s, e) =>
-            {
-                if (fade == _closeFade) SettleCloseConfirm();
-            };
-            CloseConfirm.Opacity = opacity;
-            CloseConfirm.BeginAnimation(OpacityProperty, show);
-            _closeShift.BeginAnimation(TranslateTransform.YProperty, Motion.Move(rise, 0, CloseShowTime, Motion.Standard));
+            Effects.Run(CloseConfirm, OpacityProperty, opacity, 1, Motion.DialogTime, Motion.Standard);
+            Effects.Run(_closeShift, TranslateTransform.YProperty, rise, 0, Motion.DialogTime, Motion.Standard);
         }
 
         // The question at rest: no animation left holding a value, so the text is drawn sharp.
         void SettleCloseConfirm()
         {
-            CloseConfirm.BeginAnimation(OpacityProperty, null);
-            CloseConfirm.Opacity = 1;
-            _closeShift.BeginAnimation(TranslateTransform.YProperty, null);
-            _closeShift.Y = 0;
+            Effects.Rest(CloseConfirm, OpacityProperty, 1.0);
+            Effects.Rest(_closeShift, TranslateTransform.YProperty, 0.0);
         }
 
         static double NaturalWidth(UIElement element)
@@ -172,7 +158,6 @@ namespace Shutdown
         {
             if (!IsCloseConfirmOpen) return;
             _closeConfirmOpen = false;
-            int fade = ++_closeFade;
             MainContent.IsEnabled = true;
             var back = _focusBeforeConfirm as UIElement;
             _focusBeforeConfirm = null;
@@ -186,15 +171,12 @@ namespace Shutdown
             }
             // Clicks go through to the window while the question fades out.
             CloseConfirm.IsHitTestVisible = false;
-            var hide = Motion.Move(CloseConfirm.Opacity, 0, CloseHideTime, Motion.Exit);
-            hide.Completed += (s, e) =>
+            Effects.Run(CloseConfirm, OpacityProperty, CloseConfirm.Opacity, 0, Motion.LeaveTime, Motion.Exit, () =>
             {
-                if (fade != _closeFade) return;
                 CloseConfirm.Visibility = Visibility.Collapsed;
                 CloseConfirm.IsHitTestVisible = true;
                 SettleCloseConfirm();
-            };
-            CloseConfirm.BeginAnimation(OpacityProperty, hide);
+            });
         }
 
         /// <summary>Closes without the question; the schedule stays as it is.</summary>
@@ -228,7 +210,8 @@ namespace Shutdown
 
         void OnCloseTimerChanged(object sender, RoutedEventArgs e)
         {
-            CloseTile.Opacity = CloseTimerToggle.IsChecked == true ? 1 : 0.5;
+            Effects.To(CloseTile, CloseTile, OpacityProperty, CloseTimerToggle.IsChecked == true ? 1 : 0.5,
+                Motion.SmallTime, Motion.Standard);
             Ui.ToggleSwitch.Slide(CloseTimerToggle);
         }
 

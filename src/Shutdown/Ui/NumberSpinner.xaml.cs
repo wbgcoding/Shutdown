@@ -121,7 +121,7 @@ namespace Shutdown.Ui
             finally { _rendering = false; }
         }
 
-        void Step(int delta, bool commitText = false)
+        internal void Step(int delta, bool commitText = false)
         {
             if ((commitText || TypedMaximum.HasValue) && !Commit()) return;
 
@@ -159,7 +159,7 @@ namespace Shutdown.Ui
 
         // A single step takes RollTime; steps that follow faster (a held arrow, a quick wheel) roll in the time
         // since the last one, never under MinRollTime, so the numbers keep up instead of lagging behind.
-        internal static readonly TimeSpan RollTime = TimeSpan.FromMilliseconds(190);
+        internal static readonly TimeSpan RollTime = Motion.DigitTime;
         internal static readonly TimeSpan MinRollTime = TimeSpan.FromMilliseconds(70);
         static readonly IEasingFunction RollEase = Frozen.Of(new CubicEase { EasingMode = EasingMode.EaseOut });
 

@@ -88,6 +88,7 @@
   <data name="ErrCommandLine" xml:space="preserve"><value>La línea de comandos contiene argumentos no válidos.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Algo salió mal. Los detalles están en el registro.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copiado</value></data>
   <data name="OpenLog" xml:space="preserve"><value>Abrir carpeta de registros</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
   <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>

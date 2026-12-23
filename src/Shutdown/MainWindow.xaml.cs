@@ -295,10 +295,9 @@ namespace Shutdown
                 _ => ("StartShutdown", "ActShutdown")
             };
             bool pending = _pending != null;
-            StartText.Text = L[pending ? "StartReschedule" : startKey];
+            ShowStartLabel(L[pending ? "StartReschedule" : startKey], ActionIcon(action));
             System.Windows.Automation.AutomationProperties.SetName(StartButton,
                 pending ? L.F("StartRescheduleFmt", L[actionKey]) : StartText.Text);
-            StartIcon.Text = ActionIcon(action);
 
             Chips.Visibility = SelectedMode == TimeMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             UpdatePresetChips();
@@ -373,7 +372,7 @@ namespace Shutdown
         {
             if (Equals(t.Tag, key)) return;
             t.Tag = key;
-            t.SetResourceReference(TextBlock.ForegroundProperty, key);
+            Effects.Recolour(t, key);
         }
 
         // Screen readers hear why Start is disabled, once per new reason rather than on every tick.
@@ -521,8 +520,9 @@ namespace Shutdown
 
         void RenderMessage()
         {
-            if (_msgKind == MessageKind.None) { MessageCard.Visibility = Visibility.Collapsed; return; }
-            MessageCard.Visibility = Visibility.Visible;
+            ResetCopied();
+            ShowNotice(MessageCard, _msgKind != MessageKind.None);
+            if (_msgKind == MessageKind.None) return;
             bool error = _msgKind == MessageKind.Error;
             MessageCard.SetResourceReference(Border.BackgroundProperty, error ? "DangerSoft" : "Control");
             MessageText.SetResourceReference(ForegroundProperty, error ? "Danger" : "Text");
@@ -537,7 +537,12 @@ namespace Shutdown
         void OnCopyMessage(object sender, RoutedEventArgs e)
         {
             try { Clipboard.SetText(MessageText.Text + (string.IsNullOrEmpty(_msgDetail) ? "" : Environment.NewLine + _msgDetail)); }
-            catch (Exception ex) { Log.Write("clipboard", ex); }
+            catch (Exception ex)
+            {
+                Log.Write("clipboard", ex);
+                return;
+            }
+            ShowCopied();
         }
 
         void OnOpenLog(object sender, RoutedEventArgs e)
