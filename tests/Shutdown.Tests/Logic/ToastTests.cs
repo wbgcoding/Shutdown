@@ -89,8 +89,9 @@ namespace Shutdown.Tests
                 Assert.Equal(Path.Combine(dir, "notify.png"), path);
                 var bytes = File.ReadAllBytes(path);
                 Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
-                var stamp = File.GetLastWriteTimeUtc(path);
-                System.Threading.Thread.Sleep(30);
+                // An old stamp shows any rewrite, whatever the file system's clock resolution is.
+                var stamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                File.SetLastWriteTimeUtc(path, stamp);
                 Assert.Equal(path, Toast.EnsureIcon(dir));
                 Assert.Equal(stamp, File.GetLastWriteTimeUtc(path));
                 File.WriteAllBytes(path, new byte[] { 1 });

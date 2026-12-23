@@ -85,6 +85,9 @@ namespace Shutdown.Tests
             var running = Saved(PowerAction.Hibernate, TimeSpan.FromHours(11));
             Assert.Same(running, RunnerEntry.ScheduleToShow(() => throw new InvalidOperationException("locked"), () => running));
             Assert.Same(running, RunnerEntry.ScheduleToShow(() => null, () => running));
+            // Windows times a saved shutdown itself, so the runner still speaks for its own schedule.
+            var windowsTimed = Saved(PowerAction.Shutdown, TimeSpan.FromHours(12));
+            Assert.Same(running, RunnerEntry.ScheduleToShow(() => windowsTimed, () => running));
             var saved = Saved(PowerAction.Sleep, TimeSpan.FromHours(12));
             Assert.Same(saved, RunnerEntry.ScheduleToShow(() => saved, () => running));
         }

@@ -387,16 +387,6 @@ namespace Shutdown.Tests
             Assert.Equal("ErrTooLong", Schedule.FromTarget(Now.Date.AddYears(11), 0, 0, Now).ErrorKey);
         }
 
-        [Fact]
-        public void Target_across_dst_end_counts_real_seconds()
-        {
-            // Only meaningful where the clock falls back on 2026-10-25 (Central Europe).
-            if (TimeZoneInfo.Local.Id != "W. Europe Standard Time") return;
-            var now = new DateTime(2026, 10, 25, 1, 0, 0, DateTimeKind.Local);
-            var r = Schedule.FromTarget(now.Date, 4, 0, now);
-            Assert.Equal(4 * 3600, r.Seconds);
-        }
-
         static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
 
         [Fact]
@@ -431,10 +421,12 @@ namespace Shutdown.Tests
         [Fact]
         public void Countdown_across_dst_end_shows_real_end_time()
         {
-            if (TimeZoneInfo.Local.Id != "W. Europe Standard Time") return;
             var now = new DateTime(2026, 10, 25, 1, 0, 0, DateTimeKind.Local);
             var r = Schedule.FromCountdown(4, 0, now);
-            Assert.Equal(new DateTime(2026, 10, 25, 4, 0, 0), r.Target);
+            Assert.Equal(now.ToUniversalTime().AddHours(4), r.TargetUtc);
+            // Where the clock falls back that night (Central Europe), four hours from 01:00 end at 04:00.
+            if (TimeZoneInfo.Local.Id == "W. Europe Standard Time")
+                Assert.Equal(new DateTime(2026, 10, 25, 4, 0, 0), r.Target);
         }
 
         [Theory]

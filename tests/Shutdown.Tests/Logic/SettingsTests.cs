@@ -615,6 +615,19 @@ namespace Shutdown.Tests
             Assert.Equal(future, File.ReadAllText(File_));
         }
 
+        [Theory]
+        [InlineData(null, "boot-1", false)]
+        [InlineData("", "boot-1", false)]
+        [InlineData(StoredSchedule.UnknownBoot, StoredSchedule.UnknownBoot, false)]
+        [InlineData("boot-1", null, false)]
+        [InlineData("boot-1", "boot-2", false)]
+        [InlineData("boot-1", "boot-1", true)]
+        public void Only_a_matching_boot_marker_verifies_the_saved_schedule(string stored, string current, bool verified)
+        {
+            Assert.Equal(verified, StoredSchedule.BootVerified(new Settings { PendingBoot = stored }, () => current));
+            Assert.False(StoredSchedule.BootVerified(null, () => current));
+        }
+
         [Fact]
         public void Corrupt_file_is_replaced_on_save()
         {

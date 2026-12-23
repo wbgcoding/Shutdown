@@ -25,6 +25,7 @@ namespace Shutdown.Tests
             // The window may run inside a launcher's job; the runner must not end when that job is closed. A job that
             // forbids leaving it still gets a runner, which then stays inside.
             bool? allows = CurrentJobAllowsBreakaway(out bool inJob);
+            Assert.True(allows != null, "the job limits are not readable, so nothing below would be checked");
             using var process = RunnerProcess.Launch("\"" + Cmd + "\" /c ping -n 3 127.0.0.1 >nul", Environment.GetFolderPath(Environment.SpecialFolder.System));
             try
             {

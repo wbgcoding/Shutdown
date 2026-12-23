@@ -211,6 +211,37 @@ namespace Shutdown.Tests
             Assert.Empty(rig.Awake);
         }
 
+        [Fact]
+        public void Settings_that_never_read_run_nothing_and_say_why()
+        {
+            var rig = new Rig(PowerAction.Sleep, TimeSpan.FromMinutes(5));
+            var start = rig.Now;
+            var runner = new ScheduleRunner(() => throw new SettingsUnreadableException(), () => rig.Now,
+                wait => false, () => { }, rig.Awake.Add, rig.Shutdown, rig.Suspend, rig.Log.Add,
+                pause: wait => rig.Now += wait);
+            Assert.Equal(RunnerOutcome.NothingPending, runner.Run());
+            Assert.True(rig.Now > start, "gave up without a second try");
+            Assert.Contains("settings unreadable, no schedule known, nothing run", rig.Log);
+            Assert.Empty(rig.Awake);
+            Assert.Equal(0, rig.Suspend.Calls);
+        }
+
+        [Fact]
+        public void A_notification_cancel_without_a_schedule_or_a_way_to_clear_it_does_nothing()
+        {
+            var rig = new Rig(PowerAction.Sleep, TimeSpan.FromMinutes(5));
+            int cleared = 0, signals = 0;
+            Func<StoredSchedule, bool> clear = s => { cleared++; return true; };
+            Action signal = () => signals++;
+            ScheduleRunner With(Func<StoredSchedule, bool> c, Action s) => new ScheduleRunner(() => rig.Stored, () => rig.Now,
+                wait => false, () => { }, rig.Awake.Add, rig.Shutdown, rig.Suspend, rig.Log.Add, c, s);
+            Assert.False(With(clear, signal).CancelFromNotification(null));
+            Assert.False(With(null, signal).CancelFromNotification(rig.Stored));
+            Assert.False(With(clear, null).CancelFromNotification(rig.Stored));
+            Assert.Equal(0, cleared);
+            Assert.Equal(0, signals);
+        }
+
         /// <summary>A runner whose settings read fails from the target on, for the given number of reads (null: always).</summary>
         static RunnerOutcome RunWithLockedSettings(Rig rig, int? failedReads, Func<StoredSchedule> afterLock, out int pauses)
         {

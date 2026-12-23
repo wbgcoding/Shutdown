@@ -3,6 +3,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Shutdown.Ui;
 using Xunit;
@@ -236,6 +237,7 @@ namespace Shutdown.Tests
             var w = new Window();
             Theme.ApplyTitleBar(w);
             Theme.ApplyTitleBar(null);
+            Assert.Equal(IntPtr.Zero, new WindowInteropHelper(w).Handle);
         });
 
         [Fact]

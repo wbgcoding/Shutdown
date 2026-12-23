@@ -177,6 +177,14 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void A_missing_mailbox_yields_no_command_and_nothing_to_withdraw()
+        {
+            string name = NewMapName();
+            Assert.Null(CommandInbox.Take(name, null));
+            Assert.Null(Record.Exception(() => CommandInbox.Withdraw(name)));
+        }
+
+        [Fact]
         public void Inbox_limits_the_length_of_the_utf16_message()
         {
             string name = NewMapName();
