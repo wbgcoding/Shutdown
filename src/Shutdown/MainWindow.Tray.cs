@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
 
@@ -19,6 +20,8 @@ namespace Shutdown
         protected override void OnStateChanged(EventArgs e)
         {
             base.OnStateChanged(e);
+            // The timer may have come or gone in the meantime, and with it the room the window needs.
+            if (WindowState == WindowState.Normal) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(KeepOnScreen));
             if (WindowState != WindowState.Minimized || !IsVisible) return;
 
             _trayIcon ??= CreateTrayIcon(BringToFront, CreateTrayMenu);

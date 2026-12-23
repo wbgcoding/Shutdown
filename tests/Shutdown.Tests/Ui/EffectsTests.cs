@@ -320,6 +320,17 @@ namespace Shutdown.Tests
         }));
 
         [Fact]
+        public void A_lifted_window_goes_back_after_its_timer_ended_in_the_tray() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        {
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.Top < home - 40 && Math.Abs(w.Top + w.ActualHeight - WindowLift.WorkArea().Bottom) < 1.5 && w.SizeToContent == SizeToContent.Height));
+            w.WindowState = WindowState.Minimized;
+            Click(w.AbortButton);
+            w.BringToFront();
+            Assert.True(PumpUntil(() => Math.Abs(w.Top - home) < 1), $"top {w.Top}, was {home}");
+        }));
+
+        [Fact]
         public void A_window_moved_while_it_is_lifted_stays_where_it_was_put() => Sta.Run(() => AtTheTaskbar((w, home) =>
         {
             Click(w.StartButton);
