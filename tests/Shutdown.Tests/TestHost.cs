@@ -139,7 +139,9 @@ namespace Shutdown.Tests
             // CI runners and VMs often lack hibernate or modern sleep; tests that need it off say so.
             MainWindow.HibernateAllowed = () => true;
             MainWindow.SleepAllowed = () => true;
-            Log.Dir = Path.Combine(Path.GetTempPath(), "ShutdownTestLog");
+            string logs = Path.Combine(Path.GetTempPath(), "ShutdownTestLog");
+            Log.Dir = logs;
+            AppDomain.CurrentDomain.ProcessExit += (s, e) => { try { Directory.Delete(logs, true); } catch { } };
         }
     }
 
