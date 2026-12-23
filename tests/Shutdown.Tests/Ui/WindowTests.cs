@@ -206,6 +206,16 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Shift_turns_a_postpone_into_a_shorten() => Sta.Run(() =>
+        {
+            var w = Make(new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker });
+            MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.Shift;
+            try { Click(w.Extend15Button); }
+            finally { MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.None; }
+            Assert.Equal("0:15:00", w.PendingClock.Text);
+        });
+
+        [Fact]
         public void Postponing_past_the_windows_limit_keeps_the_old_timer() => Sta.Run(() =>
         {
             var due = Due((Schedule.MaxSeconds - 899) / 60d);

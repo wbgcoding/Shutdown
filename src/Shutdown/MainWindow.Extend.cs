@@ -39,7 +39,9 @@ namespace Shutdown
 
         void OnExtend60(object sender, RoutedEventArgs e) => Adjust(Signed(ExtendLong));
 
-        static TimeSpan Signed(TimeSpan span) => (Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -span : span;
+        internal static Func<ModifierKeys> HeldKeys = () => Keyboard.Modifiers;
+
+        static TimeSpan Signed(TimeSpan span) => (HeldKeys() & ModifierKeys.Shift) != 0 ? -span : span;
 
         void OnShorten(object sender, MouseButtonEventArgs e)
         {

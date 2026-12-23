@@ -121,6 +121,7 @@ namespace Shutdown.Tests
         {
             MainWindow.Uptime = _uptime;
             MainWindow.BootMarker = _bootMarker;
+            MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.None;
             Loc.I.Apply("en");
         }
 
@@ -136,6 +137,8 @@ namespace Shutdown.Tests
             MainWindow.Flash = _ => { };
             MainWindow.ShowNoActivate = _ => { };
             MainWindow.InputSaveDelay = TimeSpan.Zero;
+            // Someone typing a capital letter while the tests run must not turn a postpone into a shorten.
+            MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.None;
             // CI runners and VMs often lack hibernate or modern sleep; tests that need it off say so.
             MainWindow.HibernateAllowed = () => true;
             MainWindow.SleepAllowed = () => true;
