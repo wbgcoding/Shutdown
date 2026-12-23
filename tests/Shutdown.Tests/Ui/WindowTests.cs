@@ -1397,17 +1397,36 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void A_jump_list_shell_failure_is_caught_during_registration() => Sta.Run(() =>
+        public void A_failing_jump_list_is_only_logged()
         {
-            var app = Assert.IsType<App>(Application.Current);
             bool attempted = false;
-            app.RegisterJumpList(_ =>
+            var thread = App.RegisterJumpList(() =>
             {
                 attempted = true;
                 throw new COMException("Shell unavailable");
             });
+            Assert.True(thread.Join(5000));
             Assert.True(attempted);
-        });
+        }
+
+        [Fact]
+        public void A_taskbar_that_does_not_answer_does_not_hold_up_the_start()
+        {
+            using (var answer = new ManualResetEventSlim())
+            {
+                var apartment = ApartmentState.Unknown;
+                var thread = App.RegisterJumpList(() =>
+                {
+                    apartment = Thread.CurrentThread.GetApartmentState();
+                    answer.Wait(10000);
+                });
+                Assert.True(thread.IsAlive);
+                Assert.True(thread.IsBackground);
+                answer.Set();
+                Assert.True(thread.Join(5000));
+                Assert.Equal(ApartmentState.STA, apartment);
+            }
+        }
 
         [Theory]
         [InlineData("--hibernate", "HibernateUnavailable")]

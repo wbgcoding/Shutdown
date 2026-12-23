@@ -1,4 +1,4 @@
-using System.Windows;
+using System;
 using System.Windows.Shell;
 using Shutdown.Core;
 
@@ -6,8 +6,8 @@ namespace Shutdown.Ui
 {
     internal static class JumpListSetup
     {
-        internal static void Register(Application app) =>
-            JumpList.SetJumpList(app, Build(typeof(JumpListSetup).Assembly.Location));
+        /// <summary>Builds the list in the current language; the returned call hands it to Windows.</summary>
+        internal static Action Prepare() => Build(typeof(JumpListSetup).Assembly.Location).Apply;
 
         internal static JumpList Build(string exePath) => new JumpList
         {

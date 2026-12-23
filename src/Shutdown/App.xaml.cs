@@ -73,7 +73,7 @@ namespace Shutdown
             trace.Mark("settings");
             // The settings file can override the Windows display language; the jump list titles follow it.
             Loc.I.Apply(settings.Language);
-            RegisterJumpList(JumpListSetup.Register);
+            RegisterJumpList(JumpListSetup.Prepare());
             Theme.Override = settings.Theme;
             Theme.Apply(Resources);
             trace.Mark("theme");
@@ -96,10 +96,18 @@ namespace Shutdown
             }
         }
 
-        internal void RegisterJumpList(Action<Application> register)
+        /// <summary>On its own thread: the taskbar can take many seconds to answer, and the window must not wait for it.</summary>
+        internal static Thread RegisterJumpList(Action register)
         {
-            try { register(this); }
-            catch (Exception ex) { Log.Write("jump list not registered", ex); }
+            var thread = new Thread(() =>
+            {
+                try { register(); }
+                catch (Exception ex) { Log.Write("jump list not registered", ex); }
+            }) { IsBackground = true, Name = "jump list" };
+            // The shell interfaces behind the jump list need a single-threaded apartment.
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            return thread;
         }
 
         // A closing instance can still own the lock for a moment after its window is gone, so a quick
