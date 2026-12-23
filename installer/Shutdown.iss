@@ -5,13 +5,14 @@
 #define AppGuid "{03870C1B-3769-4707-8325-757EFA963233}"
 #define EscapedAppId "{" + AppGuid
 #define AppUrl "https://github.com/wbgcoding/Shutdown"
+#define AppPublisher "BGCoding"
 #define AppCopyright "© 2026 BGCoding"
 
 [Setup]
 AppId={#EscapedAppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=BGCoding
+AppPublisher={#AppPublisher}
 AppCopyright={#AppCopyright}
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
@@ -41,7 +42,7 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 SetupIconFile=..\src\Shutdown\Assets\Shutdown.ico
 UninstallDisplayIcon={app}\Shutdown.exe
-; A running copy is asked to close in PrepareToInstall and InitializeUninstall, so no AppMutex prompt.
+; A running copy is asked to close in PrepareToInstall and CloseBeforeUninstall, so no AppMutex prompt.
 CloseApplications=yes
 CloseApplicationsFilter=Shutdown.exe
 RestartApplications=no
@@ -79,10 +80,6 @@ Source: "..\src\Shutdown\Assets\Shutdown.ico"; Flags: dontcopy
 [Icons]
 Name: "{autoprograms}\Shutdown"; Filename: "{app}\Shutdown.exe"; WorkingDir: "{app}"; Check: IsManagedInstall
 
-[UninstallDelete]
-; Created from the finish page, so the uninstall log does not list it.
-Type: files; Name: "{autodesktop}\Shutdown.lnk"
-
 [Code]
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppGuid}_is1';
@@ -112,6 +109,8 @@ var
   RunnerStopped: Boolean;
   // The copy whose background process setup ended; it is started again from there when setup stops early.
   EndedRunnerExe: String;
+  // The installed copy this setup updates, empty on a first install.
+  InstalledExe: String;
   PortableBox: TNewCheckBox;
   ManagedDir, PortableDir: String;
   DeleteAppData: Boolean;
@@ -365,6 +364,23 @@ begin
     (Copy(CommandLine, Length(CommandLine) - Length(Tail) + 1, Length(Tail)) = Tail);
 end;
 
+// Other programs know a --runner switch too, so the file has to name this publisher.
+function IsOwnFile(const Service: Variant; const Path: String): Boolean;
+var
+  Name: String;
+  Found: Variant;
+begin
+  Result := False;
+  if Path = '' then
+    Exit;
+  Name := Path;
+  StringChangeEx(Name, '\', '\\', True);
+  StringChangeEx(Name, '''', '\''', True);
+  Found := Service.ExecQuery('SELECT Manufacturer FROM CIM_DataFile WHERE Name = ''' + Name + '''');
+  if Found.Count > 0 then
+    Result := CompareText(VariantText(Found.ItemIndex(0).Manufacturer), '{#AppPublisher}') = 0;
+end;
+
 // Ends this app's processes in setup's own session (an elevated setup still runs on the user's desktop): its
 // background process, found by the --runner switch the app starts it with wherever that copy lives and whatever the
 // file is called, and anything started from Exe. Another program that happens to be called Shutdown.exe, and
@@ -392,10 +408,10 @@ begin
       Item := Found.ItemIndex(I);
       CommandLine := Trim(Lowercase(VariantText(Item.CommandLine)));
       Path := VariantText(Item.ExecutablePath);
-      Runner := IsRunnerCommand(CommandLine);
+      Runner := IsRunnerCommand(CommandLine) and IsOwnFile(Service, Path);
       if Runner or (CompareText(Path, Exe) = 0) then
       begin
-        if Runner and (Path <> '') then
+        if Runner then
           EndedRunnerExe := Path;
         EndProcess(Item.ProcessId);
       end;
@@ -436,7 +452,9 @@ end;
 function CloseRunningApp(const Exe: String; Resume: Boolean; SilentAnswer: Integer): Boolean;
 var
   ResultCode, Waited: Integer;
-  WindowStayed: Boolean;
+  WindowStayed, HadSettings: Boolean;
+  SettingsPath: String;
+  Settings: AnsiString;
 begin
   Result := True;
   if not AppRunning and FileUnlocked(Exe) then
@@ -464,15 +482,24 @@ begin
     Exit;
   // The background process follows the settings file, not the signal: the message said the schedule is cancelled,
   // so it goes from the settings too, or the next window would start it again.
+  SettingsPath := ExpandConstant('{userappdata}\Shutdown\Shutdown.settings.json');
+  HadSettings := LoadStringFromFile(SettingsPath, Settings);
   ClearSavedSchedule(ExpandConstant('{userappdata}\Shutdown'));
   SignalEvent(RunnerCancelEvent);
   if not WaitUntilClosed(Exe, 1000) then
     EndAppProcesses(Exe);
   Result := WaitUntilClosed(Exe, 5000);
+  if not Result then
+  begin
+    // Nothing is installed or removed then, so the schedule stays as it was.
+    if HadSettings and SaveStringToFile(SettingsPath, Settings, False) then
+      RunnerStopped := Resume;
+    Exit;
+  end;
   // A schedule the app could not save would otherwise keep its Windows timer with nothing left to show or cancel it,
   // so it is cancelled as the message box said. Only a window holds such a schedule: with just the background
   // process left, a pending timer belongs to another program.
-  if Result and WindowStayed then
+  if WindowStayed then
     Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
@@ -561,6 +588,29 @@ begin
   Result := ExpandConstant('{autodesktop}\Shutdown.lnk');
 end;
 
+// "Shutdown" is also a common name for a shortcut the user made to switch the PC off, so only one that starts the
+// app counts as ours.
+function IsShortcutTo(const Link, Exe: String): Boolean;
+var
+  Shell, Shortcut: Variant;
+begin
+  Result := False;
+  if (Exe = '') or not FileExists(Link) then
+    Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Shortcut := Shell.CreateShortcut(Link);
+    Result := CompareText(VariantText(Shortcut.TargetPath), Exe) = 0;
+  except
+    Log('Shortcut not readable: ' + GetExceptionMessage);
+  end;
+end;
+
+function IsOwnShortcut(const Link: String): Boolean;
+begin
+  Result := IsShortcutTo(Link, ExpandConstant('{app}\Shutdown.exe')) or IsShortcutTo(Link, InstalledExe);
+end;
+
 procedure InitializeWizard;
 var
   Description: TNewStaticText;
@@ -601,8 +651,11 @@ begin
 
   LaunchBox := CreateFinishBox(CustomMessage('InstallerRun'), True);
   // An update keeps the earlier choice, also when it moves between all users and only me; a first install offers it.
+  if (ExistingRoot <> 0) and RegQueryStringValue(ExistingRoot, UninstallKey, 'InstallLocation', InstalledExe) then
+    InstalledExe := AddBackslash(InstalledExe) + 'Shutdown.exe';
   DesktopBox := CreateFinishBox(CustomMessage('CreateDesktopIcon'), (ExistingRoot = 0) or
-    FileExists(ExpandConstant('{userdesktop}\Shutdown.lnk')) or FileExists(ExpandConstant('{commondesktop}\Shutdown.lnk')));
+    IsShortcutTo(ExpandConstant('{userdesktop}\Shutdown.lnk'), InstalledExe) or
+    IsShortcutTo(ExpandConstant('{commondesktop}\Shutdown.lnk'), InstalledExe));
   SetWindowLong(LaunchBox.Handle, GWL_ID, 1003);
   SetWindowLong(DesktopBox.Handle, GWL_ID, 1004);
   RaiseWizard;
@@ -622,6 +675,8 @@ begin
     DesktopBox.SetBounds(LaunchBox.Left, Top + ScaleY(28), LaunchBox.Width, ScaleY(20));
     LaunchBox.Visible := IsManagedInstall;
     DesktopBox.Visible := IsManagedInstall;
+    // Not only when the page is closed: left open past the target time, it would cost the user the hibernate or sleep.
+    ResumeRunner(True);
   end;
   RaiseWizard;
 end;
@@ -633,15 +688,17 @@ var
 begin
   if CurStep <> ssDone then
     Exit;
-  // Only once setup is done: started earlier, the runner could keep a handle on the uninstall data
-  // open, and the next update would then write a second uninstaller beside it.
+  // A silent setup has no finish page. Never as early as ssPostInstall: the runner could keep a handle on the
+  // uninstall data open, and the next update would then write a second uninstaller beside it.
   ResumeRunner(True);
   if not IsManagedInstall then
     Exit;
   App := ExpandConstant('{app}\Shutdown.exe');
   // A shortcut that cannot be written must not keep the app from starting.
   try
-    if DesktopBox.Checked then
+    if FileExists(DesktopShortcut) and not IsOwnShortcut(DesktopShortcut) then
+      Log('Desktop shortcut belongs to something else, left alone')
+    else if DesktopBox.Checked then
       CreateShellLink(DesktopShortcut, '', App, '', ExpandConstant('{app}'), '', 0, SW_SHOWNORMAL)
     else
       DeleteFile(DesktopShortcut);
@@ -849,18 +906,13 @@ end;
 // Run by setup to remove the copy of the other scope (RemoveExisting); any other uninstall, silent or not, is the
 // user's own and cancels what Shutdown has scheduled.
 function UninstallFromSetup: Boolean;
-var
-  I: Integer;
 begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), '/FROMSETUP') = 0 then
-      Result := True;
+  Result := HasSwitch('/FROMSETUP');
 end;
 
-// The files cannot be removed while the app runs, so close it before anything is removed or stop here. A silent
-// uninstall by the user answers yes: it was asked to remove the app.
-function InitializeUninstall: Boolean;
+// The files cannot be removed while the app runs, so close it before anything is removed or stop here. With message
+// boxes suppressed, an uninstall by the user answers yes: it was asked to remove the app.
+procedure CloseBeforeUninstall;
 var
   SilentAnswer: Integer;
 begin
@@ -868,9 +920,10 @@ begin
     SilentAnswer := IDNO
   else
     SilentAnswer := IDYES;
-  Result := CloseRunningApp(ExpandConstant('{app}\Shutdown.exe'), False, SilentAnswer);
-  if not Result then
-    SuppressibleMsgBox(CustomMessage('InstallerCloseFailed'), mbError, MB_OK, IDOK);
+  if CloseRunningApp(ExpandConstant('{app}\Shutdown.exe'), False, SilentAnswer) then
+    Exit;
+  SuppressibleMsgBox(CustomMessage('InstallerCloseFailed'), mbError, MB_OK, IDOK);
+  Abort;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -878,6 +931,9 @@ var
   DataDir: String;
   Failed: Boolean;
 begin
+  // The first step after the user has confirmed the uninstall: a No there leaves the app and its timer alone.
+  if CurUninstallStep = usAppMutexCheck then
+    CloseBeforeUninstall;
   DataDir := ExpandConstant('{userappdata}\Shutdown');
   if (CurUninstallStep = usUninstall) and not UninstallFromSetup then
   begin
@@ -891,6 +947,9 @@ begin
   end;
   if CurUninstallStep = usPostUninstall then
   begin
+    // Created from the finish page, so the uninstall log does not list it.
+    if IsShortcutTo(DesktopShortcut, ExpandConstant('{app}\Shutdown.exe')) then
+      DeleteFile(DesktopShortcut);
     // The app writes these itself when it first shows a notification, so the uninstall log does not list them.
     RegDeleteKeyIncludingSubkeys(HKCU, NotificationKey);
     DeleteFile(DataDir + '\notify.png');

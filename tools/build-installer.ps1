@@ -91,5 +91,6 @@ try {
 }
 catch {
     [Console]::Error.WriteLine($failure)
+    if ($_.Exception.Message -ne $failure) { [Console]::Error.WriteLine($_.Exception.Message) }
     exit 1
 }
