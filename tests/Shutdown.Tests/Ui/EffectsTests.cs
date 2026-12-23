@@ -156,6 +156,56 @@ namespace Shutdown.Tests
             Assert.False(w.CountdownPanel.RenderTransform.HasAnimatedProperties);
         });
 
+        // ---- selection pill ----
+
+        [Theory]
+        [InlineData(0, 0, 200, 0)]
+        [InlineData(200, 0, 0, 0)]
+        [InlineData(0, 0, 0, 40)]
+        [InlineData(0, 0, 160, 40)]
+        public void The_pill_stretches_on_its_way_and_neither_edge_turns_back(double x, double y, double toX, double toY)
+        {
+            Rect from = new Rect(x, y, 80, 30), to = new Rect(toX, toY, 100, 30);
+            Assert.Equal(from, PillGlide.At(from, to, 0));
+            Assert.Equal(to, PillGlide.At(from, to, 1));
+            bool across = Math.Abs(toX - x) > Math.Abs(toY - y);
+            double longest = 0;
+            var last = from;
+            for (int i = 1; i <= 100; i++)
+            {
+                var now = PillGlide.At(from, to, i / 100.0);
+                Assert.True(Between(last.Left, now.Left, to.Left) && Between(last.Right, now.Right, to.Right), $"x at {i}: {last} -> {now}");
+                Assert.True(Between(last.Top, now.Top, to.Top) && Between(last.Bottom, now.Bottom, to.Bottom), $"y at {i}: {last} -> {now}");
+                if (across) Assert.True(now.Height <= 30.001, $"{now}");
+                longest = Math.Max(longest, across ? now.Width - 100 : now.Height - 30);
+                last = now;
+            }
+            Assert.True(longest > 5, $"stretched by {longest}");
+        }
+
+        static bool Between(double a, double value, double b) => value >= Math.Min(a, b) - 1e-9 && value <= Math.Max(a, b) + 1e-9;
+
+        [Fact]
+        public void A_new_choice_blends_both_words_and_leaves_the_colours_to_the_style() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            // Two colours that differ, whatever theme and accent the PC has.
+            w.Resources["Text"] = w.Resources["ControlHoverText"] = Brushes.Black;
+            w.Resources["AccentText"] = Brushes.White;
+            Color Of(Control c) => ((SolidColorBrush)c.Foreground).Color;
+            Color on = Of(w.ActShutdown), off = Of(w.ActRestart);
+            Assert.NotEqual(on, off);
+            w.ActRestart.IsChecked = true;
+            Assert.True(PumpUntil(() => w.ActRestart.ReadLocalValue(Control.ForegroundProperty) is SolidColorBrush), "no blend");
+            Assert.NotEqual(on, Of(w.ActRestart));
+            Assert.NotEqual(off, Of(w.ActShutdown));
+            // Back again before it is done.
+            w.ActShutdown.IsChecked = true;
+            Assert.True(PumpUntil(() => w.ActShutdown.ReadLocalValue(Control.ForegroundProperty) == DependencyProperty.UnsetValue &&
+                w.ActRestart.ReadLocalValue(Control.ForegroundProperty) == DependencyProperty.UnsetValue && Of(w.ActShutdown) == on));
+            Assert.Equal(off, Of(w.ActRestart));
+        });
+
         // ---- cards ----
 
         [Fact]
@@ -351,26 +401,23 @@ namespace Shutdown.Tests
         public void An_opening_menu_grows_unless_motion_is_reduced(bool animate) => Sta.Run(() =>
         {
             var w = Shown(animate);
-            var menu = new ContextMenu { PlacementTarget = w.StartButton, Placement = PlacementMode.Absolute, HorizontalOffset = -30000, VerticalOffset = -30000 };
-            menu.Items.Add(new MenuItem { Header = "One" });
             // The built-in effect would run on top of ours.
             Assert.Equal(PopupAnimation.None, w.FindResource(SystemParameters.MenuPopupAnimationKey));
-            menu.IsOpen = true;
-            try
-            {
-                Assert.True(PumpUntil(() => VisualTreeHelper.GetChildrenCount(menu) > 0 && menu.IsVisible));
-                var face = (FrameworkElement)VisualTreeHelper.GetChild(menu, 0);
-                if (!animate)
-                {
-                    Assert.False(face.HasAnimatedProperties);
-                    return;
-                }
-                Assert.IsType<ScaleTransform>(face.RenderTransform);
-                Assert.True(PumpUntil(() => !face.HasAnimatedProperties));
-                Assert.Equal(1, face.Opacity);
-                Assert.Equal(1, ((ScaleTransform)face.RenderTransform).ScaleX);
-            }
-            finally { menu.IsOpen = false; }
+            // Laid out but never opened: Windows would move a real menu onto the nearest screen.
+            var menu = new ContextMenu();
+            menu.Items.Add(new MenuItem { Header = "One" });
+            menu.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            menu.Arrange(new Rect(menu.DesiredSize));
+            menu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent, menu));
+
+            var face = (FrameworkElement)VisualTreeHelper.GetChild(menu, 0);
+            Assert.Equal(animate, face.HasAnimatedProperties);
+            if (!animate) return;
+            var scale = Assert.IsType<ScaleTransform>(face.RenderTransform);
+            Assert.Equal(Effects.MenuFrom, scale.ScaleX);
+            Assert.True(PumpUntil(() => !face.HasAnimatedProperties && !scale.HasAnimatedProperties));
+            Assert.Equal(1, face.Opacity);
+            Assert.Equal(1, scale.ScaleX);
         });
 
         [Theory]

@@ -10,7 +10,8 @@ using System.Windows.Threading;
 namespace Shutdown.Ui
 {
     /// <summary>
-    /// Draws the selection of a row of toggles as one accent shape that slides to the newly checked item.
+    /// Draws the selection of a row of toggles as one accent pill that glides to the newly checked item
+    /// (<see cref="PillGlide"/>) while the words under it blend to the colour they have on or off the pill.
     /// The toggles inside keep a transparent background while checked; their template part "Bd" gives the shape's
     /// bounds and corner radius. <see cref="ItemFill"/> and <see cref="ItemBorder"/> paint the resting look of each item
     /// underneath the accent shape, for items that are separate pills rather than parts of one segmented bar. Drawn
@@ -43,6 +44,7 @@ namespace Shutdown.Ui
         double _radius;
         Pen _itemPen;
         Rect _target = Rect.Empty;
+        ToggleButton _checked;
         bool _selectionPending;
 
         // Each value is the end state plus an optional running clock that moves from a start value towards it.
@@ -103,6 +105,7 @@ namespace Shutdown.Ui
         void Update(bool selectionChanged)
         {
             Rect target = Rect.Empty;
+            ToggleButton chosen = null;
             _scan.Clear();
             if (Child is Panel panel && Visibility == Visibility.Visible)
             {
@@ -115,7 +118,11 @@ namespace Shutdown.Ui
                     var bounds = part.TransformToAncestor(this).TransformBounds(new Rect(part.RenderSize));
                     _scan.Add(bounds);
                     if (part is Border border) _radius = border.CornerRadius.TopLeft;
-                    if (toggle.IsChecked == true) target = bounds;
+                    if (toggle.IsChecked == true)
+                    {
+                        target = bounds;
+                        chosen = toggle;
+                    }
                 }
             }
 
@@ -145,6 +152,16 @@ namespace Shutdown.Ui
                 }
                 redraw = true;
             }
+            if (chosen != _checked)
+            {
+                if (selectionChanged && Motion.On(this))
+                {
+                    if (_checked != null && IsAncestorOf(_checked)) Effects.BlendForeground(_checked, "AccentText", Motion.SmallTime);
+                    if (chosen != null)
+                        Effects.BlendForeground(chosen, chosen.IsMouseOver ? "ControlHoverText" : "Text", Motion.SmallTime);
+                }
+                _checked = chosen;
+            }
             if (redraw) InvalidateVisual();
         }
 
@@ -153,7 +170,7 @@ namespace Shutdown.Ui
             if (animate && !_rect.IsEmpty)
             {
                 _rectFrom = CurrentRect();
-                var slide = Motion.Paced(new RectAnimation(_rectFrom, end, SlideTime) { EasingFunction = Ease });
+                var slide = Motion.Paced(new PillGlide(_rectFrom, end, SlideTime));
                 slide.Freeze();
                 _rectClock = slide.CreateClock();
             }
@@ -174,28 +191,18 @@ namespace Shutdown.Ui
             _opacity = end;
         }
 
-        // The clock's eased progress between the stored start and end; a clock that has not ticked yet is at its start.
-        static double Progress(AnimationClock clock)
-        {
-            if (clock == null) return 1;
-            double? p = clock.CurrentProgress;
-            if (p == null) return clock.CurrentState == ClockState.Active ? 0 : 1;
-            return Ease.Ease(p.Value);
-        }
+        // How much of its time a clock has run; one that has not ticked yet is at its start.
+        static double Progress(AnimationClock clock) =>
+            clock == null ? 1 : clock.CurrentProgress ?? (clock.CurrentState == ClockState.Active ? 0 : 1);
 
         Rect CurrentRect()
         {
             if (_rectClock == null || _rect.IsEmpty || _rectFrom.IsEmpty) return _rect;
-            double t = Progress(_rectClock);
-            return new Rect(
-                _rectFrom.X + (_rect.X - _rectFrom.X) * t,
-                _rectFrom.Y + (_rect.Y - _rectFrom.Y) * t,
-                _rectFrom.Width + (_rect.Width - _rectFrom.Width) * t,
-                _rectFrom.Height + (_rect.Height - _rectFrom.Height) * t);
+            return PillGlide.At(_rectFrom, _rect, Progress(_rectClock));
         }
 
         double CurrentOpacity() =>
-            _opacityClock == null ? _opacity : _opacityFrom + (_opacity - _opacityFrom) * Progress(_opacityClock);
+            _opacityClock == null ? _opacity : _opacityFrom + (_opacity - _opacityFrom) * Ease.Ease(Progress(_opacityClock));
 
         protected override void OnRender(DrawingContext dc)
         {

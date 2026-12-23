@@ -140,6 +140,26 @@ namespace Shutdown.Ui
             });
         }
 
+        /// <summary>
+        /// Blends a control's words from a theme colour, or from where an earlier blend is, to the colour its style
+        /// gives them now. The style is back in charge at the end.
+        /// </summary>
+        internal static void BlendForeground(Control control, string fromKey, Duration time)
+        {
+            var running = control.ReadLocalValue(Control.ForegroundProperty) as SolidColorBrush;
+            control.ClearValue(Control.ForegroundProperty);
+            if (!Motion.On(control) || !(control.Foreground is SolidColorBrush end)) return;
+            var from = running?.Color ?? (control.TryFindResource(fromKey) as SolidColorBrush)?.Color ?? end.Color;
+            if (from == end.Color) return;
+            var brush = new SolidColorBrush(from);
+            control.Foreground = brush;
+            var blend = Motion.Paced(new ColorAnimation(from, end.Color, time) { EasingFunction = Motion.Standard });
+            Run(brush, SolidColorBrush.ColorProperty, from, end.Color, blend, () =>
+            {
+                if (control.ReadLocalValue(Control.ForegroundProperty) == brush) control.ClearValue(Control.ForegroundProperty);
+            });
+        }
+
         // ---- press ----
 
         /// <summary>Set by the button styles while the button is pressed: its face dips a little and comes back.</summary>

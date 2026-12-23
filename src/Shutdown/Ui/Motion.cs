@@ -55,8 +55,8 @@ namespace Shutdown.Ui
         internal static readonly TimeSpan SmallTime = TimeSpan.FromMilliseconds(200);
         /// <summary>A dialog comes up.</summary>
         internal static readonly TimeSpan DialogTime = TimeSpan.FromMilliseconds(220);
-        /// <summary>The accent slides to another choice.</summary>
-        internal static readonly TimeSpan SlideTime = TimeSpan.FromMilliseconds(240);
+        /// <summary>The accent pill glides to another choice; its front edge is there after two thirds of it.</summary>
+        internal static readonly TimeSpan SlideTime = TimeSpan.FromMilliseconds(280);
         /// <summary>A refused input shakes.</summary>
         internal static readonly TimeSpan ShakeTime = TimeSpan.FromMilliseconds(280);
         /// <summary>A colour blends into another.</summary>

@@ -435,6 +435,8 @@ namespace Shutdown.Tests
         const double SineSlope = Math.PI / 2;
         const double CubicSlope = 3;
         const double StandardSlope = 4.05;
+        // The front edge of the selection pill runs the same curve in less of the time.
+        const double PillSlope = StandardSlope / PillGlide.FrontArrives;
 
         static double Ms(Duration time) => time.TimeSpan.TotalMilliseconds;
 
@@ -490,7 +492,7 @@ namespace Shutdown.Tests
             double vmax = StandardSlope * distance / Ms(SmoothHeight.ResizeTime);
             foreach (var n in new[] { "offset", "extend", "belowY" }) Tune(rec, n, vmax, dir);
             double sliderDistance = Math.Abs(rec.Series("sliderTo").Last() - rec.Series("sliderX").First());
-            Tune(rec, "sliderX", StandardSlope * sliderDistance / Ms(SelectionSlider.SlideTime), Sign(rec.Series("sliderTo").Last() - rec.Series("sliderX").First()));
+            Tune(rec, "sliderX", PillSlope * sliderDistance / Ms(SelectionSlider.SlideTime), Sign(rec.Series("sliderTo").Last() - rec.Series("sliderX").First()));
             var st = Analyze(rec);
             var win = rec.Series("winActual");
             var changes = new List<string>();
@@ -892,15 +894,15 @@ namespace Shutdown.Tests
                 new[]
                 {
                     P("x", () => slider.IndicatorRect.X, 1),
-                    P("w", () => slider.IndicatorRect.Width, 1),
+                    P("right", () => slider.IndicatorRect.Right, 1),
                     P("to", () => slider.IndicatorTarget.X),
                 }, 4000, 150);
             double from = rec.Series("x").First(), to = rec.Series("to").Last();
-            double wFrom = rec.Series("w").First(), wTo = rec.Series("w").Last();
-            Tune(rec, "x", StandardSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
-            Tune(rec, "w", Math.Max(1e-9, StandardSlope * Math.Abs(wTo - wFrom) / Ms(SelectionSlider.SlideTime)), Sign(wTo - wFrom));
+            double rightFrom = rec.Series("right").First(), rightTo = rec.Series("right").Last();
+            Tune(rec, "x", PillSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
+            Tune(rec, "right", PillSlope * Math.Abs(rightTo - rightFrom) / Ms(SelectionSlider.SlideTime), Sign(rightTo - rightFrom));
             var st = Analyze(rec);
-            Write(rec, st, $"  slide {F(from)} -> {F(to)} px (width {F(wFrom)} -> {F(wTo)})\n" + Latency(rec));
+            Write(rec, st, $"  slide {F(from)} -> {F(to)} px (right edge {F(rightFrom)} -> {F(rightTo)})\n" + Latency(rec));
             CheckCommon(rec, st, 6);
             Assert.NotEqual(from, to);
             Assert.Equal(to, rec.Series("x").Last());
@@ -949,7 +951,7 @@ namespace Shutdown.Tests
                 () => slider.IndicatorRect == slider.IndicatorTarget && !w.ModeArea.IsMoving && w.SizeToContent == SizeToContent.Height,
                 new[] { P("x", () => slider.IndicatorRect.X, 1), P("to", () => slider.IndicatorTarget.X) }, 4000, 150);
             double from = rec.Series("x").First(), to = rec.Series("to").Last();
-            Tune(rec, "x", StandardSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
+            Tune(rec, "x", PillSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
             var st = Analyze(rec);
             Write(rec, st, Latency(rec));
             CheckCommon(rec, st, 6);
