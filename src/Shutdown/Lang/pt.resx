@@ -10,13 +10,13 @@
   <data name="ActSleep" xml:space="preserve"><value>Suspender</value></data>
   <data name="HibernateUnavailable" xml:space="preserve"><value>A hibernação está desativada neste PC.</value></data>
   <data name="SleepUnavailable" xml:space="preserve"><value>A suspensão não está disponível neste PC.</value></data>
-  <data name="ModeCountdown" xml:space="preserve"><value>Temporizador</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Contagem regressiva</value></data>
   <data name="ModeAt" xml:space="preserve"><value>Data e hora</value></data>
   <data name="TipShutdown" xml:space="preserve"><value>Desliga o PC. Os programas abertos são fechados sem perguntar.</value></data>
   <data name="TipRestart" xml:space="preserve"><value>Reinicia o PC. Os programas abertos são fechados sem perguntar.</value></data>
   <data name="TipHibernate" xml:space="preserve"><value>Salva a sessão no disco e desliga o PC. Na próxima inicialização, tudo volta como você deixou.</value></data>
   <data name="TipSleep" xml:space="preserve"><value>Coloca o PC em um estado de baixo consumo. Ele volta em segundos, com tudo ainda aberto.</value></data>
-  <data name="TipCountdown" xml:space="preserve"><value>Executa quando o tempo definido termina.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Executa quando a contagem regressiva termina.</value></data>
   <data name="TipAt" xml:space="preserve"><value>Executa na data e hora definidas.</value></data>
   <data name="Hours" xml:space="preserve"><value>Horas</value></data>
   <data name="Minutes" xml:space="preserve"><value>Minutos</value></data>
@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Agendar desligamento</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Agenda a ação (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Agendado com o aplicativo Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Agendar reinicialização</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Agendar hibernação</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Fechar</value></data>
   <data name="Abort" xml:space="preserve"><value>Cancelar temporizador</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Abrir</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Sair</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Perguntar antes de fechar</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Sair do aplicativo</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Perguntar antes de sair</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Desligar em 30 minutos</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Desligar em 1 hora</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Desligamento agendado</value></data>
@@ -97,7 +96,7 @@
   <data name="ErrInvalidTime" xml:space="preserve"><value>Este horário não existe nesse dia porque os relógios são adiantados.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>código de saída {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>não salvo</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>O temporizador está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você o fechar.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>O temporizador está definido, mas não pôde ser salvo, então o Shutdown não o mostrará depois que você sair.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Recortar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Colar</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>

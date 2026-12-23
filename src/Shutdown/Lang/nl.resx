@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Afsluiten plannen</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Plant de actie (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Gepland met de app Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Herstart plannen</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Sluimerstand plannen</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Sluiten</value></data>
   <data name="Abort" xml:space="preserve"><value>Timer annuleren</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Openen</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Afsluiten</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Vragen voor het sluiten</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>App afsluiten</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Vragen bij afsluiten van app</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Over 30 minuten afsluiten</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Over 1 uur afsluiten</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Afsluiten gepland</value></data>
@@ -97,13 +96,13 @@
   <data name="ErrInvalidTime" xml:space="preserve"><value>Dit tijdstip bestaat niet op die dag doordat de klok vooruit wordt gezet.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>afsluitcode {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>niet opgeslagen</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>De timer is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je het hebt gesloten.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>De timer is ingesteld, maar kon niet worden opgeslagen, dus Shutdown toont die niet meer nadat je de app hebt afgesloten.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Knippen</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Plakken</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
   <data name="ElevatedRunning" xml:space="preserve"><value>Shutdown draait al als beheerder. Schakel over naar dat venster, of sluit het en start Shutdown opnieuw.</value></data>
   <data name="InstallerWelcome" xml:space="preserve"><value>Welkom bij Shutdown</value></data>
-  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Met Shutdown bepaalt u wanneer uw pc wordt afgesloten, opnieuw wordt opgestart, in de sluimerstand of de slaapstand gaat.%n%nDeze wizard installeert versie %1 in een paar stappen.%nKlik op Volgende om te beginnen.</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Met Shutdown bepaalt u wanneer uw pc wordt afgesloten, wordt herstart of in de sluimerstand of de slaapstand gaat.%n%nDeze wizard installeert versie %1 in een paar stappen.%nKlik op Volgende om te beginnen.</value></data>
   <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1 is al geïnstalleerd. Setup kan deze niet vervangen door %2.</value></data>
   <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>De bestaande installatie kon niet worden verwijderd. Sluit Shutdown en verwijder het via de Windows-instellingen voordat u doorgaat.</value></data>
   <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdown is al alleen voor uw account geïnstalleerd. Verwijder die kopie eerst via de Windows-instellingen en voer Setup daarna opnieuw uit.</value></data>

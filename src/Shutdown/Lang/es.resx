@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Programar apagado</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Programa la acción (Intro).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Programado con la aplicación Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Programar reinicio</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Programar hibernación</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="Abort" xml:space="preserve"><value>Cancelar temporizador</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Abrir</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Salir</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Preguntar antes de cerrar</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Salir de la aplicación</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Preguntar antes de salir</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Apagar en 30 minutos</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Apagar en 1 hora</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Apagado programado</value></data>
@@ -97,7 +96,7 @@
   <data name="ErrInvalidTime" xml:space="preserve"><value>Esta hora no existe ese día porque los relojes se adelantan.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>código de salida {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>no guardado</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>El temporizador está establecido, pero no se pudo guardar, así que Shutdown no lo mostrará después de cerrarlo.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>El temporizador está establecido, pero no se pudo guardar, así que Shutdown no lo mostrará después de salir.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Cortar</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Pegar</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
@@ -111,7 +110,7 @@
   <data name="InstallerPortableDescription" xml:space="preserve"><value>Copia solo Shutdown.exe en la carpeta seleccionada.</value></data>
   <data name="InstallerRun" xml:space="preserve"><value>Ejecutar Shutdown</value></data>
   <data name="InstallerDeleteAppData" xml:space="preserve"><value>¿Eliminar también la configuración y los registros de Shutdown?</value></data>
-  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>No se pudieron eliminar algunos ajustes o registros.</value></data>
+  <data name="InstallerDeleteAppDataFailed" xml:space="preserve"><value>No se pudo eliminar parte de la configuración o de los registros.</value></data>
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>No se encontró el compilador de Inno Setup 6 (ISCC.exe).</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>No se pudo compilar el instalador de Shutdown.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown sigue en ejecución. Ciérrelo e inténtelo de nuevo.</value></data>

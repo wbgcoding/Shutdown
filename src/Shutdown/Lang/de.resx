@@ -16,7 +16,7 @@
   <data name="TipRestart" xml:space="preserve"><value>Startet den PC neu. Offene Programme werden ohne Nachfrage beendet.</value></data>
   <data name="TipHibernate" xml:space="preserve"><value>Speichert die Sitzung auf der Festplatte und schaltet den PC aus. Beim nächsten Start ist alles wieder wie vorher.</value></data>
   <data name="TipSleep" xml:space="preserve"><value>Versetzt den PC in einen Stromsparzustand. Er ist in Sekunden wieder wach, alles bleibt offen.</value></data>
-  <data name="TipCountdown" xml:space="preserve"><value>Läuft nach Ablauf der eingestellten Zeit.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Läuft, sobald die Zeitspanne abgelaufen ist.</value></data>
   <data name="TipAt" xml:space="preserve"><value>Läuft zu einem festen Datum und einer Uhrzeit.</value></data>
   <data name="Hours" xml:space="preserve"><value>Stunden</value></data>
   <data name="Minutes" xml:space="preserve"><value>Minuten</value></data>
@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} Tag {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} Tage {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Herunterfahren planen</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Plant die Aktion (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Geplant mit der App Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Neustart planen</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Ruhezustand planen</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Schließen</value></data>
   <data name="Abort" xml:space="preserve"><value>Timer abbrechen</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Öffnen</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Beenden</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Vor dem Schließen fragen</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Programm beenden</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Vor dem Beenden fragen</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>In 30 Minuten herunterfahren</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>In 1 Stunde herunterfahren</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Herunterfahren geplant</value></data>
@@ -93,11 +92,11 @@
   <data name="Dismiss" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Eine neuere Version von Shutdown wurde gestartet. Der Timer in diesem Fenster konnte nicht gespeichert werden, die neue Version würde ihn daher nicht anzeigen. Starte die neue Version erneut, sobald dieser Timer abgebrochen wurde.</value></data>
-  <data name="MsgOldCancelled" xml:space="preserve"><value>Der bisherige Timer wurde abgebrochen. Es wurde keine neue Aktion geplant.</value></data>
+  <data name="MsgOldCancelled" xml:space="preserve"><value>Der bisherige Timer wurde abgebrochen. Es wurde kein neuer geplant.</value></data>
   <data name="ErrInvalidTime" xml:space="preserve"><value>Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>Rückgabecode {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>nicht gespeichert</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>Der Timer ist aktiv, konnte aber nicht gespeichert werden. Nach dem Schließen zeigt Shutdown ihn nicht mehr an.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Der Timer ist aktiv, konnte aber nicht gespeichert werden. Nach dem Beenden zeigt Shutdown ihn nicht mehr an.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Ausschneiden</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Einfügen</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Alles auswählen</value></data>

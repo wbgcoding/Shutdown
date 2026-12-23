@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} d {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Zaplanuj wyłączenie</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Planuje akcję (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Zaplanowano w aplikacji Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Zaplanuj restart</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Zaplanuj hibernację</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Zamknij</value></data>
   <data name="Abort" xml:space="preserve"><value>Anuluj timer</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Otwórz</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Zakończ</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Pytaj przed zamknięciem</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Zamknij aplikację</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Pytaj przed zamknięciem aplikacji</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Wyłącz za 30 minut</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Wyłącz za 1 godzinę</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Zaplanowane wyłączenie</value></data>

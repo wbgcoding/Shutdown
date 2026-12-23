@@ -99,7 +99,6 @@
           <ui:SelectionSlider><UniformGrid Rows="1">
             <RadioButton x:Name="ModeCountdown" GroupName="Mode" Style="{StaticResource Segment}" Checked="OnInputChanged"
                          AutomationProperties.AutomationId="ModeCountdown"
-                         ToolTip="{Binding [TipCountdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.HelpText="{Binding [TipCountdown], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ModeCountdown], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
@@ -109,7 +108,6 @@
             </RadioButton>
             <RadioButton x:Name="ModeAt" GroupName="Mode" Style="{StaticResource Segment}" Checked="OnInputChanged"
                          AutomationProperties.AutomationId="ModeAt"
-                         ToolTip="{Binding [TipAt], Source={x:Static core:Loc.I}}"
                          AutomationProperties.HelpText="{Binding [TipAt], Source={x:Static core:Loc.I}}"
                          AutomationProperties.Name="{Binding [ModeAt], Source={x:Static core:Loc.I}}">
               <StackPanel Orientation="Horizontal">
@@ -138,8 +136,7 @@
                       Content="{Binding [Today], Source={x:Static core:Loc.I}}" Margin="0,0,6,0"/>
               <Button x:Name="PrevDay" Grid.Column="1" Style="{StaticResource GhostButton}" Click="OnPrevDay" MinWidth="32" MinHeight="32"
                       AutomationProperties.AutomationId="PrevDay"
-                      AutomationProperties.Name="{Binding [PrevDay], Source={x:Static core:Loc.I}}"
-                      ToolTip="{Binding [PrevDay], Source={x:Static core:Loc.I}}">
+                      AutomationProperties.Name="{Binding [PrevDay], Source={x:Static core:Loc.I}}">
                 <ui:IconGlyph x:Name="PrevDayIcon" Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="12"/>
               </Button>
               <!-- A long English date ("Wed, 12/30/2026") wraps after the weekday instead of being cut off. -->
@@ -155,8 +152,7 @@
               </Grid>
               <Button x:Name="NextDay" Grid.Column="3" Style="{StaticResource GhostButton}" Click="OnNextDay" MinWidth="32" MinHeight="32"
                       AutomationProperties.AutomationId="NextDay"
-                      AutomationProperties.Name="{Binding [NextDay], Source={x:Static core:Loc.I}}"
-                      ToolTip="{Binding [NextDay], Source={x:Static core:Loc.I}}">
+                      AutomationProperties.Name="{Binding [NextDay], Source={x:Static core:Loc.I}}">
                 <ui:IconGlyph x:Name="NextDayIcon" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="12"/>
               </Button>
               <Button x:Name="TomorrowChip" Grid.Column="4" Style="{StaticResource ChipButton}" Click="OnTomorrow" AutomationProperties.AutomationId="Tomorrow"
@@ -270,8 +266,7 @@
     </Border>
 
     <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Click="OnStart" MinHeight="36"
-            IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter"
-            ToolTip="{Binding [StartTip], Source={x:Static core:Loc.I}}">
+            IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter">
       <StackPanel Orientation="Horizontal">
         <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" Text="&#xE7E8;"/>
         <TextBlock x:Name="StartText" TextWrapping="Wrap"/>

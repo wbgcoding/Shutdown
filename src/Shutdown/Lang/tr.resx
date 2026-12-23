@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Kapatmayı planla</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Eylemi planlar (Enter).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Shutdown uygulamasıyla planlandı.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Yeniden başlatmayı planla</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Hazırda bekletmeyi planla</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Kapat</value></data>
   <data name="Abort" xml:space="preserve"><value>Zamanlayıcıyı iptal et</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Aç</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Çık</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Kapatmadan önce sor</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Uygulamadan çık</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Çıkmadan önce sor</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>30 dakika sonra kapat</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>1 saat sonra kapat</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Kapatma planlandı</value></data>
@@ -97,7 +96,7 @@
   <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>çıkış kodu {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>kaydedilemedi</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>Zamanlayıcı ayarlandı ama kaydedilemedi, bu yüzden Shutdown'ı kapattıktan sonra göstermez.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Zamanlayıcı ayarlandı ama kaydedilemedi, bu yüzden Shutdown'dan çıktıktan sonra gösterilmez.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Kes</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Yapıştır</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
@@ -115,7 +114,7 @@
   <data name="InstallerCompilerMissing" xml:space="preserve"><value>Inno Setup 6 derleyicisi (ISCC.exe) bulunamadı.</value></data>
   <data name="InstallerCompileFailed" xml:space="preserve"><value>Shutdown yükleyicisi derlenemedi.</value></data>
   <data name="InstallerCloseFailed" xml:space="preserve"><value>Shutdown hâlâ çalışıyor. Kapatıp yeniden deneyin.</value></data>
-  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir işlemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Zamanlayıcı iptal edilir.</value></data>
+  <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown hâlâ planlanmış bir eylemi bekliyor, örneğin hazırda bekletme veya uyku. Yine de kapatılsın mı? Zamanlayıcı iptal edilir.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown kurulamadı.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Kurulu Shutdown kopyası başlatılamadı.</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Uygulamadan çıkılsın mı?</value></data>

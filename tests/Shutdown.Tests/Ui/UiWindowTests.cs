@@ -516,25 +516,25 @@ namespace Shutdown.Tests
             "Schaltet den PC aus. Offene Programme werden ohne Nachfrage beendet.",
             "Startet den PC neu. Offene Programme werden ohne Nachfrage beendet.",
             "Speichert die Sitzung auf der Festplatte und schaltet den PC aus. Beim nächsten Start ist alles wieder wie vorher.",
-            "Läuft nach Ablauf der eingestellten Zeit.",
+            "Läuft, sobald die Zeitspanne abgelaufen ist.",
             "Läuft zu einem festen Datum und einer Uhrzeit.",
             "Ruhezustand ist auf diesem PC deaktiviert.")]
-        public void Action_and_mode_tooltips_match_accessible_help(string language, string shutdown, string restart,
+        public void Action_tooltips_match_accessible_help_and_modes_have_none(string language, string shutdown, string restart,
             string hibernate, string countdown, string at, string hibernateUnavailable) => Sta.Run(() =>
         {
             var w = Make();
             Loc.I.Apply(language);
 
-            void AssertHelp(RadioButton button, string expected)
+            void AssertHelp(RadioButton button, string expected, bool tooltip = true)
             {
-                Assert.Equal(expected, button.ToolTip);
+                Assert.Equal(tooltip ? expected : null, button.ToolTip);
                 Assert.Equal(expected, AutomationProperties.GetHelpText(button));
             }
 
             AssertHelp(w.ActShutdown, shutdown);
             AssertHelp(w.ActRestart, restart);
-            AssertHelp(w.ModeCountdown, countdown);
-            AssertHelp(w.ModeAt, at);
+            AssertHelp(w.ModeCountdown, countdown, tooltip: false);
+            AssertHelp(w.ModeAt, at, tooltip: false);
             // The tip is the same whether or not the PC offers the action; an unavailable one is hidden instead.
             AssertHelp(w.ActHibernate, hibernate);
             w.ActHibernate.IsEnabled = false;

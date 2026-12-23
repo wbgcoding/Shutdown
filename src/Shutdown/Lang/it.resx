@@ -10,13 +10,13 @@
   <data name="ActSleep" xml:space="preserve"><value>Sospendi</value></data>
   <data name="HibernateUnavailable" xml:space="preserve"><value>L'ibernazione è disattivata su questo PC.</value></data>
   <data name="SleepUnavailable" xml:space="preserve"><value>La sospensione non è disponibile su questo PC.</value></data>
-  <data name="ModeCountdown" xml:space="preserve"><value>Timer</value></data>
+  <data name="ModeCountdown" xml:space="preserve"><value>Countdown</value></data>
   <data name="ModeAt" xml:space="preserve"><value>Data e ora</value></data>
   <data name="TipShutdown" xml:space="preserve"><value>Spegne il PC. I programmi aperti vengono chiusi senza chiedere.</value></data>
   <data name="TipRestart" xml:space="preserve"><value>Riavvia il PC. I programmi aperti vengono chiusi senza chiedere.</value></data>
   <data name="TipHibernate" xml:space="preserve"><value>Salva la sessione su disco e spegne il PC. Al prossimo avvio ritrovi tutto come lo avevi lasciato.</value></data>
   <data name="TipSleep" xml:space="preserve"><value>Mette il PC in uno stato a basso consumo. Si riattiva in pochi secondi con tutto ancora aperto.</value></data>
-  <data name="TipCountdown" xml:space="preserve"><value>Viene eseguita allo scadere del conto alla rovescia.</value></data>
+  <data name="TipCountdown" xml:space="preserve"><value>Viene eseguita allo scadere del countdown.</value></data>
   <data name="TipAt" xml:space="preserve"><value>Viene eseguita alla data e all'ora impostate.</value></data>
   <data name="Hours" xml:space="preserve"><value>Ore</value></data>
   <data name="Minutes" xml:space="preserve"><value>Minuti</value></data>
@@ -47,7 +47,6 @@
   <data name="ClockDay" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="ClockDays" xml:space="preserve"><value>{0} g {1}</value></data>
   <data name="StartShutdown" xml:space="preserve"><value>Pianifica lo spegnimento</value></data>
-  <data name="StartTip" xml:space="preserve"><value>Pianifica l'azione (Invio).</value></data>
   <data name="ShutdownComment" xml:space="preserve"><value>Pianificato con l'app Shutdown.</value></data>
   <data name="StartRestart" xml:space="preserve"><value>Pianifica il riavvio</value></data>
   <data name="StartHibernate" xml:space="preserve"><value>Pianifica l'ibernazione</value></data>
@@ -58,8 +57,8 @@
   <data name="TitleClose" xml:space="preserve"><value>Chiudi</value></data>
   <data name="Abort" xml:space="preserve"><value>Annulla timer</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Apri</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Esci</value></data>
-  <data name="TrayAskOnClose" xml:space="preserve"><value>Chiedi prima di chiudere</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Esci dall'app</value></data>
+  <data name="TrayAskOnClose" xml:space="preserve"><value>Chiedi prima di uscire</value></data>
   <data name="JumpIn30" xml:space="preserve"><value>Spegni tra 30 minuti</value></data>
   <data name="JumpIn60" xml:space="preserve"><value>Spegni tra 1 ora</value></data>
   <data name="PendingShutdown" xml:space="preserve"><value>Spegnimento pianificato</value></data>
@@ -97,7 +96,7 @@
   <data name="ErrInvalidTime" xml:space="preserve"><value>Questo orario non esiste in quel giorno a causa del passaggio all'ora legale.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>codice di uscita {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>non salvato</value></data>
-  <data name="MsgNotSaved" xml:space="preserve"><value>Il timer è attivo ma non è stato possibile salvarlo, quindi Shutdown non lo mostrerà dopo la chiusura.</value></data>
+  <data name="MsgNotSaved" xml:space="preserve"><value>Il timer è attivo ma non è stato possibile salvarlo, quindi Shutdown non lo mostrerà dopo l'uscita.</value></data>
   <data name="MenuCut" xml:space="preserve"><value>Taglia</value></data>
   <data name="MenuPaste" xml:space="preserve"><value>Incolla</value></data>
   <data name="MenuSelectAll" xml:space="preserve"><value>Seleziona tutto</value></data>
