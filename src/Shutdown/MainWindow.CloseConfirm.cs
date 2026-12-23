@@ -91,6 +91,7 @@ namespace Shutdown
             bool leaving = CloseConfirm.Visibility == Visibility.Visible;
             CloseConfirm.Visibility = Visibility.Visible;
             CloseConfirm.IsHitTestVisible = true;
+            CloseQuitButton.IsDefault = true;
             UpdateLayout();
             FadeCloseConfirmIn(leaving);
             CloseQuitButton.Focus();
@@ -169,7 +170,8 @@ namespace Shutdown
                 SettleCloseConfirm();
                 return;
             }
-            // Clicks go through to the window while the question fades out.
+            // Clicks and Enter go to the window while the question fades out.
+            CloseQuitButton.IsDefault = false;
             CloseConfirm.IsHitTestVisible = false;
             Effects.Run(CloseConfirm, OpacityProperty, CloseConfirm.Opacity, 0, Motion.LeaveTime, Motion.Exit, () =>
             {

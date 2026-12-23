@@ -88,14 +88,16 @@ namespace Shutdown.Ui
 
         /// <summary>
         /// Something new fades in and comes to rest from <paramref name="rise"/> units below its place (negative:
-        /// from above). It takes its room at once; only the picture eases in.
+        /// from above). It takes its room at once; only the picture eases in. One still on its way goes on from there.
         /// </summary>
         internal static void Arrive(UIElement element, double rise, Duration time)
         {
             if (!Motion.On(element)) return;
-            Run(element, UIElement.OpacityProperty, 0, 1, time, Motion.Standard);
-            if (rise != 0)
-                Run(Transform<TranslateTransform>(element), TranslateTransform.YProperty, rise, 0, time, Motion.Standard);
+            bool coming = element.HasAnimatedProperties && element.Opacity < 1;
+            Run(element, UIElement.OpacityProperty, coming ? element.Opacity : 0, 1, time, Motion.Standard);
+            if (rise == 0) return;
+            var shift = Transform<TranslateTransform>(element);
+            Run(shift, TranslateTransform.YProperty, coming ? shift.Y : rise, 0, time, Motion.Standard);
         }
 
         /// <summary>A mark that pops up: it grows the last bit to its size while it fades in.</summary>
@@ -248,7 +250,13 @@ namespace Shutdown.Ui
                 !(VisualTreeHelper.GetChild(menu, 0) is FrameworkElement face)) return;
             var origin = new Point();
             if (PresentationSource.FromVisual(menu) != null && GetCursorPos(out var cursor))
-                origin = Origin(menu.PointFromScreen(new Point(cursor.X, cursor.Y)), menu.RenderSize);
+            {
+                var pointer = menu.PointFromScreen(new Point(cursor.X, cursor.Y));
+                // A menu opened with the keyboard has nothing to do with where the pointer lies.
+                var near = new Rect(menu.RenderSize);
+                near.Inflate(24, 24);
+                if (near.Contains(pointer)) origin = Origin(pointer, menu.RenderSize);
+            }
             face.RenderTransformOrigin = origin;
             Run(face, UIElement.OpacityProperty, 0, 1, Motion.MenuTime, Motion.Standard);
             Scale(Transform<ScaleTransform>(face), MenuFrom, 1, Motion.MenuTime, Motion.Standard);

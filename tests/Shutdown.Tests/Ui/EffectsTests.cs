@@ -243,6 +243,44 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Two_cards_that_leave_together_both_fade() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.ShowError("ErrStart", "file not found", true);
+            w.UpdateLayout();
+            Click(w.AbortButton);
+            Assert.Equal(2, w.NoticeArea.FadingOut);
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsFadingOut), "a picture stays");
+        });
+
+        [Fact]
+        public void Something_new_goes_on_from_where_an_earlier_arrival_is() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Effects.Arrive(w.StartLabel, 8, Motion.ContentTime);
+            Assert.True(PumpUntil(() => w.StartLabel.Opacity > 0.4));
+            double before = w.StartLabel.Opacity;
+            Effects.Arrive(w.StartLabel, 8, Motion.ContentTime);
+            Assert.True(w.StartLabel.Opacity >= before - 0.01, $"{before} -> {w.StartLabel.Opacity}");
+            Assert.True(PumpUntil(() => !w.StartLabel.HasAnimatedProperties && w.StartLabel.Opacity == 1));
+        });
+
+        [Fact]
+        public void Enter_belongs_to_the_window_while_the_question_fades_out() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            w.Close();
+            Assert.True(w.CloseQuitButton.IsDefault);
+            Click(w.CloseBackButton);
+            Assert.Equal(Visibility.Visible, w.CloseConfirm.Visibility);
+            Assert.False(w.CloseQuitButton.IsDefault);
+            w.Close();
+            Assert.True(w.CloseQuitButton.IsDefault);
+        });
+
+        [Fact]
         public void A_schedule_cancelled_at_once_ends_where_it_began() => Sta.Run(() =>
         {
             var w = Shown(true);

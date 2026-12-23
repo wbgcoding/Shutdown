@@ -193,7 +193,7 @@ namespace Shutdown.Ui
 
         // How much of its time a clock has run; one that has not ticked yet is at its start.
         static double Progress(AnimationClock clock) =>
-            clock == null ? 1 : clock.CurrentProgress ?? (clock.CurrentState == ClockState.Active ? 0 : 1);
+            clock == null ? 1 : clock.CurrentProgress ?? 0;
 
         Rect CurrentRect()
         {

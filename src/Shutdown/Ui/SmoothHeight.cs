@@ -1,10 +1,12 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Shutdown.Core;
 
 namespace Shutdown.Ui
 {
@@ -44,9 +46,13 @@ namespace Shutdown.Ui
         double _height = double.NaN;
         int _move;
         readonly RectangleGeometry _clip = new RectangleGeometry();
-        readonly Ghost _ghost = new Ghost();
+        // One for each part that can leave at the same moment.
+        readonly Ghost[] _ghosts = { new Ghost(), new Ghost() };
 
-        public SmoothHeight() => AddVisualChild(_ghost);
+        public SmoothHeight()
+        {
+            foreach (var ghost in _ghosts) AddVisualChild(ghost);
+        }
 
         /// <summary>
         /// How far past its own edges the content may draw while the height moves: the padding of the card around it,
@@ -72,11 +78,23 @@ namespace Shutdown.Ui
         public void FadeOut(FrameworkElement part)
         {
             if (!Motion.On(this) || !part.IsVisible || part.ActualWidth <= 0 || part.ActualHeight <= 0) return;
-            _ghost.Show(part, new Rect(part.TranslatePoint(new Point(), this), part.RenderSize));
-            Effects.Run(_ghost, OpacityProperty, 1, 0, Motion.LeaveTime, Motion.Exit, _ghost.Clear);
+            var ghost = _ghosts.FirstOrDefault(g => !g.IsShown) ?? _ghosts[0];
+            try
+            {
+                ghost.Show(part, this);
+            }
+            catch (Exception ex)
+            {
+                // Without memory for the picture the part just disappears; whatever removed it goes on.
+                Log.Write("fade out not drawn", ex);
+                return;
+            }
+            Effects.Run(ghost, OpacityProperty, 1, 0, Motion.LeaveTime, Motion.Exit, ghost.Clear);
         }
 
-        internal bool IsFadingOut => _ghost.IsShown;
+        /// <summary>For tests: how many parts that have left are still fading.</summary>
+        internal int FadingOut => _ghosts.Count(g => g.IsShown);
+        internal bool IsFadingOut => FadingOut > 0;
 
         /// <summary>The picture of a part that has left. It is no control: nothing to click and nothing to read out.</summary>
         sealed class Ghost : FrameworkElement
@@ -88,10 +106,15 @@ namespace Shutdown.Ui
 
             public bool IsShown => _picture != null;
 
-            public void Show(FrameworkElement part, Rect place)
+            public void Show(FrameworkElement part, UIElement area)
             {
                 var dpi = VisualTreeHelper.GetDpi(part);
-                var size = part.RenderSize;
+                // A part that is still rising into its place is painted with its rise, so the picture starts at the
+                // place itself and is that much taller.
+                double rise = part.RenderTransform.Value.OffsetY;
+                var place = part.TranslatePoint(new Point(), area);
+                place.Y -= rise;
+                var size = new Size(part.RenderSize.Width, part.RenderSize.Height + Math.Max(0, rise));
                 var visual = new DrawingVisual();
                 using (var dc = visual.RenderOpen())
                     dc.DrawRectangle(new VisualBrush(part)
@@ -104,7 +127,7 @@ namespace Shutdown.Ui
                 picture.Render(visual);
                 picture.Freeze();
                 _picture = picture;
-                _place = new Rect(place.TopLeft, new Size(picture.Width, picture.Height));
+                _place = new Rect(place, new Size(picture.Width, picture.Height));
                 InvalidateVisual();
             }
 
@@ -120,14 +143,15 @@ namespace Shutdown.Ui
             }
         }
 
-        // The picture lies under the content, so something new in the same place covers it.
-        protected override int VisualChildrenCount => base.VisualChildrenCount + 1;
+        // The pictures lie under the content, so something new in the same place covers it.
+        protected override int VisualChildrenCount => base.VisualChildrenCount + _ghosts.Length;
 
-        protected override Visual GetVisualChild(int index) => index == 0 ? _ghost : base.GetVisualChild(index - 1);
+        protected override Visual GetVisualChild(int index) => 
+            index < _ghosts.Length ? _ghosts[index] : base.GetVisualChild(index - _ghosts.Length);
 
         protected override Size MeasureOverride(Size constraint)
         {
-            _ghost.Measure(constraint);
+            foreach (var ghost in _ghosts) ghost.Measure(constraint);
             if (Child == null) return new Size();
             Child.Measure(new Size(constraint.Width, double.PositiveInfinity));
             var desired = Child.DesiredSize;
@@ -187,7 +211,7 @@ namespace Shutdown.Ui
 
         protected override Size ArrangeOverride(Size arrangeSize)
         {
-            _ghost.Arrange(new Rect(arrangeSize));
+            foreach (var ghost in _ghosts) ghost.Arrange(new Rect(arrangeSize));
             Child?.Arrange(new Rect(0, 0, arrangeSize.Width, Math.Max(arrangeSize.Height, Child.DesiredSize.Height)));
             if (IsMoving) UpdateClip(arrangeSize.Width);
             return arrangeSize;
