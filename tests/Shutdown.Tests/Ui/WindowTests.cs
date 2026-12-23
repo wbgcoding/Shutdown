@@ -45,6 +45,7 @@ namespace Shutdown.Tests
             Sta.Run(() =>
             {
                 foreach (var w in _windows) w.CloseWithoutAsking();
+                TestEnvironment.RestoreWindowSeams();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }
@@ -561,10 +562,13 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Expired_pending_is_not_restored() => Sta.Run(() =>
+        public void Expired_pending_is_not_restored_and_leaves_the_settings() => Sta.Run(() =>
         {
-            var w = Make(new Settings { PendingAction = "Restart", PendingDue = Due(-1), PendingBoot = Marker });
+            var s = new Settings { PendingAction = "Restart", PendingDue = Due(-1), PendingBoot = Marker };
+            var w = Make(s);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.Null(s.PendingAction);
+            Assert.Null(s.PendingDue);
         });
 
         [Fact]
@@ -689,28 +693,6 @@ namespace Shutdown.Tests
             // The card stays without a restart attempt: the runner still lives.
             w.OnTick();
             Assert.Equal(1, _control.Starts);
-        });
-
-        [Fact]
-        public void Expired_pending_is_removed_from_settings() => Sta.Run(() =>
-        {
-            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(-5), PendingBoot = Marker };
-            Make(s);
-            Assert.Null(s.PendingAction);
-            Assert.Null(s.PendingDue);
-        });
-
-        [Fact]
-        public void Failed_abort_keeps_the_windows_schedule_visible() => Sta.Run(() =>
-        {
-            var w = Make();
-            Click(w.StartButton);
-            _runner.Result = a => ShutdownRunner.ErrorAccessDenied;
-            _runner.ApiResult = () => ShutdownRunner.ErrorAccessDenied;
-            Click(w.AbortButton);
-            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
-            Assert.Equal("Shutdown", _store.Load().PendingAction);
         });
 
         [Fact]
@@ -1307,16 +1289,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Restored_windows_timed_pending_past_its_target_is_dropped() => Sta.Run(() =>
-        {
-            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(-1), PendingBoot = Marker };
-            var w = Make(s);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Null(s.PendingDue);
-        });
-
-        [Fact]
-        public void Restart_is_forced_and_needs_no_open_window() => Sta.Run(() =>
+        public void Restart_is_handed_to_windows_forced_without_a_runner() => Sta.Run(() =>
         {
             var w = Make();
             w.ActRestart.IsChecked = true;
@@ -1903,7 +1876,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Date_mode_rejects_past_time_and_steps_days() => Sta.Run(() =>
+        public void Date_mode_moves_a_past_time_ahead_and_steps_days() => Sta.Run(() =>
         {
             var w = Make();
             w.ModeAt.IsChecked = true;

@@ -35,7 +35,7 @@ namespace Shutdown.Tests
             Sta.Run(() =>
             {
                 foreach (var w in _windows) w.Close();
-                Loc.I.Apply("en");
+                TestEnvironment.RestoreWindowSeams();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }

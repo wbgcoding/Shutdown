@@ -33,7 +33,7 @@ namespace Shutdown.Tests
                 foreach (var w in _windows) w.CloseWithoutAsking();
                 Motion.Animations = _animations;
                 Motion.SystemAllows = _systemAllows;
-                Loc.I.Apply("en");
+                TestEnvironment.RestoreWindowSeams();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }

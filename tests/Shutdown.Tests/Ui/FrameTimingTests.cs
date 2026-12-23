@@ -47,7 +47,7 @@ namespace Shutdown.Tests
                 Motion.Animations = _animations;
                 Motion.SystemAllows = _systemAllows;
                 SetFrameRate(_frameRate);
-                Loc.I.Apply("en");
+                TestEnvironment.RestoreWindowSeams();
             });
             try { Directory.Delete(_dir, true); } catch { }
         }

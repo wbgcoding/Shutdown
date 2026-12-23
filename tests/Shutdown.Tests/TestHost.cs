@@ -113,6 +113,17 @@ namespace Shutdown.Tests
 
     static class TestEnvironment
     {
+        static Func<TimeSpan> _uptime;
+        static Func<string> _bootMarker;
+
+        /// <summary>Puts back what every window test replaces: the clock seams and the language. Call on the window thread.</summary>
+        internal static void RestoreWindowSeams()
+        {
+            MainWindow.Uptime = _uptime;
+            MainWindow.BootMarker = _bootMarker;
+            Loc.I.Apply("en");
+        }
+
         /// <summary>Runs before any test: nothing a test does may reach the real log or shut the PC down.</summary>
         [System.Runtime.CompilerServices.ModuleInitializer]
         internal static void Init()
@@ -120,6 +131,8 @@ namespace Shutdown.Tests
             ShutdownRunner.BlockedForTests = true;
             SuspendRunner.BlockedForTests = true;
             RunnerControl.BlockedForTests = true;
+            _uptime = MainWindow.Uptime;
+            _bootMarker = MainWindow.BootMarker;
             MainWindow.Flash = _ => { };
             MainWindow.ShowNoActivate = _ => { };
             MainWindow.InputSaveDelay = TimeSpan.Zero;
