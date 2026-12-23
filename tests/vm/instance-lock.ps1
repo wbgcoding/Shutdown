@@ -11,6 +11,11 @@ function WaitWindow([int]$ms) {
     }
     return $null
 }
+# Notepad windows that were open before belong to someone else and stay.
+$foreignNotepads = @(Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+function Stop-OwnNotepad {
+    Get-Process notepad -ErrorAction SilentlyContinue | Where-Object { $foreignNotepads -notcontains $_.Id } | Stop-Process -Force
+}
 $failures = New-Object System.Collections.Generic.List[string]
 function Check([bool]$ok, [string]$line) {
     if ($ok) { "OK    $line" } else { $failures.Add($line); "FAIL  $line" }
@@ -144,7 +149,7 @@ try {
     $newLeft = @(Get-Process -Name $newName -ErrorAction SilentlyContinue).Count
     $front = $new -and (ForegroundPid) -eq $new.Id
     Check ($oldLeft -eq 0 -and $newLeft -eq 1 -and $front) "older build: old processes=$oldLeft, newer processes=$newLeft, foreground is newer=$([bool]$front)"
-    Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+    Stop-OwnNotepad
 
     # Case 6: the same build started again comes to the front over another window.
     Start-AsUser notepad
@@ -158,7 +163,7 @@ try {
 catch { Check $false "stopped early: $_" }
 finally {
     if ($m) { $m.Dispose() }
-    Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+    Stop-OwnNotepad
     Get-Process -Name $name, $newName -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Milliseconds 500
     Remove-Item $newer -Force -ErrorAction SilentlyContinue
