@@ -102,7 +102,16 @@ try {
 
     # Builds of the same version are ordered by the exe's write time: a copy dated later counts as newer.
     Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
-[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);'
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);
+[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, System.IntPtr extra);'
+    # Windows lets only the program that got the last input bring a window to the front, as a click on the icon
+    # does. A key press gives this script the same right (F24: no program reacts to it).
+    function Start-AsUser([string]$Path) {
+        [W.U]::keybd_event(0x87, 0, 0, [IntPtr]::Zero)
+        [W.U]::keybd_event(0x87, 0, 2, [IntPtr]::Zero)
+        Start-Sleep -Milliseconds 100
+        Start-Process $Path | Out-Null
+    }
     function ForegroundPid { $fp = 0; [W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$fp) | Out-Null; $fp }
     Copy-Item $Exe $newer -Force
     (Get-Item $newer).LastWriteTime = (Get-Item $Exe).LastWriteTime.AddHours(1)
@@ -117,9 +126,9 @@ try {
     }
 
     # Case 4: a newer build replaces the running older one.
-    Start-Process $Exe | Out-Null
+    Start-AsUser $Exe
     $old = WaitWindowOf $name 8000
-    Start-Process $newer | Out-Null
+    Start-AsUser $newer
     $new = WaitWindowOf $newName 8000
     Start-Sleep -Milliseconds 1000
     $oldLeft = @(Get-Process -Name $name -ErrorAction SilentlyContinue).Count
@@ -127,9 +136,9 @@ try {
     Check ($oldLeft -eq 0 -and $new -and $front) "newer build: old processes left=$oldLeft, new window=$([bool]$new), foreground is new=$([bool]$front)"
 
     # Case 5: an older build started while the newer one runs only brings the newer one to the front.
-    Start-Process notepad | Out-Null
+    Start-AsUser notepad
     Start-Sleep -Milliseconds 1500
-    Start-Process $Exe | Out-Null
+    Start-AsUser $Exe
     Start-Sleep -Milliseconds 3000
     $oldLeft = @(Get-Process -Name $name -ErrorAction SilentlyContinue).Count
     $newLeft = @(Get-Process -Name $newName -ErrorAction SilentlyContinue).Count
@@ -138,9 +147,9 @@ try {
     Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 
     # Case 6: the same build started again comes to the front over another window.
-    Start-Process notepad | Out-Null
+    Start-AsUser notepad
     Start-Sleep -Milliseconds 1500
-    Start-Process $newer | Out-Null
+    Start-AsUser $newer
     Start-Sleep -Milliseconds 3000
     $newLeft = @(Get-Process -Name $newName -ErrorAction SilentlyContinue).Count
     $front = $new -and (ForegroundPid) -eq $new.Id
