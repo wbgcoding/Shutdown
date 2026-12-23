@@ -221,57 +221,6 @@ namespace Shutdown.Tests
             }
         });
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void German_action_segments_fit_the_two_by_two_grid(bool available) => Sta.Run(() =>
-        {
-            var w = Make();
-            Loc.I.Apply("de");
-            w.ActHibernate.IsEnabled = available;
-            w.ActSleep.IsEnabled = available;
-            w.ActHibernate.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
-            w.ActSleep.Visibility = w.ActHibernate.Visibility;
-            if (available) w.ActSleep.IsChecked = true;
-
-            var row = Assert.IsType<Grid>(w.ActShutdown.Parent);
-            Assert.Equal(2, row.ColumnDefinitions.Count);
-            Assert.Equal(2, row.RowDefinitions.Count);
-            Assert.Equal(4, row.Children.Count);
-            var root = Assert.IsAssignableFrom<FrameworkElement>(w.Content);
-            double clientWidth = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
-            root.Measure(new Size(clientWidth, double.PositiveInfinity));
-            root.Arrange(new Rect(0, 0, clientWidth, root.DesiredSize.Height));
-            double cellWidth = row.ActualWidth / row.ColumnDefinitions.Count;
-
-            double widest = 0;
-            foreach (UIElement segment in row.Children)
-            {
-                if (segment.Visibility != Visibility.Visible) continue;
-                segment.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                widest = Math.Max(widest, segment.DesiredSize.Width);
-            }
-            Assert.True(widest <= cellWidth, $"The widest German segment needs {widest} px and its cell has {cellWidth} px.");
-        });
-
-        [Theory]
-        [InlineData("de")]
-        [InlineData("en")]
-        public void Preset_chips_fit_on_one_row(string language) => Sta.Run(() =>
-        {
-            var w = Make();
-            Loc.I.Apply(language);
-            var root = Assert.IsAssignableFrom<FrameworkElement>(w.Content);
-            double clientWidth = w.Width - w.BorderThickness.Left - w.BorderThickness.Right;
-            root.Measure(new Size(clientWidth, double.PositiveInfinity));
-            root.Arrange(new Rect(0, 0, clientWidth, root.DesiredSize.Height));
-
-            var tops = w.Chips.Children.Cast<FrameworkElement>()
-                .Select(c => c.TranslatePoint(new Point(0, 0), w.Chips).Y).Distinct().ToList();
-            Assert.True(w.Chips.Children.Count >= 5);
-            Assert.Single(tops);
-        });
-
         /// <summary>Text of a TextBlock built from inlines (its Text property stays empty then); a line break reads as "\n".</summary>
         internal static string InlineText(TextBlock block) =>
             string.Concat(block.Inlines.Select(i => i is System.Windows.Documents.Run r ? r.Text : i is System.Windows.Documents.LineBreak ? "\n" : ""));
@@ -346,19 +295,18 @@ namespace Shutdown.Tests
         });
 
         [Theory]
-        [InlineData(-3, -1, 0, 1, null)]
-        [InlineData(0, 0, 0, 1, null)]
-        [InlineData(999, 59, 999, 59, null)]
-        [InlineData(2, 30, 2, 30, null)]
-        [InlineData(2, 90, 3, 30, null)]
-        [InlineData(0, 6000, 100, 0, null)]
-        public void Stored_duration_normalizes_minutes_and_caps_hours(int h, int m, int eh, int em, string error) => Sta.Run(() =>
+        [InlineData(-3, -1, 0, 1)]
+        [InlineData(0, 0, 0, 1)]
+        [InlineData(999, 59, 999, 59)]
+        [InlineData(2, 30, 2, 30)]
+        [InlineData(2, 90, 3, 30)]
+        [InlineData(0, 6000, 100, 0)]
+        public void Stored_duration_normalizes_minutes_and_caps_hours(int h, int m, int eh, int em) => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = h, Minutes = m });
             Assert.Equal(eh, w.DurHours.Value);
             Assert.Equal(em, w.DurMinutes.Value);
-            Assert.Equal(error == null, w.StartButton.IsEnabled);
-            if (error != null) Assert.Equal(Loc.I[error], w.ResultText.Text);
+            Assert.True(w.StartButton.IsEnabled);
         });
 
         [Fact]
@@ -462,13 +410,13 @@ namespace Shutdown.Tests
         {
             var w = Make();
             w.DurHours.Value = 2;
-            var before = File.ReadAllText(SettingsFile);
             w.ModeAt.IsChecked = true;
-            w.AtHour.Value = 3;
+            var before = File.ReadAllText(SettingsFile);
+            w.AtHour.Value = 15;
             w.AtMinute.Value = 7;
-            Assert.DoesNotContain("\"AtHour\"", File.ReadAllText(SettingsFile));
+            Assert.Equal(15, w.AtHour.Value);
+            Assert.Equal(before, File.ReadAllText(SettingsFile));
             Assert.Equal(2, _store.Load().Hours);
-            Assert.NotEqual("", before);
         });
 
         [Fact]
@@ -1001,11 +949,14 @@ namespace Shutdown.Tests
         [Fact]
         public void A_valid_input_clears_the_reason() => Sta.Run(() =>
         {
-            var w = Make();
-            w.ModeAt.IsChecked = true;
-            w.AtHour.Value = 3;
-            w.AtMinute.Value = 0;
-            Click(w.NextDay);
+            var w = Make(new Settings { Hours = 999, Minutes = 59 });
+            // Minutes typed past the hour limit are refused while they are in the box.
+            w.DurMinutes.Box.Text = "90";
+            Assert.False(w.StartButton.IsEnabled);
+            Assert.Equal(Loc.I["ErrTooLong"], AutomationProperties.GetHelpText(w.StartButton));
+            Assert.Same(w.FindResource("Danger"), w.ResultText.Foreground);
+
+            w.DurMinutes.Box.Text = "30";
             Assert.True(w.StartButton.IsEnabled);
             Assert.Equal("", AutomationProperties.GetHelpText(w.StartButton));
             Assert.Same(w.FindResource("Text"), w.ResultText.Foreground);

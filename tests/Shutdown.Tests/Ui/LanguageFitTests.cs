@@ -109,6 +109,9 @@ namespace Shutdown.Tests
             {
                 var w = Make(language);
                 var row = Assert.IsType<Grid>(w.ActShutdown.Parent);
+                Assert.Equal(2, row.ColumnDefinitions.Count);
+                Assert.Equal(2, row.RowDefinitions.Count);
+                Assert.Equal(4, row.Children.Count);
                 foreach (bool hibernate in new[] { true, false })
                 foreach (bool sleep in new[] { true, false })
                 {
@@ -290,40 +293,15 @@ namespace Shutdown.Tests
 
         [Theory]
         [MemberData(nameof(AllLanguages))]
-        public void The_close_question_keeps_its_button_on_one_line(string language) => Sta.Run(() =>
+        public void The_close_question_timer_row_and_quit_button_fit(string language) => Sta.Run(() =>
         {
             var w = Make(language);
             w.CloseConfirm.Visibility = Visibility.Visible;
             w.CloseTitle.Text = Loc.I["ActSleep"];
-            // A date further out than tomorrow, as a schedule days ahead shows it.
-            var target = new System.DateTime(2026, 12, 8, 17, 40, 0);
-            w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I.DateText(target), Loc.I.TimeText(target));
-            var longest = new TimeSpan(6, 23, 59, 59);
-            w.CloseDays.Text = Loc.I.ClockDayCount(longest);
-            w.CloseDays.Visibility = Visibility.Visible;
-            w.CloseClock.Text = Loc.I.ClockTime(longest);
-            w.CloseClock.FontSize = 16;
-            LayOut(w);
-
-            var quit = Assert.IsType<TextBlock>(w.CloseQuitButton.Content);
-            Assert.True(OnOneLine(quit), $"[{language}] \"{quit.Text}\" wraps at {quit.ActualWidth:F1} px.");
-            Assert.True(OnOneLine(w.CloseTitle), $"[{language}] \"{w.CloseTitle.Text}\" wraps beside the countdown.");
-            Assert.True(OnOneLine(w.CloseWhen), $"[{language}] \"{w.CloseWhen.Text}\" wraps beside the countdown.");
-            var panel = (FrameworkElement)w.CloseDontAsk.Parent;
-            Assert.True(NaturalWidth(w.CloseDontAsk) <= panel.ActualWidth, $"[{language}] the box is wider than the dialog.");
-            Assert.True(w.CloseClock.ActualWidth > 0, $"[{language}] the countdown has no room.");
-        });
-
-        [Theory]
-        [MemberData(nameof(AllLanguages))]
-        public void The_close_question_timer_row_and_quit_button_fit(string language) => Sta.Run(() =>
-        {
             foreach (bool days in new[] { false, true })
                 foreach (bool timerOn in new[] { true, false })
                 {
-                    var w = Make(language);
-                    w.CloseConfirm.Visibility = Visibility.Visible;
-                    w.CloseTitle.Text = Loc.I["ActSleep"];
+                    // A date further out than tomorrow, as a schedule days ahead shows it.
                     var target = new System.DateTime(2026, 12, 8, 17, 40, 0);
                     w.CloseWhen.Text = Loc.I.F("SummaryAt", Loc.I.DateText(target), Loc.I.TimeText(target));
                     var left = days ? new TimeSpan(6, 23, 59, 59) : new TimeSpan(5, 59, 59);
@@ -348,6 +326,8 @@ namespace Shutdown.Tests
                     Assert.True(OnOneLine(w.CloseHeading), $"{where} the heading \"{w.CloseHeading.Text}\" wraps.");
                     Assert.True(OnOneLine(w.CloseTitle), $"{where} \"{w.CloseTitle.Text}\" wraps beside the countdown.");
                     Assert.True(OnOneLine(w.CloseWhen), $"{where} \"{w.CloseWhen.Text}\" wraps beside the countdown.");
+                    Assert.True(NaturalWidth(w.CloseDontAsk) <= ((FrameworkElement)w.CloseDontAsk.Parent).ActualWidth, $"{where} the box is wider than the dialog.");
+                    Assert.True(w.CloseClock.ActualWidth > 0, $"{where} the countdown has no room.");
                 }
         });
     }
