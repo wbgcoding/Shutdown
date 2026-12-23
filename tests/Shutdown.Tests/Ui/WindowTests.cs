@@ -1479,6 +1479,7 @@ namespace Shutdown.Tests
                 MainWindow.SleepAllowed = () => allowedNow;
                 w.ApplyCommand(CommandLine.Parse(new[] { option }));
 
+                Assert.Equal(allowedNow ? Visibility.Visible : Visibility.Collapsed, segment.Visibility);
                 Assert.Equal(allowedNow, segment.IsEnabled);
                 Assert.Equal(allowedNow, segment.IsChecked == true);
                 Assert.Equal(allowedNow ? Visibility.Collapsed : Visibility.Visible, w.MessageCard.Visibility);
@@ -1490,6 +1491,26 @@ namespace Shutdown.Tests
                 MainWindow.HibernateAllowed = hibernateAllowed;
                 MainWindow.SleepAllowed = sleepAllowed;
             }
+        });
+
+        [Fact]
+        public void A_time_alone_does_not_schedule_a_selected_action_the_PC_no_longer_offers() => Sta.Run(() =>
+        {
+            var hibernateAllowed = MainWindow.HibernateAllowed;
+            try
+            {
+                MainWindow.HibernateAllowed = () => true;
+                var w = Make(new Settings { Action = "Hibernate" });
+                Assert.True(w.ActHibernate.IsChecked);
+
+                MainWindow.HibernateAllowed = () => false;
+                w.ApplyCommand(CommandLine.Parse(new[] { "--in", "30" }));
+
+                Assert.Equal(Loc.I["HibernateUnavailable"], w.MessageText.Text);
+                Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+                Assert.Empty(_runner.Calls);
+            }
+            finally { MainWindow.HibernateAllowed = hibernateAllowed; }
         });
 
         [Fact]

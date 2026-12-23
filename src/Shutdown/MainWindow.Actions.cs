@@ -33,18 +33,27 @@ namespace Shutdown
 
             var button = Enum.TryParse(stored, out PowerAction action) && Enum.IsDefined(typeof(PowerAction), stored.Trim())
                 ? ActionButton(action) : ActShutdown;
-            (button.IsEnabled ? button : ActShutdown).IsChecked = true;
+            (IsOffered(button) ? button : ActShutdown).IsChecked = true;
         }
 
         // The app can stay open in the tray for days while hibernation or sleep gets turned on or off.
         // An action this PC does not offer is not shown at all; it stays disabled too, so commands are refused.
-        void RefreshActionAvailability()
+        internal void RefreshActionAvailability()
+        {
+            ShowAvailableActions();
+            if (!IsOffered(ActionButton(SelectedAction))) ActShutdown.IsChecked = true;
+        }
+
+        /// <summary>Shows what the PC offers now and leaves the selection as it is.</summary>
+        void ShowAvailableActions()
         {
             SetAvailable(ActHibernate, HibernateAllowed());
             SetAvailable(ActSleep, SleepAllowed());
-            if (!ActionButton(SelectedAction).IsEnabled) ActShutdown.IsChecked = true;
             LayoutActions();
         }
+
+        // Not IsEnabled: that is false for every action while the close question disables the content.
+        static bool IsOffered(RadioButton button) => button.Visibility == Visibility.Visible;
 
         static void SetAvailable(RadioButton button, bool available)
         {
@@ -56,7 +65,7 @@ namespace Shutdown
         void LayoutActions()
         {
             var shown = new[] { ActShutdown, ActRestart, ActHibernate, ActSleep }
-                .Where(b => b.Visibility == Visibility.Visible).ToList();
+                .Where(IsOffered).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
                 Grid.SetRow(shown[i], i / 2);

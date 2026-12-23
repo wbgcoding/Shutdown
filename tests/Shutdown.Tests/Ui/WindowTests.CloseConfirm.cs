@@ -51,6 +51,36 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Coming_back_to_the_window_with_the_question_open_keeps_the_selected_action() => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out _);
+            w.ActHibernate.IsChecked = true;
+            w.Close();
+            Assert.True(w.IsCloseConfirmOpen);
+
+            w.RefreshActionAvailability();
+
+            Assert.True(w.ActHibernate.IsChecked);
+        });
+
+        [Theory]
+        [InlineData("--restart")]
+        [InlineData("--hibernate")]
+        public void A_command_with_the_question_open_is_applied_and_takes_the_question_away(string option) => Sta.Run(() =>
+        {
+            var w = ScheduledAndShown(out var closed);
+            w.Close();
+            Assert.True(w.IsCloseConfirmOpen);
+
+            w.ApplyCommand(CommandLine.Parse(new[] { option }));
+
+            Assert.False(closed[0]);
+            Assert.False(w.IsCloseConfirmOpen);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.True((option == "--restart" ? w.ActRestart : w.ActHibernate).IsChecked);
+        });
+
+        [Fact]
         public void The_question_has_no_dark_edge_and_dims_the_window_lightly() => Sta.Run(() =>
         {
             var w = ScheduledAndShown(out _);

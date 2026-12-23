@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [1.5.0] - unreleased
+
+### Fixed
+- Switching to another program and back while the close question is open no longer changes the selected action to Shut down.
+- A command sent while the close question is open is carried out; before, it was refused as unavailable on this PC.
+- A command with only a time no longer schedules hibernation or sleep on a PC where it has since been turned off, and an action that has become available is shown at once.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

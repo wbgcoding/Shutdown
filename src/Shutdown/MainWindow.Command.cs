@@ -7,6 +7,8 @@ namespace Shutdown
     {
         internal void ApplyCommand(Command command)
         {
+            // A command answers a close question that is still open, and its result shows in the window behind it.
+            HideCloseConfirm(instant: true);
             if (command.Error != null)
             {
                 ShowError("ErrCommandLine", command.Error, false);
@@ -19,23 +21,22 @@ namespace Shutdown
             }
 
             // A command can arrive long after the last activation; check what the PC allows now.
-            ActHibernate.IsEnabled = HibernateAllowed();
-            ActSleep.IsEnabled = SleepAllowed();
-            var action = command.Action.HasValue ? ActionButton(command.Action.Value) : null;
-            if (action?.IsEnabled == false)
+            ShowAvailableActions();
+            bool timed = command.CountdownMinutes.HasValue || command.At.HasValue;
+            if (command.Action == null && !timed) return;
+            var wanted = command.Action ?? SelectedAction;
+            var action = ActionButton(wanted);
+            if (!IsOffered(action))
             {
-                ShowError(command.Action == PowerAction.Sleep ? "SleepUnavailable" : "HibernateUnavailable", null, false);
+                ShowError(wanted == PowerAction.Sleep ? "SleepUnavailable" : "HibernateUnavailable", null, false);
                 return;
             }
-
-            bool timed = command.CountdownMinutes.HasValue || command.At.HasValue;
-            if (action == null && !timed) return;
 
             // Save only after the action, mode and fields agree.
             _loading = true;
             try
             {
-                if (action != null) action.IsChecked = true;
+                action.IsChecked = true;
                 if (command.CountdownMinutes is int countdown)
                 {
                     ModeCountdown.IsChecked = true;
