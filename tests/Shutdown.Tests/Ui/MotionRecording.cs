@@ -116,7 +116,8 @@ namespace Shutdown.Tests
             await Change("extend", () => Click(w.Extend15Button));
             await Shots("extend", () => Click(w.Extend15Button), 40, 80, 400);
             await Pair("close-question", () => w.Close(), () => Click(w.CloseBackButton));
-            w.Close();
+            // The first bit of the way lies over the title bar.
+            await Shots("close-question-early", () => w.Close(), 15, 30);
             await Task.Delay(400);
             await Pair("switch", () => w.CloseTimerToggle.IsChecked = false, () => w.CloseTimerToggle.IsChecked = true);
             await Pair("check", () => w.CloseDontAsk.IsChecked = true, () => w.CloseDontAsk.IsChecked = false);

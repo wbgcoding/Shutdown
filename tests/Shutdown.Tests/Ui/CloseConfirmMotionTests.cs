@@ -82,7 +82,26 @@ namespace Shutdown.Tests
         static TranslateTransform Shift(MainWindow w) => w.CloseCard.RenderTransform as TranslateTransform;
 
         static bool AtRest(MainWindow w) =>
-            !w.CloseConfirm.HasAnimatedProperties && w.CloseConfirm.Opacity == 1 && (Shift(w)?.Y ?? 0) == 0;
+            !w.CloseConfirm.HasAnimatedProperties && w.CloseCard.Opacity == 1 && w.CloseBody.Opacity == 1 &&
+            w.CloseDim.Opacity == 0.6 && w.CloseCard.Clip == null && (Shift(w)?.X ?? 0) == 0 && (Shift(w)?.Y ?? 0) == 0;
+
+        /// <summary>The part of the card that shows, in the window.</summary>
+        static Rect Shape(MainWindow w)
+        {
+            var shape = w.CloseCard.Clip.Bounds;
+            shape.Intersect(new Rect(w.CloseCard.RenderSize));
+            return w.CloseCard.TransformToAncestor(w).TransformBounds(shape);
+        }
+
+        static Rect Place(MainWindow w, FrameworkElement e) => e.TransformToAncestor(w).TransformBounds(new Rect(e.RenderSize));
+
+        static void Same(Rect expected, Rect actual)
+        {
+            Assert.Equal(expected.X, actual.X, 1);
+            Assert.Equal(expected.Y, actual.Y, 1);
+            Assert.Equal(expected.Width, actual.Width, 1);
+            Assert.Equal(expected.Height, actual.Height, 1);
+        }
 
         [Fact]
         public void With_motion_off_the_question_shows_and_hides_at_once() => Sta.Run(() =>
@@ -102,33 +121,40 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void With_motion_on_the_question_fades_in_and_rises_to_rest() => Sta.Run(() =>
+        public void With_motion_on_the_question_grows_out_of_the_close_button_to_rest() => Sta.Run(() =>
         {
             var w = Scheduled(true);
             w.Close();
 
             Assert.True(w.IsCloseConfirmOpen);
             Assert.Equal(Visibility.Visible, w.CloseConfirm.Visibility);
-            Assert.True(w.CloseConfirm.HasAnimatedProperties, "the question should fade in");
-            Assert.Equal(0, w.CloseConfirm.Opacity);
-            Assert.True(w.CloseQuitButton.IsKeyboardFocused, "focus does not wait for the fade");
+            Assert.True(w.CloseConfirm.HasAnimatedProperties, "the question should grow");
+            // A transform given to an element for the first time counts from its next layout on.
+            w.UpdateLayout();
+            Same(Place(w, w.CloseButton), Shape(w));
+            Assert.Equal(0, w.CloseBody.Opacity);
+            Assert.Equal(0, w.CloseDim.Opacity);
+            Assert.True(w.CloseQuitButton.IsKeyboardFocused, "focus does not wait for the motion");
 
-            double lastOpacity = 0, lastY = 8;
+            var last = Shape(w);
+            int between = 0;
             bool settled = PumpUntil(() => AtRest(w), TimeSpan.FromSeconds(5), () =>
             {
-                double opacity = w.CloseConfirm.Opacity, y = Shift(w).Y;
-                Assert.True(opacity >= lastOpacity - 1e-9 && opacity <= 1, $"opacity {lastOpacity} -> {opacity}");
-                Assert.True(y <= lastY + 1e-9 && y >= 0 && y <= 8, $"rise {lastY} -> {y}");
-                lastOpacity = opacity;
-                lastY = y;
+                if (w.CloseCard.Clip == null) return;
+                var shape = Shape(w);
+                Assert.True(shape.Width >= last.Width - 1e-6 && shape.Height >= last.Height - 1e-6, $"{last} -> {shape}");
+                Assert.True(shape.Left <= last.Left + 1e-6 && shape.Bottom >= last.Bottom - 1e-6, $"{last} -> {shape}");
+                if (shape.Width > last.Width) between++;
+                last = shape;
             });
+            Assert.True(between > 0, "never seen on its way");
             Assert.True(settled, "the question never came to rest");
             Assert.Equal(Visibility.Visible, w.CloseConfirm.Visibility);
             Assert.True(w.IsCloseConfirmOpen);
         });
 
         [Fact]
-        public void With_motion_on_the_question_is_closed_at_once_and_gone_after_the_fade() => Sta.Run(() =>
+        public void With_motion_on_the_question_is_closed_at_once_and_gone_once_it_is_back_in_the_close_button() => Sta.Run(() =>
         {
             var w = Scheduled(true);
             w.Close();
@@ -138,10 +164,13 @@ namespace Shutdown.Tests
             Assert.False(w.IsCloseConfirmOpen);
             Assert.True(w.MainContent.IsEnabled);
             Assert.Equal(Visibility.Visible, w.CloseConfirm.Visibility);
-            Assert.True(w.CloseConfirm.HasAnimatedProperties, "the question should fade out");
+            Assert.True(w.CloseConfirm.HasAnimatedProperties, "the question should go back");
             Assert.False(w.CloseConfirm.IsHitTestVisible, "clicks must reach the window during the fade");
 
-            Assert.True(PumpUntil(() => w.CloseConfirm.Visibility == Visibility.Collapsed, TimeSpan.FromSeconds(5)));
+            var last = Place(w, w.CloseCard);
+            Assert.True(PumpUntil(() => w.CloseConfirm.Visibility == Visibility.Collapsed, TimeSpan.FromSeconds(5),
+                () => { if (w.CloseCard.Clip != null) last = Shape(w); }));
+            Assert.True(last.Width < w.CloseCard.ActualWidth, "never seen on its way");
             Assert.True(AtRest(w));
             Assert.True(w.CloseConfirm.IsHitTestVisible);
             Assert.False(w.IsCloseConfirmOpen);
@@ -167,6 +196,21 @@ namespace Shutdown.Tests
             PumpUntil(() => false, TimeSpan.FromMilliseconds(400));
             Assert.Equal(Visibility.Visible, w.CloseConfirm.Visibility);
             Assert.True(w.IsCloseConfirmOpen);
+            Assert.True(AtRest(w));
+        });
+
+        [Fact]
+        public void Dismissing_on_the_way_turns_around_where_the_question_is() => Sta.Run(() =>
+        {
+            var w = Scheduled(true);
+            w.Close();
+            double Progress() => (double)w.CloseConfirm.GetValue(GrowOut.ProgressProperty);
+            Assert.True(PumpUntil(() => Progress() > 0.2, TimeSpan.FromSeconds(5)));
+            double at = Progress();
+            Click(w.CloseBackButton);
+            Assert.InRange(Progress(), 0, at + 0.05);
+            Assert.True(PumpUntil(() => w.CloseConfirm.Visibility == Visibility.Collapsed, TimeSpan.FromSeconds(5),
+                () => Assert.True(w.CloseConfirm.Visibility != Visibility.Visible || Progress() <= at + 0.05)));
             Assert.True(AtRest(w));
         });
 

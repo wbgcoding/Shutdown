@@ -19,12 +19,14 @@ namespace Shutdown
         bool _closeAnswered;
         IInputElement _focusBeforeConfirm;
 
-        // The question counts as open from the moment it is asked until the moment it is dismissed; the fade out that
-        // follows is only a picture of it going away.
+        // The question counts as open from the moment it is asked until the moment it is dismissed; the way back
+        // into the X that follows is only a picture of it going away.
         bool _closeConfirmOpen;
 
-        // The card rises and fades in over the dimmed window; leaving it only fades, quicker.
-        readonly TranslateTransform _closeShift = new TranslateTransform();
+        // The card grows out of the window's X and goes back into it, quicker.
+        GrowOut _closeGrow;
+
+        GrowOut CloseGrow => _closeGrow ?? (_closeGrow = new GrowOut(CloseConfirm, CloseCard, CloseBody, CloseDim));
 
         internal bool IsCloseConfirmOpen => _closeConfirmOpen;
 
@@ -87,35 +89,13 @@ namespace Shutdown
             // Disabled content keeps Tab, Enter and clicks inside the dialog.
             MainContent.IsEnabled = false;
             _closeConfirmOpen = true;
-            // A question still fading out comes back from where it is.
-            bool leaving = CloseConfirm.Visibility == Visibility.Visible;
             CloseConfirm.Visibility = Visibility.Visible;
             CloseConfirm.IsHitTestVisible = true;
             CloseQuitButton.IsDefault = true;
             UpdateLayout();
-            FadeCloseConfirmIn(leaving);
+            // A question still on its way back into the X turns around where it is.
+            CloseGrow.Open(CloseButton);
             CloseQuitButton.Focus();
-        }
-
-        void FadeCloseConfirmIn(bool fromCurrent)
-        {
-            if (!Motion.On(CloseConfirm))
-            {
-                SettleCloseConfirm();
-                return;
-            }
-            double opacity = fromCurrent ? CloseConfirm.Opacity : 0;
-            double rise = fromCurrent ? _closeShift.Y : Motion.Rise;
-            CloseCard.RenderTransform = _closeShift;
-            Effects.Run(CloseConfirm, OpacityProperty, opacity, 1, Motion.DialogTime, Motion.Standard);
-            Effects.Run(_closeShift, TranslateTransform.YProperty, rise, 0, Motion.DialogTime, Motion.Standard);
-        }
-
-        // The question at rest: no animation left holding a value, so the text is drawn sharp.
-        void SettleCloseConfirm()
-        {
-            Effects.Rest(CloseConfirm, OpacityProperty, 1.0);
-            Effects.Rest(_closeShift, TranslateTransform.YProperty, 0.0);
         }
 
         static double NaturalWidth(UIElement element)
@@ -152,8 +132,8 @@ namespace Shutdown
         const double CloseClockSizeAlone = 22, CloseClockSizeUnderDays = 16;
 
         /// <summary>
-        /// Dismisses the question: at once as far as state and focus go, with a short fade as the picture. A window that
-        /// is about to hide passes <paramref name="instant"/>, as a fade cannot run in a hidden window.
+        /// Dismisses the question: at once as far as state and focus go, with its way back into the X as the picture. A
+        /// window that is about to hide passes <paramref name="instant"/>, as nothing moves in a hidden window.
         /// </summary>
         void HideCloseConfirm(bool instant = false)
         {
@@ -167,17 +147,17 @@ namespace Shutdown
             if (instant || !Motion.On(CloseConfirm))
             {
                 CloseConfirm.Visibility = Visibility.Collapsed;
-                SettleCloseConfirm();
+                CloseGrow.Rest();
                 return;
             }
-            // Clicks and Enter go to the window while the question fades out.
+            // Clicks and Enter go to the window while the question goes away.
             CloseQuitButton.IsDefault = false;
             CloseConfirm.IsHitTestVisible = false;
-            Effects.Run(CloseConfirm, OpacityProperty, CloseConfirm.Opacity, 0, Motion.LeaveTime, Motion.Exit, () =>
+            CloseGrow.Close(CloseButton, () =>
             {
                 CloseConfirm.Visibility = Visibility.Collapsed;
                 CloseConfirm.IsHitTestVisible = true;
-                SettleCloseConfirm();
+                CloseGrow.Rest();
             });
         }
 

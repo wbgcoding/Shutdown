@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows Keep
 ## [1.5.0] - unreleased
 
 ### Added
-- More of the window moves with you: the accent stretches as it glides to another choice, buttons give a little when pressed, menus grow out of the pointer, the timer card and messages make room and close up smoothly, when a timer is moved, only the digits that change roll over, the words on the start button roll to the new action, switches and check marks settle softly, and Copy turns into a check. When the content gets shorter, as after cancelling a timer, the edge of the window moves along with it. With animations off in Windows everything still changes at once.
+- More of the window moves with you: the accent stretches as it glides to another choice, buttons give a little when pressed, menus grow out of the pointer, the close question grows out of the X and goes back into it, the timer card and messages make room and close up smoothly, when a timer is moved, only the digits that change roll over, the words on the start button roll to the new action, switches and check marks settle softly, and Copy turns into a check. When the content gets shorter, as after cancelling a timer, the edge of the window moves along with it. With animations off in Windows everything still changes at once.
 
 ### Changed
 - One name for each thing in all ten languages: the notification area menu now says Quit app and Ask before quitting like the close question, and the countdown and the timer no longer share a name in Portuguese and Italian.
