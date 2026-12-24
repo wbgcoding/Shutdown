@@ -125,6 +125,20 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_newer_build_that_gave_up_during_the_wait_leaves_the_window_open() => WithGate((w, gate) =>
+        {
+            Click(w.StartButton);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            // Still fresh when asked for, stale once the runner has answered.
+            Assert.False(w.CloseForNewerBuild(() => gate.IsSet));
+            opener.Dispose();
+            Assert.False(closed);
+            Assert.True(_control.Alive);
+        });
+
+        [Fact]
         public void The_schedule_keeps_the_inputs_of_the_click() => WithGate((w, gate) =>
         {
             w.DurHours.Value = 2;

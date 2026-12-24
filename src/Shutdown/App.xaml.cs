@@ -284,8 +284,8 @@ namespace Shutdown
                     // A newer build takes over unless a schedule exists only in this window (a failed save).
                     // A request that waited about as long as the newer build waits (a busy window) is stale: that build
                     // gives up soon, so closing now could leave no window at all. The margin covers closing the window.
-                    bool stale = signalled.Elapsed > ClaimTimeout - CloseMargin;
-                    if (quit && !stale && w.CloseForNewerBuild()) return;
+                    bool Stale() => signalled.Elapsed > ClaimTimeout - CloseMargin;
+                    if (quit && !Stale() && w.CloseForNewerBuild(Stale)) return;
                     var command = quit ? null : CommandInbox.Take(CommandName, _commands);
                     if (command != null)
                     {

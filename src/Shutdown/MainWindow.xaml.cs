@@ -199,11 +199,14 @@ namespace Shutdown
 
         /// <summary>
         /// Closes for a newer build of the app that was just started; false (window stays) while the
-        /// schedule exists only in this window, with the reason shown.
+        /// schedule exists only in this window, with the reason shown, or when the newer build has given up meanwhile
+        /// (<paramref name="stale"/>, asked once the running work is done).
         /// </summary>
-        public bool CloseForNewerBuild()
+        public bool CloseForNewerBuild(Func<bool> stale = null)
         {
             _lane.Finish();
+            // Finishing may wait for the runner or shutdown.exe longer than the newer build waits.
+            if (stale?.Invoke() == true) return false;
             if (_pendingUnsaved)
             {
                 // The newer copy restores schedules only from the settings file, so it would lose this one.
