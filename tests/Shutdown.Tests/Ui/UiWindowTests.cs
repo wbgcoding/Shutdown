@@ -348,6 +348,8 @@ namespace Shutdown.Tests
             double l = SystemParameters.VirtualScreenLeft, t = SystemParameters.VirtualScreenTop;
             double w = SystemParameters.VirtualScreenWidth, h = SystemParameters.VirtualScreenHeight;
             if (w < 300 || h < 300) return;
+            // Only the rectangle counts here: with monitors of different sizes its corners may be on none of them.
+            MainWindow.ShownByMonitor = p => true;
             Assert.True(OnScreen(l, t));
             Assert.True(OnScreen(l - 50, t - 10));
             Assert.False(OnScreen(l - 51, t));
@@ -360,12 +362,12 @@ namespace Shutdown.Tests
         [Fact]
         public void A_stored_position_on_screen_is_restored() => Sta.Run(() =>
         {
-            double l = SystemParameters.VirtualScreenLeft, t = SystemParameters.VirtualScreenTop;
-            if (SystemParameters.VirtualScreenWidth < 300 || SystemParameters.VirtualScreenHeight < 300) return;
-            var w = Make(new Settings { Left = l + 20, Top = t + 30 });
+            if (SystemParameters.PrimaryScreenWidth < 300 || SystemParameters.PrimaryScreenHeight < 300) return;
+            // The main monitor starts at 0, 0 however the others are arranged.
+            var w = Make(new Settings { Left = 20, Top = 30 });
             Assert.Equal(WindowStartupLocation.Manual, w.WindowStartupLocation);
-            Assert.Equal(l + 20, w.Left);
-            Assert.Equal(t + 30, w.Top);
+            Assert.Equal(20, w.Left);
+            Assert.Equal(30, w.Top);
         });
 
         [Fact]
