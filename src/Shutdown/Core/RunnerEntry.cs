@@ -51,7 +51,7 @@ namespace Shutdown.Core
             using (var stop = new ManualResetEvent(false))
             {
                 notice = StartNotice(
-                    () => new RunnerNotice(new Toast(), () => ScheduleToShow(LoadSchedule, () => runner.Pending), SystemUptime.Now, () => DateTime.Now,
+                    () => new RunnerNotice(new Toast(), () => ScheduleToShow(LoadSchedule, () => runner.Pending), SystemUptime.Now, LocalNow,
                         NoticeTextsFromSettings, runner.CancelFromNotification, OpenWindow, what => Log.Write("runner: " + what)),
                     n => new WindowWatch(MutexWindowLock.Open, wait => stop.WaitOne(wait), n.WindowKilled, n.WindowPresent).Run);
                 try { return runner.Run(); }
@@ -61,6 +61,13 @@ namespace Shutdown.Core
                     stop.Set();
                 }
             }
+        }
+
+        // This process outlives a change of the Windows time zone, and .NET keeps the zone it read first.
+        static DateTime LocalNow()
+        {
+            TimeZoneInfo.ClearCachedData();
+            return DateTime.Now;
         }
 
         // The notification is a courtesy: when it or the watch cannot be set up, the run goes on without it, because

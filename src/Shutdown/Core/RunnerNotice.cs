@@ -79,7 +79,8 @@ namespace Shutdown.Core
                 var schedule = _pending();
                 if (_stopped || schedule == null) return;
                 DateTime now = _now();
-                DateTime target = now + (schedule.Due - _uptime());
+                // Added in UTC: the clock may change between now and the target.
+                DateTime target = now.ToUniversalTime().Add(schedule.Due - _uptime()).ToLocalTime();
                 var texts = _texts(schedule, target, now);
                 _toast.Show(texts.Title, texts.Body,
                     new List<ToastButton> { new ToastButton(texts.CancelLabel, CancelArgument), new ToastButton(texts.OpenLabel, OpenArgument) },

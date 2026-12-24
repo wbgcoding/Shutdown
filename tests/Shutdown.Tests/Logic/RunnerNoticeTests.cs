@@ -45,12 +45,13 @@ namespace Shutdown.Tests
             public StoredSchedule CancelledWith;
             public bool CancelResult = true;
             public bool OpenFails;
+            public DateTime Clock = Now;
             public readonly List<string> Log = new List<string>();
             public RunnerNotice Notice;
 
             public Rig()
             {
-                Notice = new RunnerNotice(Toast, () => Pending, () => TimeSpan.FromHours(10), () => Now,
+                Notice = new RunnerNotice(Toast, () => Pending, () => TimeSpan.FromHours(10), () => Clock,
                     (s, target, now) => new NoticeTexts { Title = "T", Body = s.Action + "|" + target.ToString("HH:mm"), CancelLabel = "C", OpenLabel = "O" },
                     s => { Cancels++; CancelledWith = s; return CancelResult; },
                     () => { Opens++; if (OpenFails) throw new InvalidOperationException("no exe"); },
@@ -68,6 +69,21 @@ namespace Shutdown.Tests
             Assert.Equal("Sleep|12:30", rig.Toast.Body);
             Assert.Equal(new[] { "C", "O" }, rig.Toast.Buttons.Select(b => b.Label));
             Assert.Equal(new[] { "cancel", "open" }, rig.Toast.Buttons.Select(b => b.Argument));
+        }
+
+        [Fact]
+        public void The_due_time_is_right_across_a_clock_change()
+        {
+            var zone = TimeZoneInfo.Local;
+            var day = new DateTime(2026, 1, 1, 12, 0, 0);
+            while (day.Year == 2026 && zone.GetUtcOffset(day) == zone.GetUtcOffset(day.AddDays(2))) day = day.AddDays(1);
+            if (day.Year != 2026) return; // no clock change in this zone, nothing to get wrong
+
+            var rig = new Rig { Clock = day, Pending = Schedule(PowerAction.Sleep, TimeSpan.FromHours(10 + 48)) };
+            rig.Notice.WindowKilled();
+
+            DateTime expected = day.ToUniversalTime().AddHours(48).ToLocalTime();
+            Assert.Equal("Sleep|" + expected.ToString("HH:mm"), rig.Toast.Body);
         }
 
         [Fact]
