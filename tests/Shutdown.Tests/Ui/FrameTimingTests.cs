@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -470,13 +471,27 @@ namespace Shutdown.Tests
                 P("offset", () => w.ModeArea.Offset, 1),
                 P("extend", () => w.MainCard.Extend, 1),
                 P("belowY", () => below.Y, 1),
-                P("winActual", () => w.ActualHeight),
+                P("winActual", () => ShownHeight(w)),
                 P("fade", () => (w.ModeArea.Child as UIElement)?.Opacity ?? 1, StandardSlope / Ms(SmoothHeight.FadeTime), 1, 1),
                 P("riseY", () => TranslateY(w.ModeArea.Child), StandardSlope * 8 / Ms(SmoothHeight.FadeTime), -1, 0),
                 P("sliderX", () => slider.IndicatorRect.X),
                 P("sliderTo", () => slider.IndicatorTarget.X),
             };
         }
+
+        // The height as Windows shows it; WPF does not hear of an edge that is still moving.
+        static double ShownHeight(Window w)
+        {
+            Assert.True(GetWindowRect(new System.Windows.Interop.WindowInteropHelper(w).Handle, out var r));
+            return (r.Bottom - r.Top) / VisualTreeHelper.GetDpi(w).DpiScaleY;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct ScreenRect { public int Left, Top, Right, Bottom; }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool GetWindowRect(IntPtr window, out ScreenRect rect);
 
         void ModeCase(string name, MainWindow w, Action start, bool shrinks = false)
         {
@@ -500,8 +515,7 @@ namespace Shutdown.Tests
                 if (win[k] != win[k - 1])
                     changes.Add($"frame {k}: {F(win[k - 1])} -> {F(win[k])} (dt {F(rec.Frames[k].Rt - rec.Frames[k - 1].Rt)} ms)");
             Write(rec, st, $"  slide distance {F(distance)} px, slider distance {F(sliderDistance)} px\n  window height changes: {string.Join("; ", changes)}\n" + Latency(rec));
-            // A shrinking window follows the slide, one resize per frame at most.
-            CheckCommon(rec, st, 8, shrinks ? 1 : 0.25);
+            CheckCommon(rec, st, 8, 0.25);
             Assert.True(distance > 0, "no slide happened");
             Final(rec, "offset", 0);
             Final(rec, "extend", 0);
@@ -515,6 +529,7 @@ namespace Shutdown.Tests
                 Assert.Equal(offset[k], extend[k], 9);
                 Assert.Equal(offset[k], belowY[k], 9);
             }
+            Assert.True(st.LayoutFrames <= 5, $"{st.LayoutFrames} frames ran a layout pass");
             if (shrinks)
             {
                 Assert.True(changes.Count >= 5, "the window did not follow: " + string.Join("; ", changes));
@@ -523,7 +538,6 @@ namespace Shutdown.Tests
             }
             // A growing window changes height at the start and at the end of the slide, never in between.
             Assert.True(changes.Count <= 2, "window height changes: " + string.Join("; ", changes));
-            Assert.True(st.LayoutFrames <= 5, $"{st.LayoutFrames} frames ran a layout pass");
         }
 
         [Fact]
@@ -994,7 +1008,7 @@ namespace Shutdown.Tests
             roll.SetValue(position, 0.0);
 
             // The mode area: offset change moves the card edge and the rows below (and the clip while moving).
-            var slide = Private(typeof(SmoothHeight), "SlideProperty");
+            var slide = Private(typeof(SmoothHeight), "OffsetProperty");
             double o = 0;
             double idle = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(slide, o); });
             lines.AppendLine($"  SmoothHeight.Offset -> Extend + below shift: {idle * 1000:0.0} us");
@@ -1005,8 +1019,7 @@ namespace Shutdown.Tests
             Assert.True(w.ModeArea.IsMoving, "no slide to measure the moving clip in");
             w.ModeArea.BeginAnimation(slide, null);
             o = 0;
-            // A closing area waits for the window; Follow is the step the window takes.
-            double moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(slide, o); w.ModeArea.Follow(); });
+            double moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(slide, o); });
             lines.AppendLine($"  same while the clip moves too: {moving * 1000:0.0} us");
 
             // The clip at the arrows: runs after every layout pass.

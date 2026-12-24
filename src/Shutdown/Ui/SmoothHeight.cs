@@ -23,10 +23,9 @@ namespace Shutdown.Ui
     /// </remarks>
     public sealed class SmoothHeight : Decorator
     {
-        // Where the clock has the slide; Offset is what is drawn of it.
-        static readonly DependencyProperty SlideProperty = DependencyProperty.Register(
-            "Slide", typeof(double), typeof(SmoothHeight),
-            new PropertyMetadata(0.0, (d, e) => ((SmoothHeight)d).OnSlide()));
+        static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
+            nameof(Offset), typeof(double), typeof(SmoothHeight),
+            new PropertyMetadata(0.0, (d, e) => ((SmoothHeight)d).OnOffset()));
 
         internal static readonly Duration ResizeTime = new Duration(Motion.AreaTime);
         internal static readonly Duration FadeTime = new Duration(Motion.ContentTime);
@@ -62,13 +61,7 @@ namespace Shutdown.Ui
         public Thickness ClipOverhang { get; set; }
 
         /// <summary>How far the drawn bottom lies below the laid-out one right now (negative: above it).</summary>
-        public double Offset { get; private set; }
-
-        /// <summary>
-        /// Asked at every step of a move: true when the owner takes the step itself with <see cref="Follow"/>, together
-        /// with something that must move in the same frame.
-        /// </summary>
-        public Func<bool> HeldBack { get; set; }
+        public double Offset => (double)GetValue(OffsetProperty);
 
         /// <summary>The laid-out height the area has or is moving to.</summary>
         public double Target => double.IsNaN(_height) ? 0 : _height;
@@ -199,10 +192,9 @@ namespace Shutdown.Ui
             InvalidateArrange();
             Moving?.Invoke(previous, drawn, height);
             // The start value right away, so nothing below is drawn at its new place before the first frame.
-            BeginAnimation(SlideProperty, null);
-            SetValue(SlideProperty, drawn - height);
-            Follow();
-            BeginAnimation(SlideProperty, slide);
+            BeginAnimation(OffsetProperty, null);
+            SetValue(OffsetProperty, drawn - height);
+            BeginAnimation(OffsetProperty, slide);
         }
 
         /// <summary>Ends a move right now; true when one was running.</summary>
@@ -213,27 +205,13 @@ namespace Shutdown.Ui
             if (was) InvalidateArrange();
             IsMoving = false;
             // The change callbacks tell the followers.
-            BeginAnimation(SlideProperty, null);
-            SetValue(SlideProperty, 0.0);
-            Follow();
+            BeginAnimation(OffsetProperty, null);
+            SetValue(OffsetProperty, 0.0);
             return was;
         }
 
-        void OnSlide()
+        void OnOffset()
         {
-            if (HeldBack?.Invoke() != true) Follow();
-        }
-
-        /// <summary>
-        /// Draws the slide where its clock is now. <paramref name="scale"/>: device pixels per unit, to stop on whole
-        /// pixels like the edge of a window; 0 for any place.
-        /// </summary>
-        public void Follow(double scale = 0)
-        {
-            double slide = (double)GetValue(SlideProperty);
-            if (scale > 0) slide = Math.Round(slide * scale) / scale;
-            if (slide == Offset) return;
-            Offset = slide;
             if (IsMoving) UpdateClip(RenderSize.Width);
             Shifted?.Invoke(Offset);
         }

@@ -16,22 +16,13 @@ namespace Shutdown
         bool _heldHeight;
         // While the window's height follows a slide: the height around both areas.
         double _aroundAreas;
-        DispatcherOperation _shrinkAsked;
-        readonly System.Diagnostics.Stopwatch _shrinkWait = new System.Diagnostics.Stopwatch();
         bool _messageNew;
 
-        /// <summary>How long the window's edge may lag behind on a busy PC before it goes ahead of input.</summary>
-        const int MaxShrinkWaitMs = 30;
-
-        /// <summary>One in so many steps of the window's edge lets waiting input go first.</summary>
-        const int StepsPerInputTurn = 2;
-
-        int _shrinkSteps;
-
-        /// <summary>The next step of the window's edge while it waits for its turn; a test holds it back.</summary>
-        internal DispatcherOperation ShrinkAsked => _shrinkAsked;
-
         WindowLift _lift;
+        WindowEdge _edge;
+        // The room both areas took in the frame before, and when that was.
+        double _shownRoom;
+        TimeSpan _shownAt;
         readonly TranslateTransform _belowShift = new TranslateTransform();
         readonly TranslateTransform _startShift = new TranslateTransform();
 
@@ -43,10 +34,10 @@ namespace Shutdown
         {
             Motion.Follow(this);
             _lift = new WindowLift(this);
+            _edge = new WindowEdge(this);
             ModeArea.Moving += (previous, drawn, height) => OnAreaMoving(ModeArea, previous, Math.Max(drawn, height));
             ModeArea.Shifted += OnModeAreaShifted;
             ModeArea.Settled += OnAreaSettled;
-            ModeArea.HeldBack = NoticeArea.HeldBack = StepWithWindow;
             BelowCard.RenderTransform = _belowShift;
             NoticeArea.Moving += (previous, drawn, height) =>
             {
@@ -130,7 +121,7 @@ namespace Shutdown
 
         // Windows paints the new strip of a growing window black for a moment, so the window takes a taller height at
         // once and the rows slide inside it. A window that gets smaller uncovers nothing of its own: its bottom edge
-        // follows the slide (AskToShrink).
+        // follows the slide (FollowSlide).
         void OnAreaMoving(SmoothHeight area, double previous, double room)
         {
             if (WindowState != WindowState.Normal) return;
@@ -140,8 +131,13 @@ namespace Shutdown
                 _heldHeight = true;
                 _aroundAreas = ActualHeight - previous - other.ActualHeight;
                 SizeToContent = SizeToContent.Manual;
+                CompositionTarget.Rendering += FollowSlide;
             }
-            Height = _aroundAreas + room + other.Room;
+            double height = _aroundAreas + room + other.Room;
+            // A slide that turns around needs the part that was cut off again.
+            if (!double.IsNaN(Height) && height >= Height) _edge.Release();
+            Height = height;
+            _shownRoom = room + other.Room;
         }
 
         // The card's bottom edge and everything below it follow the drawn bottom of the mode area.
@@ -151,42 +147,16 @@ namespace Shutdown
             _belowShift.Y = offset;
         }
 
-        // While the window gets smaller, the rows wait for its edge and both take the step together. Moved by their
-        // own clock, the rows were a frame ahead of the edge in one picture and level with it in the next, so the
-        // gap below the start button flickered.
-        bool StepWithWindow()
+        // Once per frame. A window's edge is on the screen a frame earlier than what is drawn inside it, so it takes the
+        // place the rows had in the frame before; that also keeps it from ever cutting them off.
+        void FollowSlide(object sender, EventArgs e)
         {
-            if (!_heldHeight || WindowState != WindowState.Normal || Math.Max(ModeArea.Offset, NoticeArea.Offset) <= 0) return false;
-            AskToShrink();
-            return true;
-        }
-
-        // Called while a frame is being built, where the window must not be resized: the step follows right after.
-        // Resizing draws the window at once, so rows moved just before are in the same picture as the new edge.
-        void AskToShrink()
-        {
-            if (!_heldHeight) return;
-            if (_shrinkAsked != null)
-            {
-                // On a busy PC frame follows frame and nothing below them gets a turn: the edge would follow in
-                // coarse steps.
-                if (_shrinkWait.ElapsedMilliseconds > MaxShrinkWaitMs) _shrinkAsked.Priority = DispatcherPriority.Render;
-                return;
-            }
-            _shrinkWait.Restart();
-            // Resizing already waits for the screen. Behind the next frame as well, only every other frame would move;
-            // always ahead of input, a click would wait until the window is at rest.
-            bool inputFirst = ++_shrinkSteps % StepsPerInputTurn == 0;
-            _shrinkAsked = Dispatcher.BeginInvoke(inputFirst ? DispatcherPriority.Input : DispatcherPriority.Render, new Action(() =>
-            {
-                _shrinkAsked = null;
-                double scale = VisualTreeHelper.GetDpi(this).DpiScaleY;
-                ModeArea.Follow(scale);
-                NoticeArea.Follow(scale);
-                if (!_heldHeight || WindowState != WindowState.Normal) return;
-                double height = Math.Ceiling((_aroundAreas + ModeArea.Room + NoticeArea.Room) * scale - 0.01) / scale;
-                if (height < Height) Height = height;
-            }));
+            var now = ((RenderingEventArgs)e).RenderingTime;
+            if (now == _shownAt) return;
+            _shownAt = now;
+            if (WindowState == WindowState.Normal)
+                _edge.Pull(_aroundAreas + Math.Max(_shownRoom, ModeArea.Target + NoticeArea.Target + 1));
+            _shownRoom = ModeArea.Room + NoticeArea.Room;
         }
 
         /// <summary>Keeps the window above the taskbar, for the height it has once everything has come to rest.</summary>
@@ -195,17 +165,26 @@ namespace Shutdown
 
         void OnAreaSettled(object sender, EventArgs e)
         {
-            if (!_heldHeight) return;
-            if (ModeArea.IsMoving || NoticeArea.IsMoving)
-            {
-                // One area is done; the window gives back its room while the other still moves.
-                AskToShrink();
-                return;
-            }
+            // A minimized window is a narrow stub: sized to its content now, it would come back with rows wrapped to
+            // that width. It is fitted when it is back.
+            if (WindowState != WindowState.Minimized) Settle();
+        }
+
+        void Settle()
+        {
+            if (!_heldHeight || ModeArea.IsMoving || NoticeArea.IsMoving) return;
             _heldHeight = false;
+            CompositionTarget.Rendering -= FollowSlide;
             SizeToContent = SizeToContent.Height;
             // The height may already fit, and then nothing else tells the window that it has its room back.
             UpdateLayout();
+            _edge.Forget();
+            KeepOnScreen();
+        }
+
+        void FitAfterRestore()
+        {
+            Settle();
             KeepOnScreen();
         }
     }

@@ -262,15 +262,24 @@ namespace Shutdown.Tests
             Click(w.AbortButton);
             var heights = new List<double> { tall };
             var margins = new List<double>();
-            w.SizeChanged += (o, e) =>
+            int layouts = 0;
+            w.SizeChanged += (o, e) => { if (w.NoticeArea.IsMoving) layouts++; };
+            EventHandler look = (o, e) =>
             {
-                heights.Add(w.ActualHeight);
-                margins.Add(w.ActualHeight - Bottom());
+                if (!w.NoticeArea.IsMoving) return;
+                double now = ShownHeight(w);
+                if (now != heights[heights.Count - 1]) heights.Add(now);
+                margins.Add(now - Bottom());
             };
-            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => !w.NoticeArea.IsMoving), "never at rest");
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving), "never moved");
+            CompositionTarget.Rendering += look;
+            try { Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving), "never at rest"); }
+            finally { CompositionTarget.Rendering -= look; }
             string all = string.Join(" ", heights);
             Assert.True(heights.Count >= 8, $"only {heights.Count} heights: {all}");
             for (int i = 1; i < heights.Count; i++) Assert.True(heights[i] <= heights[i - 1] + 0.01, all);
+            // Windows moves the edge alone: through WPF, every step would cost a layout pass and a new drawing surface.
+            Assert.True(layouts <= 1, $"{layouts} resizes through WPF");
             // Never ahead of the button: that would cut it off.
             Assert.All(margins, m => Assert.True(m >= margin - 1, $"margin {m}, at rest {margin}"));
             Assert.True(PumpUntil(() => Math.Abs(w.ActualHeight - rest) < 0.6), $"window {w.ActualHeight}, was {rest}");
@@ -280,28 +289,30 @@ namespace Shutdown.Tests
         [InlineData("card")]
         [InlineData("mode")]
         [InlineData("both")]
-        public void Every_frame_of_a_shrinking_window_shows_the_same_gap_below_the_start_button(string what) => Sta.Run(() =>
+        public void The_edge_of_a_shrinking_window_is_one_frame_behind_the_start_button_all_the_way(string what) => Sta.Run(() =>
         {
             var w = Shown(true);
             bool card = what != "mode", mode = what != "card";
-            var hwnd = new System.Windows.Interop.WindowInteropHelper(w).Handle;
-            double scale = VisualTreeHelper.GetDpi(w).DpiScaleY;
             bool AtRest() => !w.NoticeArea.IsMoving && !w.ModeArea.IsMoving && w.SizeToContent == SizeToContent.Height;
-            // The window as Windows shows it, not as the last layout pass left it.
-            double Gap()
-            {
-                Assert.True(GetWindowRect(hwnd, out var r));
-                return (r.Bottom - r.Top) / scale - w.StartButton.TranslatePoint(new Point(0, w.StartButton.ActualHeight), w).Y;
-            }
+            double Bottom() => w.StartButton.TranslatePoint(new Point(0, w.StartButton.ActualHeight), w).Y;
+            double Gap() => ShownHeight(w) - Bottom();
             double rest = Gap();
             if (card) Click(w.StartButton);
             if (mode) w.ModeAt.IsChecked = true;
             Assert.True(PumpUntil(() => w.NoticeArea.IsMoving || w.ModeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
 
+            // What a window's edge does is on the screen a frame before what is drawn in it, so the edge that belongs to a
+            // place of the button is the one Windows has a frame later.
             var gaps = new List<double>();
+            double before = double.NaN;
+            var at = TimeSpan.MinValue;
             EventHandler look = (s, e) =>
             {
-                if (w.NoticeArea.IsMoving || w.ModeArea.IsMoving) gaps.Add(Math.Round(Gap() - rest, 1));
+                var now = ((RenderingEventArgs)e).RenderingTime;
+                if (now == at || !w.NoticeArea.IsMoving && !w.ModeArea.IsMoving) return;
+                at = now;
+                if (!double.IsNaN(before)) gaps.Add(Math.Round(ShownHeight(w) - before - rest, 1));
+                before = Bottom();
             };
             if (card) Click(w.AbortButton);
             if (mode) w.ModeCountdown.IsChecked = true;
@@ -311,8 +322,8 @@ namespace Shutdown.Tests
             finally { CompositionTarget.Rendering -= look; }
             string all = string.Join(" ", gaps);
             Assert.True(gaps.Count >= 8, $"only {gaps.Count} frames: {all}");
-            // One pixel for the whole pixels a window is made of.
-            Assert.True(gaps.All(g => Math.Abs(g) <= 1.1), all);
+            // One pixel for the whole pixels a window is made of, one that is left for WPF to end the move.
+            Assert.True(gaps.All(g => g >= -1.1 && g <= 2.1), all);
             Assert.Equal(rest, Gap(), 0);
         });
 
@@ -322,6 +333,50 @@ namespace Shutdown.Tests
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         static extern bool GetWindowRect(IntPtr window, out ScreenRect rect);
+
+        // The height of the window as Windows shows it; WPF does not hear of an edge that is still moving.
+        static double ShownHeight(Window w)
+        {
+            Assert.True(GetWindowRect(new System.Windows.Interop.WindowInteropHelper(w).Handle, out var r));
+            return (r.Bottom - r.Top) / VisualTreeHelper.GetDpi(w).DpiScaleY;
+        }
+
+        [Fact]
+        public void A_card_that_comes_back_while_it_closes_gets_its_room_back() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            bool AtRest() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
+            double tall = ShownHeight(w);
+
+            w.ShowNotice(w.PendingCard, false);
+            Assert.True(PumpUntil(() => ShownHeight(w) < tall - 20), "the edge never moved");
+            w.ShowNotice(w.PendingCard, true);
+            w.UpdateLayout();
+            Assert.Equal(tall, ShownHeight(w), 0);
+            Assert.True(PumpUntil(AtRest), "never at rest");
+            Assert.Equal(tall, ShownHeight(w), 0);
+            Assert.Equal(w.ActualHeight, ShownHeight(w), 0);
+        });
+
+        [Fact]
+        public void A_window_minimized_while_a_card_closes_comes_back_fitting_its_content() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double rest = ShownHeight(w);
+            Click(w.StartButton);
+            bool AtRest() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
+            double tall = ShownHeight(w);
+            Click(w.AbortButton);
+            Assert.True(PumpUntil(() => ShownHeight(w) < tall - 20), "the edge never moved");
+            w.WindowState = WindowState.Minimized;
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving), "never at rest");
+            w.BringToFront();
+            Assert.True(PumpUntil(() => w.SizeToContent == SizeToContent.Height && Math.Abs(ShownHeight(w) - rest) < 1.5), $"window {ShownHeight(w)}, was {rest}");
+            Assert.Equal(w.ActualHeight, ShownHeight(w), 0);
+        });
 
         [Fact]
         public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Sta.Run(() =>
@@ -830,27 +885,30 @@ namespace Shutdown.Tests
             Assert.True(PumpUntil(() => w.NoticeArea.IsMoving), "the card never opened");
             Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height), "the card never came to rest");
 
-            // A busy PC, where something always goes before input: the step posted at that priority never runs.
+            // A busy PC, where something always goes before input: whatever waits for its turn there never runs.
+            void Busy() => w.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { if (w.NoticeArea.IsMoving) Busy(); }));
             int frames = 0;
             var heights = new List<double>();
             EventHandler look = (s, e) =>
             {
                 if (!w.NoticeArea.IsMoving) return;
                 frames++;
-                heights.Add(w.Height);
-                if (w.ShrinkAsked?.Priority == DispatcherPriority.Input) w.ShrinkAsked.Priority = DispatcherPriority.Inactive;
+                heights.Add(ShownHeight(w));
             };
             CompositionTarget.Rendering += look;
             try
             {
                 w.AbortButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                w.UpdateLayout();
+                Assert.True(w.NoticeArea.IsMoving);
+                Busy();
                 Assert.True(PumpUntil(() => frames > 0 && !w.NoticeArea.IsMoving), "the slide never ended");
             }
             finally
             {
                 CompositionTarget.Rendering -= look;
             }
-            Assert.True(heights.Where(h => !double.IsNaN(h)).Distinct().Count() >= 5,
+            Assert.True(heights.Distinct().Count() >= 5,
                 $"the edge did not follow in {frames} frames: " + string.Join(", ", heights.Distinct()));
         });
     }
