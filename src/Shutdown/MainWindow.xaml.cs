@@ -59,6 +59,9 @@ namespace Shutdown
         /// <summary>Identifies the current Windows start; a pending schedule from an earlier start is gone.</summary>
         internal static Func<string> BootMarker = BootInfo.ReadMarker;
 
+        /// <summary>Whether a monitor shows this point; tests stand in a desktop with gaps.</summary>
+        internal static Func<Point, bool> ShownByMonitor = Monitors.Cover;
+
         readonly Func<DateTime> _clock;
         DateTime Now() => _clock();
         DateTime NowUtc() => _clock().ToUniversalTime();
@@ -164,7 +167,9 @@ namespace Shutdown
             base.OnClosed(e);
         }
 
+        // On a monitor means its title bar: the point is well inside it, so the window can be seen and dragged.
         static bool OnScreen(double left, double top) =>
+            ShownByMonitor(new Point(left + 75, top + 35)) &&
             left >= SystemParameters.VirtualScreenLeft - 50 &&
             top >= SystemParameters.VirtualScreenTop - 10 &&
             left < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 100 &&

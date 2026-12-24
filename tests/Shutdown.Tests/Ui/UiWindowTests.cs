@@ -377,6 +377,28 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_stored_position_in_a_gap_between_the_monitors_is_ignored() => Sta.Run(() =>
+        {
+            double l = SystemParameters.VirtualScreenLeft, t = SystemParameters.VirtualScreenTop;
+            if (SystemParameters.VirtualScreenWidth < 300 || SystemParameters.VirtualScreenHeight < 300) return;
+            // Like a smaller monitor that starts lower: the first 100 units from the top show nothing there.
+            MainWindow.ShownByMonitor = p => p.Y >= t + 100;
+            var w = Make(new Settings { Left = l + 20, Top = t + 30 });
+            Assert.Equal(WindowStartupLocation.CenterScreen, w.WindowStartupLocation);
+            w = Make(new Settings { Left = l + 20, Top = t + 100 });
+            Assert.Equal(WindowStartupLocation.Manual, w.WindowStartupLocation);
+        });
+
+        [Fact]
+        public void Every_monitor_is_found_and_the_place_beside_all_of_them_is_not() => Sta.Run(() =>
+        {
+            Assert.True(Monitors.Cover(new Point(1, 1)));
+            Assert.True(Monitors.Cover(new Point(SystemParameters.PrimaryScreenWidth - 2, SystemParameters.PrimaryScreenHeight - 2)));
+            Assert.False(Monitors.Cover(new Point(SystemParameters.VirtualScreenLeft - 20, 1)));
+            Assert.False(Monitors.Cover(new Point(1, SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight + 20)));
+        });
+
+        [Fact]
         public void Half_a_stored_position_is_ignored() => Sta.Run(() =>
         {
             var w = Make(new Settings { Left = SystemParameters.VirtualScreenLeft + 10 });

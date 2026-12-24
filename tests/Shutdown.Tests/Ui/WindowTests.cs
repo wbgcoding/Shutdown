@@ -1350,6 +1350,36 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void Command_at_a_few_seconds_ahead_is_refused_and_changes_nothing() => Sta.Run(() =>
+        {
+            _now = _now.AddSeconds(45);
+            var w = Make();
+            int hour = w.AtHour.Value, minute = w.AtMinute.Value;
+            w.ApplyCommand(CommandLine.Parse(new[] { "--restart", "--at", "12:01" }));
+
+            Assert.Empty(_runner.Calls);
+            Assert.Equal(Visibility.Visible, w.MessageCard.Visibility);
+            Assert.Equal(Loc.I["ErrTooSoon"], w.MessageText.Text);
+            Assert.True(w.ActShutdown.IsChecked);
+            Assert.True(w.ModeCountdown.IsChecked);
+            Assert.Equal(hour, w.AtHour.Value);
+            Assert.Equal(minute, w.AtMinute.Value);
+        });
+
+        [Theory]
+        [InlineData(40, 20)]
+        [InlineData(35, 25)]
+        [InlineData(20, 40)]
+        public void Command_at_keeps_the_asked_minute_down_to_the_shortest_lead(int second, int seconds) => Sta.Run(() =>
+        {
+            _now = _now.AddSeconds(second);
+            var w = Make();
+            w.ApplyCommand(CommandLine.Parse(new[] { "--at", "12:01" }));
+
+            Assert.Equal(new[] { "/a", $"/s /f /t {seconds} /c \"Scheduled with the Shutdown app.\"" }, _runner.Calls);
+        });
+
+        [Fact]
         public void Command_action_without_a_time_only_selects_the_action() => Sta.Run(() =>
         {
             var w = Make();

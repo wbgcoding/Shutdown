@@ -474,6 +474,22 @@ namespace Shutdown.Tests
             Assert.Null(s.RepeatInterval);
         });
 
+        [Theory]
+        [InlineData("25", 1, 0)]
+        [InlineData("25", -1, 22)]
+        [InlineData("7", 1, 8)]
+        public void An_arrow_steps_from_the_number_being_typed(string text, int delta, int expected) => Sta.Run(() =>
+        {
+            var s = Make(0, 23, wrap: true);
+            s.Value = 5;
+            s.Box.Text = text.Substring(0, 1);
+            s.Box.Text = text;
+            Click(delta > 0 ? s.UpButton : s.DownButton);
+            Assert.Equal(expected, s.Value);
+            Assert.Equal(expected.ToString("00"), s.Box.Text);
+            Assert.False(s.IsTyping);
+        });
+
         [Fact]
         public void A_held_arrow_pauses_while_the_pointer_is_off_it_and_counts_down() => Sta.Run(() =>
         {

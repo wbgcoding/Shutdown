@@ -32,6 +32,20 @@ namespace Shutdown
                 return;
             }
 
+            DateTime day = default;
+            if (command.At is TimeSpan wantedTime)
+            {
+                // Too close to start: say so before anything changes. Moving on to a later minute would be a time
+                // nobody asked for.
+                var now = Now();
+                day = CommandLine.TargetDate(wantedTime, now);
+                if (Schedule.FromTarget(day, wantedTime.Hours, wantedTime.Minutes, now).ErrorKey == "ErrTooSoon")
+                {
+                    ShowError("ErrTooSoon", null, false);
+                    return;
+                }
+            }
+
             // Save only after the action, mode and fields agree.
             _loading = true;
             try
@@ -47,15 +61,21 @@ namespace Shutdown
                 else if (command.At is TimeSpan at)
                 {
                     ModeAt.IsChecked = true;
-                    _date = CommandLine.TargetDate(at, Now());
+                    _date = day;
                     AtHour.Value = at.Hours;
                     AtMinute.Value = at.Minutes;
                 }
             }
             finally { _loading = false; }
 
-            OnInputChanged(this, null);
-            if (timed) OnStart(this, null);
+            // The fields move a minute that is about to come along to the next one; a command gets the minute it names.
+            _keepingAhead = command.At.HasValue;
+            try
+            {
+                OnInputChanged(this, null);
+                if (timed) OnStart(this, null);
+            }
+            finally { _keepingAhead = false; }
         }
     }
 }

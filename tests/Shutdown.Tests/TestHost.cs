@@ -121,6 +121,7 @@ namespace Shutdown.Tests
         {
             MainWindow.Uptime = _uptime;
             MainWindow.BootMarker = _bootMarker;
+            MainWindow.ShownByMonitor = Shutdown.Ui.Monitors.Cover;
             MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.None;
             Loc.I.Apply("en");
         }
