@@ -9,13 +9,19 @@ namespace Shutdown.Core
         const string Query = "*[System[Provider[@Name='Microsoft-Windows-Kernel-Boot'] and EventID=27]]";
         const int ResumeFromHibernate = 2;
 
+        // Searching the event log takes about 100 ms. The app never outlives the Windows start it runs in (Fast Startup
+        // signs the user off, a resume from hibernate keeps the marker), so one good answer holds for the whole run.
+        static volatile string _known;
+
         /// <summary>
         /// Identifies the current Windows start, or null when the event log cannot be read. Unlike the
         /// uptime, it changes on a Fast Startup boot, and unlike a boot instant derived from the wall clock,
         /// it does not move when the clock is set. Resuming from hibernate keeps Windows' pending
         /// shutdown, so it keeps the marker too.
         /// </summary>
-        public static string ReadMarker()
+        public static string ReadMarker() => _known ?? (_known = Search());
+
+        static string Search()
         {
             try
             {
