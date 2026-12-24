@@ -218,7 +218,8 @@
                  1-unit space so the size does not change when the disabled state adds one. -->
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource ControlBorder}"
                     BorderThickness="0" CornerRadius="6" Padding="{TemplateBinding Padding}">
-              <ContentPresenter x:Name="Content" Margin="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <ContentPresenter x:Name="Content" Margin="1" HorizontalAlignment="Center"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>

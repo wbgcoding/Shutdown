@@ -594,6 +594,23 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void The_rolling_start_label_is_cut_off_only_at_the_edge_of_the_button() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double height = w.StartButton.ActualHeight;
+            for (DependencyObject at = w.StartLabel; at != w.StartButton; at = VisualTreeHelper.GetParent(at))
+            {
+                if (!(at is FrameworkElement part) || !part.ClipToBounds) continue;
+                double top = part.TranslatePoint(new Point(), w.StartButton).Y;
+                Assert.InRange(top, 0, 1.5);
+                Assert.InRange(top + part.ActualHeight, height - 1.5, height);
+            }
+            // The words rest in the middle of the button, as before.
+            double middle = w.StartLabel.TranslatePoint(new Point(0, w.StartLabel.ActualHeight / 2), w.StartButton).Y;
+            Assert.InRange(middle, height / 2 - 1, height / 2 + 1);
+        });
+
+        [Fact]
         public void A_refused_duration_shakes_the_fields_once() => Sta.Run(() =>
         {
             var w = Shown(true);

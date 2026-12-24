@@ -287,18 +287,19 @@
     </ui:SmoothHeight>
 
     <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Click="OnStart" MinHeight="36"
-            IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter">
-      <!-- Another wording rolls over inside the button: the ghosts carry the old one out. -->
+            Padding="12,0" VerticalContentAlignment="Stretch" IsDefault="True" AutomationProperties.AutomationId="Start" AutomationProperties.AcceleratorKey="Enter">
+      <!-- Another wording rolls over inside the button: the ghosts carry the old one out. The grid is as tall as
+           the button's face, so words on their way are cut off at its edge and not at their own line. -->
       <Grid ClipToBounds="True">
-        <StackPanel x:Name="StartGhostA" Orientation="Horizontal" HorizontalAlignment="Center" Opacity="0" IsHitTestVisible="False">
+        <StackPanel x:Name="StartGhostA" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,6" Opacity="0" IsHitTestVisible="False">
           <ui:IconGlyph Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0"/>
           <ui:Glyph/>
         </StackPanel>
-        <StackPanel x:Name="StartGhostB" Orientation="Horizontal" HorizontalAlignment="Center" Opacity="0" IsHitTestVisible="False">
+        <StackPanel x:Name="StartGhostB" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,6" Opacity="0" IsHitTestVisible="False">
           <ui:IconGlyph Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0"/>
           <ui:Glyph/>
         </StackPanel>
-        <StackPanel x:Name="StartLabel" Orientation="Horizontal" HorizontalAlignment="Center">
+        <StackPanel x:Name="StartLabel" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,6">
           <ui:IconGlyph x:Name="StartIcon" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" Text="&#xE7E8;"/>
           <TextBlock x:Name="StartText" TextWrapping="Wrap"/>
         </StackPanel>
