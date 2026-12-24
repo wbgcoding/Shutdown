@@ -75,6 +75,30 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void A_file_missing_only_for_a_moment_is_read()
+        {
+            Assert.True(Store().Save(new Settings { Hours = 9 }));
+            string away = FilePath + ".away";
+            File.Move(FilePath, away);
+            var store = Store();
+            // As after a save of another process: the file is back by the next look.
+            store.LookAgain = () => { if (File.Exists(away)) File.Move(away, FilePath); };
+            Assert.Equal(9, store.Load().Hours);
+            Assert.False(store.KeepFile);
+        }
+
+        [Fact]
+        public void A_file_that_stays_away_is_given_up_after_a_few_looks_and_can_be_saved()
+        {
+            int pauses = 0;
+            var store = Store();
+            store.LookAgain = () => pauses++;
+            Assert.Equal(1, store.Load().Hours);
+            Assert.Equal(2, pauses);
+            Assert.True(store.Save(new Settings()));
+        }
+
+        [Fact]
         public void Save_writes_the_current_version_whatever_the_object_says()
         {
             var s = new Settings { Version = 0 };

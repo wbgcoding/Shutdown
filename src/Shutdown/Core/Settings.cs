@@ -73,6 +73,9 @@ namespace Shutdown.Core
 
         public SettingsStore(string filePath) { FilePath = filePath; }
 
+        /// <summary>The pause before Load looks for a missing file again.</summary>
+        internal Action LookAgain = () => System.Threading.Thread.Sleep(20);
+
         /// <summary>Always %APPDATA%\Shutdown, never beside the exe.</summary>
         public static SettingsStore Default() => new SettingsStore(Path.Combine(AppPaths.AppData, FileName));
 
@@ -98,7 +101,7 @@ namespace Shutdown.Core
         {
             try
             {
-                if (!File.Exists(FilePath)) return new Settings();
+                if (!Exists()) return new Settings();
                 using (var fs = File.OpenRead(FilePath))
                 {
                     var s = (Settings)new DataContractJsonSerializer(typeof(Settings)).ReadObject(fs);
@@ -136,6 +139,18 @@ namespace Shutdown.Core
                 catch (Exception copyEx) { Log.Write("settings backup failed", copyEx); }
                 return new Settings();
             }
+        }
+
+        // While another process saves, File.Replace can report the file as missing for a moment:
+        // only a file that stays away counts as missing.
+        bool Exists()
+        {
+            for (int look = 1; !File.Exists(FilePath); look++)
+            {
+                if (look >= 3) return false;
+                LookAgain();
+            }
+            return true;
         }
 
         // The "Version" number from the raw file text, 0 when it cannot be read.
