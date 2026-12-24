@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using Shutdown.Core;
 
@@ -18,21 +19,21 @@ namespace Shutdown
 
         static readonly TimeSpan RunnerKillWait = TimeSpan.FromSeconds(2);
 
-        /// <summary>A cancel that keeps the window busy longer than this leaves a line with the time per part.</summary>
+        /// <summary>A cancel that takes longer than this leaves a line with the time per part.</summary>
         const long SlowAbortMs = 250;
 
-        void OnAbort(object sender, RoutedEventArgs e) => AbortSchedule();
+        void OnAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
 
-        void OnRetryAbort(object sender, RoutedEventArgs e) => AbortSchedule();
+        void OnRetryAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
 
         /// <summary>
         /// Cancel from the command line or the taskbar: runs even without a card, since a timer the window lost track
         /// of must stop too. Says so when nothing was scheduled at all.
         /// </summary>
-        void AbortFromCommand()
+        void AbortFromCommand() => Hand(null, async () =>
         {
-            if (!AbortSchedule()) ShowInfo("NothingScheduled");
-        }
+            if (!await AbortSchedule()) ShowInfo("NothingScheduled");
+        });
 
         /// <summary>
         /// Cancels whatever this app may have scheduled: the Windows timer and the background runner, both every time,
@@ -41,7 +42,7 @@ namespace Shutdown
         /// Success needs no message: the pending card disappearing says it.
         /// Returns false only when nothing was scheduled: no card, no Windows timer and no runner.
         /// </summary>
-        bool AbortSchedule()
+        async Task<bool> AbortSchedule()
         {
             HideMessage();
             var was = _pending;
@@ -51,18 +52,19 @@ namespace Shutdown
             bool inFile = !_pendingUnsaved && _settings.PendingAction != null;
             ClearPending(persist: false);
             // The runner ignores a cancel signal while its schedule is still saved, so the settings go first.
-            bool saved = PersistRetry();
+            bool saved = await PersistAway(3);
             if (!saved) Log.Write("abort: settings not saved");
 
             var failed = new List<string>();
             // Still saved, the schedule would come back with the next window, which restarts its runner.
             if (!saved && inFile) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            bool timerStopped = StopWindowsTimer(out string timerDetail, out bool timerFound);
+            var (timerStopped, timerDetail, timerFound) = await WorkLane.Slow(() =>
+                (StopWindowsTimer(out string why, out bool found), why, found));
             if (!timerStopped) failed.Add(timerDetail);
             long timerMs = watch.ElapsedMilliseconds;
-            bool runnerFound = _control.IsAlive();
-            bool runnerStopped = StopRunnerFully(saved, out string runnerDetail);
+            var (runnerFound, runnerStopped, runnerDetail) = await WorkLane.Slow(() =>
+                (_control.IsAlive(), StopRunnerFully(saved, out string why), why));
             if (!runnerStopped) failed.Add(runnerDetail);
             if (watch.ElapsedMilliseconds > SlowAbortMs)
                 Log.Write("slow abort " + watch.ElapsedMilliseconds + " ms: timer " + timerMs + " ms, runner " + (watch.ElapsedMilliseconds - timerMs) + " ms");
@@ -76,8 +78,8 @@ namespace Shutdown
                     // Saved again, so the card stays true: a runner that would not stop carries out what it shows.
                     _pending = was;
                     if (handed != null) Revert(was, handed);
-                    StoredSchedule.Store(_settings, was.Action, was.Due, BootMarker());
-                    Persist();
+                    StoredSchedule.Store(_settings, was.Action, was.Due, await WorkLane.Slow(() => BootMarker()));
+                    await PersistAway();
                 }
                 string detail = string.Join(Environment.NewLine, failed);
                 Log.Write("abort failed: " + detail.Replace(Environment.NewLine, "; "));
@@ -85,17 +87,6 @@ namespace Shutdown
             }
             UpdateUi();
             return was != null || timerFound || runnerFound || failed.Count > 0;
-        }
-
-        /// <summary>Saves the settings, trying again briefly when the file is busy (a virus scanner, a backup).</summary>
-        bool PersistRetry()
-        {
-            for (int attempt = 0; ; attempt++)
-            {
-                if (Persist()) return true;
-                if (attempt == 2) return false;
-                Thread.Sleep(100);
-            }
         }
 
         /// <summary>
@@ -192,9 +183,10 @@ namespace Shutdown
         /// Stops the runner of a schedule the settings no longer hold (saved: that change reached the file). Shows an
         /// error and returns false when it keeps running.
         /// </summary>
-        bool StopRunner(bool saved = true)
+        async Task<bool> StopRunner(bool saved = true)
         {
-            if (StopRunnerFully(saved, out string detail)) return true;
+            var (stopped, detail) = await WorkLane.Slow(() => (StopRunnerFully(saved, out string why), why));
+            if (stopped) return true;
             ShowError("ErrRunnerStop", detail, true);
             return false;
         }

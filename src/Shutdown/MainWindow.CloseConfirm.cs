@@ -106,13 +106,13 @@ namespace Shutdown
 
         void RefreshCloseConfirm()
         {
-            CloseIcon.Text = ActionIcon(_pending.Action);
+            CloseIcon.Text = ActionIcon(Shown.Action);
             // The action alone: "Hibernate scheduled" beside a running clock wrapped back and forth as the digits changed.
-            CloseTitle.Text = Core.Loc.I["Act" + _pending.Action];
+            CloseTitle.Text = Core.Loc.I["Act" + Shown.Action];
             CloseWhen.Text = PendingWhen.Text;
             // The countdown runs on here as on the card behind, with the days on a line of their own above the time,
             // so the row stays two lines high; under one day the time alone gets the bigger size.
-            TimeSpan left = _pending.Due - Uptime();
+            TimeSpan left = Shown.Due - Uptime();
             string days = Core.Loc.I.ClockDayCount(left);
             CloseDays.Text = days ?? "";
             CloseDays.Visibility = days == null ? Visibility.Collapsed : Visibility.Visible;
@@ -205,7 +205,8 @@ namespace Shutdown
         void CancelPlanAndClose()
         {
             Hide();
-            AbortSchedule();
+            Hand(null, AbortSchedule);
+            _lane.Finish();
             if (_msgKey == AbortFailedKey)
             {
                 BringToFront();

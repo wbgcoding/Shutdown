@@ -27,7 +27,7 @@ namespace Shutdown
 
         void UpdatePending(DateTime now)
         {
-            var pending = _pending;
+            var pending = Shown;
             TimeSpan? left = pending == null ? null : pending.Due - Uptime();
             var (progressValue, progressState) = TaskbarState.For(left, pending?.Total ?? TimeSpan.Zero);
             TaskbarItemInfo.ProgressValue = progressValue;

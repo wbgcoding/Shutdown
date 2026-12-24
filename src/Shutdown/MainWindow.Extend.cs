@@ -52,6 +52,7 @@ namespace Shutdown
         /// <summary>Moves the shown target by span (negative: earlier, not past <see cref="ShortenFloor"/>).</summary>
         internal void Adjust(TimeSpan span)
         {
+            _lane.Finish();
             var pending = _pending;
             if (pending == null) return;
 
@@ -120,9 +121,12 @@ namespace Shutdown
                 if (seconds <= 0) return ScheduleResult.Invalid("ErrPast");
                 return ScheduleResult.Valid(NowUtc() + left, (int)Math.Ceiling(seconds));
             }
-            ReplaceSchedule(pending.Action, Compute, pending.Total);
-            // The old schedule could not be taken back, so it still runs as it was.
-            if (_pending == pending) Revert(pending, handed);
+            Hand(pending, async () =>
+            {
+                await Replace(pending.Action, Compute, pending.Total);
+                // The old schedule could not be taken back, so it still runs as it was.
+                if (_pending == pending) Revert(pending, handed);
+            });
         }
 
         /// <summary>Forgets a changed target that was not handed over yet (the schedule is replaced or cancelled anyway).</summary>

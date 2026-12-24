@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format follows Keep
 - Tooltips that only repeated the button they belong to are gone.
 
 ### Fixed
+- The timer card is there the moment you schedule or cancel; before, the window stood still until Windows or the background timer had answered.
+- The words on the start button are no longer cut off at the top and bottom while they roll to the new action.
 - `--at` with a time less than 30 seconds away keeps that minute instead of quietly moving to a later one; under 20 seconds the window says so and nothing changes.
 - With monitors of different sizes, the window no longer opens where none of them shows it.
 - A window close to the taskbar glides up when a timer card needs the room, instead of jumping, and goes back to its place afterwards; before, it stayed higher up.

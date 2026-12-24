@@ -68,7 +68,7 @@ namespace Shutdown.Core
             {
                 using (var p = Process.Start(psi))
                 {
-                    // It answers within a fraction of a second; the wait blocks the window, so keep it short.
+                    // It answers within a fraction of a second; a click that comes meanwhile waits for it, so keep it short.
                     if (!p.WaitForExit(5000))
                     {
                         // A hung shutdown.exe must not linger and act later.

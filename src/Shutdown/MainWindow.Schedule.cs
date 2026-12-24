@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using Shutdown.Core;
 
@@ -6,15 +7,73 @@ namespace Shutdown
 {
     public partial class MainWindow
     {
-        void ReplaceSchedule(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total = null)
+        // Hands schedules to Windows and the runner, one after the other.
+        readonly WorkLane _lane;
+
+        internal bool IsHandingOver => _lane.IsBusy;
+
+        // Until a hand-over is done the window already shows what it leads to (null: no schedule).
+        bool _showsAhead;
+        Pending _ahead;
+
+        /// <summary>The schedule the window shows: the one on its way, else the one Windows or the runner holds.</summary>
+        Pending Shown => _showsAhead ? _ahead : _pending;
+
+        /// <summary>
+        /// Shows the outcome at once and does the work behind it. Starting a process takes a good part of a second,
+        /// and a card that came only then felt stuck. Work that fails puts the true state back beside its error.
+        /// </summary>
+        void Hand(Pending ahead, Func<Task> work)
+        {
+            _showsAhead = true;
+            _ahead = ahead;
+            UpdateUi();
+            _lane.Run(async () =>
+            {
+                try { await work(); }
+                finally
+                {
+                    // Newer work that waits has already shown its own outcome.
+                    if (!_lane.HasWaiting)
+                    {
+                        _showsAhead = false;
+                        _ahead = null;
+                        // The final target can lie a moment later than the one shown so far; that is no change to roll.
+                        if (_shownDue != null && _pending != null) _shownDue = _pending.Due;
+                        UpdateUi();
+                    }
+                }
+            });
+        }
+
+        Pending Planned(PowerAction action, ScheduleResult result, TimeSpan? total)
+        {
+            var remaining = result.TargetUtc - NowUtc();
+            return new Pending
+            {
+                Action = action,
+                TargetUtc = result.TargetUtc,
+                Due = Uptime() + remaining,
+                Total = total ?? remaining,
+                AppTimed = Schedule.IsAppTimed(action)
+            };
+        }
+
+        void ReplaceSchedule(PowerAction action, Func<ScheduleResult> compute)
+        {
+            var result = compute();
+            Hand(result.Ok ? Planned(action, result, null) : Shown, () => Replace(action, compute, null));
+        }
+
+        async Task Replace(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total)
         {
             // A +/- not handed over yet: if the old schedule cannot be taken back, the card shows its real target again.
             var handed = _handed;
             var adjusted = _pending;
             DropAdjust();
             HideMessage();
-            if (TryOverride(action, compute, total)) return;
-            if (!TryRun(Schedule.AbortArgs, out int abortCode))
+            if (await TryOverride(action, compute, total)) return;
+            if (!(await TryRun(Schedule.AbortArgs) is int abortCode))
             {
                 RevertDropped(adjusted, handed);
                 return;
@@ -34,34 +93,23 @@ namespace Shutdown
             if (!result.Ok)
             {
                 if (replaced) ShowInfo("MsgOldCancelled");
-                bool cleared = Persist();
-                if (stopRunner) StopRunner(cleared);
-                UpdateUi();
+                bool cleared = await PersistAway();
+                if (stopRunner) await StopRunner(cleared);
                 return;
             }
 
             bool appTimed = Schedule.IsAppTimed(action);
-            if (appTimed || Execute(Schedule.ArgsFor(action, result.Seconds, Loc.I["ShutdownComment"]), out bool maybeScheduled) || maybeScheduled)
+            if (appTimed || await Execute(Schedule.ArgsFor(action, result.Seconds, Loc.I["ShutdownComment"])))
             {
-                var uptime = Uptime();
-                var remaining = result.TargetUtc - NowUtc();
-                _pending = new Pending
-                {
-                    Action = action,
-                    TargetUtc = result.TargetUtc,
-                    Due = uptime + remaining,
-                    Total = total ?? remaining,
-                    AppTimed = appTimed
-                };
-                StoredSchedule.Store(_settings, action, _pending.Due, BootMarker());
+                _pending = Planned(action, result, total);
+                StoredSchedule.Store(_settings, action, _pending.Due, await WorkLane.Slow(() => BootMarker()));
             }
-            bool saved = Persist();
+            bool saved = await PersistAway();
             // The old runner goes only now: the settings no longer hold its schedule. One that stays would hold the
             // lock, so a new runner could not take over; its error stays on screen instead.
-            bool oldGone = !stopRunner || StopRunner(saved);
-            if (_pending?.AppTimed == true && oldGone) StartRunner(saved);
+            bool oldGone = !stopRunner || await StopRunner(saved);
+            if (_pending?.AppTimed == true && oldGone) await StartRunner(saved);
             else if (!saved && _pending != null && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
-            UpdateUi();
         }
 
         /// <summary>
@@ -69,13 +117,14 @@ namespace Shutdown
         /// a "cancelled" notice. Only shutdown or restart onto shutdown or restart; anything else, or a failed call,
         /// returns false and the caller aborts and schedules anew.
         /// </summary>
-        bool TryOverride(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total)
+        async Task<bool> TryOverride(PowerAction action, Func<ScheduleResult> compute, TimeSpan? total)
         {
             if (_pending == null || _pending.AppTimed || Schedule.IsAppTimed(action) || !(_runner is IShutdownOverride over)) return false;
             var result = compute();
             if (!result.Ok) return false;
             int code;
-            try { code = over.Override(action, result.Seconds, Loc.I["ShutdownComment"]); }
+            string comment = Loc.I["ShutdownComment"];
+            try { code = await WorkLane.Slow(() => over.Override(action, result.Seconds, comment)); }
             catch (Exception ex) when (!(ex is InvalidOperationException) || !ShutdownRunner.BlockedForTests)
             {
                 Log.Write("shutdown override failed", ex);
@@ -84,20 +133,11 @@ namespace Shutdown
             Log.Write("shutdown override " + action + " " + result.Seconds + " -> " + code);
             if (code != 0) return false;
 
-            var remaining = result.TargetUtc - NowUtc();
             // The last-minute warning belonged to the old time; staying on top would last until the new one.
             ResetLastMinuteWarning();
-            _pending = new Pending
-            {
-                Action = action,
-                TargetUtc = result.TargetUtc,
-                Due = Uptime() + remaining,
-                Total = total ?? remaining,
-                AppTimed = false
-            };
-            StoredSchedule.Store(_settings, action, _pending.Due, BootMarker());
-            if (!Persist() && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
-            UpdateUi();
+            _pending = Planned(action, result, total);
+            StoredSchedule.Store(_settings, action, _pending.Due, await WorkLane.Slow(() => BootMarker()));
+            if (!await PersistAway() && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
             return true;
         }
 
@@ -105,18 +145,18 @@ namespace Shutdown
         /// Starts the runner for the schedule just stored. Without a saved schedule or a runner nothing would run it,
         /// so the schedule is dropped again and the error says so.
         /// </summary>
-        void StartRunner(bool saved)
+        async Task StartRunner(bool saved)
         {
             bool started = false;
             if (saved)
             {
-                try { started = _control.Start(); }
+                try { started = await WorkLane.Slow(() => _control.Start()); }
                 catch (InvalidOperationException ex) { Log.Write("runner start failed", ex); }
             }
             if (started) return;
             _pending = null;
             _settings.ClearPending();
-            Persist();
+            await PersistAway();
             ShowError("ErrRunnerStart", null, true);
         }
 

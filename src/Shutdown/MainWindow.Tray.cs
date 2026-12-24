@@ -55,7 +55,7 @@ namespace Shutdown
             var menu = new ContextMenu();
             AutomationProperties.SetAutomationId(menu, "TrayMenu");
             menu.Items.Add(TrayMenuItem("TrayOpen", Loc.I["TrayOpen"], BringToFront));
-            if (_pending != null)
+            if (Shown != null)
             {
                 var extend = TrayMenuItem("TrayExtend15", (string)Extend15Button.Content, () =>
                     RunTrayScheduleAction(() => OnExtend15(null, null)));
@@ -68,6 +68,7 @@ namespace Shutdown
             // The only way back after "Don't ask again" in the close question.
             var ask = TrayMenuItem("TrayAskOnClose", Loc.I["TrayAskOnClose"], () =>
             {
+                _lane.Finish();
                 _settings.ConfirmClose = !_settings.ConfirmClose;
                 Persist();
             });
@@ -80,7 +81,7 @@ namespace Shutdown
 
         void RunTrayScheduleAction(Action action)
         {
-            if (_pending == null) return;
+            if (Shown == null) return;
             action();
         }
 

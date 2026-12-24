@@ -138,6 +138,7 @@ namespace Shutdown.Tests
             MainWindow.Flash = _ => { };
             MainWindow.ShowNoActivate = _ => { };
             MainWindow.InputSaveDelay = TimeSpan.Zero;
+            WorkLane.Inline = true;
             // Someone typing a capital letter while the tests run must not turn a postpone into a shorten.
             MainWindow.HeldKeys = () => System.Windows.Input.ModifierKeys.None;
             // CI runners and VMs often lack hibernate or modern sleep; tests that need it off say so.

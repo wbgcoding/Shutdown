@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -79,6 +81,7 @@ namespace Shutdown
             _runner = runner;
             _control = control;
             _lastTick = Uptime();
+            _lane = new WorkLane(Dispatcher);
             InitializeComponent();
             InitializeMotion();
 
@@ -146,7 +149,8 @@ namespace Shutdown
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 // Windows' timer and the app's countdown run on uptime: a clock change moves only the shown time.
-                if (_pending != null) _pending.TargetUtc = NowUtc() + (_pending.Due - Uptime());
+                foreach (var p in new[] { _pending, _ahead })
+                    if (p != null) p.TargetUtc = NowUtc() + (p.Due - Uptime());
                 UpdateUi();
             }));
         }
@@ -199,6 +203,7 @@ namespace Shutdown
         /// </summary>
         public bool CloseForNewerBuild()
         {
+            _lane.Finish();
             if (_pendingUnsaved)
             {
                 // The newer copy restores schedules only from the settings file, so it would lose this one.
@@ -248,7 +253,8 @@ namespace Shutdown
             if (_saveTimer == null)
             {
                 _saveTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = InputSaveDelay };
-                _saveTimer.Tick += (s, e) => Persist();
+                // A schedule that is being handed over saves the inputs with it, or after it.
+                _saveTimer.Tick += (s, e) => { if (!_lane.IsBusy) Persist(); };
             }
             _saveTimer.Stop();
             _saveTimer.Start();
@@ -288,7 +294,7 @@ namespace Shutdown
                 PowerAction.Sleep => ("StartSleep", "ActSleep"),
                 _ => ("StartShutdown", "ActShutdown")
             };
-            bool pending = _pending != null;
+            bool pending = Shown != null;
             ShowStartLabel(L[pending ? "StartReschedule" : startKey], ActionIcon(action));
             System.Windows.Automation.AutomationProperties.SetName(StartButton,
                 pending ? L.F("StartRescheduleFmt", L[actionKey]) : StartText.Text);
@@ -386,6 +392,8 @@ namespace Shutdown
             var now = Uptime();
             var before = _lastTick;
             _lastTick = now;
+            // A schedule on its way to Windows or the runner is not settled yet: nothing to check or warn about.
+            if (_lane.IsBusy) { UpdateUi(); return; }
             if (_pending?.AppTimed == true)
             {
                 var p = _pending;
@@ -403,15 +411,24 @@ namespace Shutdown
                     // Ended from outside while the schedule is still saved: start it again. A runner that keeps
                     // ending, or one that will not start, leaves nothing that would run, so the card goes.
                     bool justRevived = _revivedAt is TimeSpan at && now - at < ReviveQuiet;
-                    if (justRevived || !ReviveRunner(p.Action))
+                    if (justRevived) DropWithoutRunner();
+                    else _lane.Run(async () =>
                     {
-                        ClearPending();
-                        ShowError("MsgRunnerGone", null, true);
-                    }
+                        if (await WorkLane.Slow(() => ReviveRunner(p.Action))) return;
+                        // A newer click has already decided what comes next.
+                        if (!_lane.HasWaiting) DropWithoutRunner();
+                    });
                 }
             }
             UpdateUi();
             WarnLastMinute();
+        }
+
+        void DropWithoutRunner()
+        {
+            ClearPending();
+            ShowError("MsgRunnerGone", null, true);
+            UpdateUi();
         }
 
         void OnStart(object sender, RoutedEventArgs e)
@@ -425,7 +442,20 @@ namespace Shutdown
                 AtMinute.CommitTyping();
             }
             if (!Compute(Now()).Ok) { UpdateUi(); return; }
-            ReplaceSchedule(SelectedAction, () => Compute(Now()));
+            // The inputs as they are at the click: they can change while the schedule is handed over.
+            ReplaceSchedule(SelectedAction, FixInputs());
+        }
+
+        Func<ScheduleResult> FixInputs()
+        {
+            if (SelectedMode == TimeMode.At)
+            {
+                var day = _date;
+                int hour = AtHour.Value, minute = AtMinute.Value;
+                return () => Schedule.FromTarget(day, hour, minute, Now());
+            }
+            int hours = DurHours.Value, minutes = DurMinutes.Value;
+            return () => Schedule.FromCountdown(hours, minutes, Now());
         }
 
         /// <summary>
@@ -441,23 +471,22 @@ namespace Shutdown
             // The note for a newer copy is about the schedule that just ended.
             if (_msgKey == "NewerBuildWaitsUnsaved") HideMessage();
             if (_settings.ClearPending() && persist) Persist();
-            if (runner && persist) StopRunner();
+            if (runner && persist) _lane.Run(() => StopRunner());
         }
 
         /// <summary>
-        /// Runs shutdown.exe; false and an error message when it fails. maybeScheduled: the call timed out and taking
-        /// it back failed too, so Windows may still run it.
+        /// Runs shutdown.exe for a new timer. False and an error message when none was set; true with the message when
+        /// the call timed out and taking it back failed too, so Windows may still run it.
         /// </summary>
-        bool Execute(string args, out bool maybeScheduled)
+        async Task<bool> Execute(string args)
         {
-            maybeScheduled = false;
-            if (!TryRun(args, out int code)) return false;
+            if (!(await TryRun(args) is int code)) return false;
             if (code == 0) return true;
             // A timed-out call may still have registered the schedule; take it back so none stays hidden.
-            if (code == ShutdownRunner.TimeoutCode)
-                maybeScheduled = !TryRun(Schedule.AbortArgs, out int undo) || !AbortSucceeded(undo);
+            bool maybeScheduled = code == ShutdownRunner.TimeoutCode &&
+                !(await TryRun(Schedule.AbortArgs) is int undo && AbortSucceeded(undo));
             ShowRunError(args, code);
-            return false;
+            return maybeScheduled;
         }
 
         // Nothing left to abort counts as aborted.
@@ -471,20 +500,23 @@ namespace Shutdown
                 UIElementAutomationPeer.CreatePeerForElement(element)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
-        bool TryRun(string args, out int code)
+        /// <summary>The exit code of shutdown.exe; null and an error message when it could not be started.</summary>
+        async Task<int?> TryRun(string args)
         {
-            code = 0;
             try
             {
-                code = _runner.Run(args);
-                Log.Write("shutdown " + args + " -> " + code);
-                return true;
+                return await WorkLane.Slow(() =>
+                {
+                    int code = _runner.Run(args);
+                    Log.Write("shutdown " + args + " -> " + code);
+                    return code;
+                });
             }
             catch (RunnerException ex)
             {
                 Log.Write("shutdown start failed", ex);
                 ShowError("ErrStart", ex.Message, true);
-                return false;
+                return null;
             }
         }
 
@@ -564,13 +596,37 @@ namespace Shutdown
         bool Persist()
         {
             if (_loading) return true;
+            TakeInputs();
+            return Saved(_store.Save(_settings));
+        }
+
+        /// <summary>As <see cref="Persist"/>, with the file written off the window's thread; busy is tried again briefly.</summary>
+        async Task<bool> PersistAway(int attempts = 1)
+        {
+            TakeInputs();
+            return Saved(await WorkLane.Slow(() =>
+            {
+                for (int attempt = 1; ; attempt++)
+                {
+                    if (_store.Save(_settings)) return true;
+                    if (attempt >= attempts) return false;
+                    Thread.Sleep(100);
+                }
+            }));
+        }
+
+        void TakeInputs()
+        {
             _saveTimer?.Stop();
             _settings.Action = SelectedAction.ToString();
             _settings.Mode = SelectedMode.ToString();
             _settings.Hours = DurHours.Value;
             _settings.Minutes = DurMinutes.Value;
             if (WindowState == WindowState.Normal && IsLoaded) { _settings.Left = Left; _settings.Top = _lift.HomeTop; }
-            bool ok = _store.Save(_settings);
+        }
+
+        bool Saved(bool ok)
+        {
             _pendingUnsaved = !ok && _pending?.AppTimed == false;
             return ok;
         }
@@ -578,7 +634,10 @@ namespace Shutdown
         protected override void OnClosing(CancelEventArgs e)
         {
             DurMinutes.Commit();
+            // Whatever is on its way to Windows or the runner arrives before the window goes.
+            _lane.Finish();
             CommitAdjust();
+            _lane.Finish();
             Persist();
             if (AskBeforeClose()) e.Cancel = true;
             base.OnClosing(e);
