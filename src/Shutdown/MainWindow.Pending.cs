@@ -57,11 +57,12 @@ namespace Shutdown
             };
             TrayText = L.F(titleKey, clock);
             ShowNotice(PendingCard, true);
-            if (_shownDue is TimeSpan due && due != pending.Due) ShowJump(PendingClock, pending.Due > due);
-            _shownDue = pending.Due;
             PendingTitle.Text = L[pendingKey];
             PendingWhen.Text = L.F("SummaryAt", L.RelativeDateText(pending.Target, now), L.TimeText(pending.Target));
-            PendingClock.Text = clock;
+            // A time that was moved rolls its changed digits: a later one from below, an earlier one from above.
+            if (_shownDue is TimeSpan due && due != pending.Due) ClockRoll.Roll(clock, pending.Due > due);
+            else ClockRoll.Tick(clock);
+            _shownDue = pending.Due;
             SetBrush(PendingClock, ClockBrushKey(left.Value));
             AutomationProperties.SetName(PendingClock, L.F("PendingRemaining", clock));
             if (IsCloseConfirmOpen) RefreshCloseConfirm();

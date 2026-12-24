@@ -101,11 +101,16 @@ namespace Shutdown.Ui
             Run(shift, TranslateTransform.YProperty, coming ? shift.Y : rise, 0, time, Motion.Standard);
         }
 
-        /// <summary>A mark that pops up: it grows the last bit to its size while it fades in.</summary>
+        /// <summary>
+        /// A mark that pops up: it grows the last bit to its size, a touch beyond and back, while it fades in. One
+        /// still on its way goes on from there.
+        /// </summary>
         internal static void Pop(UIElement mark)
         {
-            Run(mark, UIElement.OpacityProperty, 0, 1, Motion.SmallTime, Motion.Standard);
-            Scale(CentredScale(mark), PopFrom, 1, Motion.SmallTime, Motion.Standard);
+            var scale = CentredScale(mark);
+            bool growing = mark.HasAnimatedProperties && scale.HasAnimatedProperties;
+            Run(mark, UIElement.OpacityProperty, growing ? mark.Opacity : 0, 1, Motion.SmallTime, Motion.Standard);
+            Scale(scale, growing ? scale.ScaleX : PopFrom, 1, Motion.SmallTime, Motion.Spring);
         }
 
         internal const double PopFrom = 0.5;

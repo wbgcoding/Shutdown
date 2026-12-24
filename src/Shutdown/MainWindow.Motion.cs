@@ -22,6 +22,8 @@ namespace Shutdown
         readonly TranslateTransform _startShift = new TranslateTransform();
 
         internal DayRoll DayRoller => _days;
+        internal DigitRoll ClockRoll { get; private set; }
+        internal RollOver StartRoll { get; private set; }
 
         void InitializeMotion()
         {
@@ -44,6 +46,9 @@ namespace Shutdown
             NoticeArea.Settled += OnAreaSettled;
             StartButton.RenderTransform = _startShift;
             ArrowClip.Attach(DateHost, PrevDayIcon, NextDayIcon, Orientation.Horizontal);
+            ClockRoll = new DigitRoll(PendingClock, ClockGhostA, ClockGhostB);
+            StartRoll = new RollOver(StartGhostA, StartGhostB);
+            StartLabel.RenderTransform = StartRoll.Shift;
             _days = new DayRoll(DateLabel, DateGhost, d => Loc.I.DateText(d), () => DateHost.Clip?.Bounds.Width ?? 0);
         }
 
@@ -80,19 +85,31 @@ namespace Shutdown
             Effects.Run(shift, TranslateTransform.YProperty, before + shift.Y - after, 0, SmoothHeight.ResizeTime, Motion.Standard);
         }
 
-        const double FigureRise = 6;
-
-        /// <summary>A figure that jumped comes in from the side it came from: a later time from below, an earlier one from above.</summary>
-        static void ShowJump(UIElement figure, bool later) =>
-            Effects.Arrive(figure, later ? FigureRise : -FigureRise, Motion.SmallTime);
-
-        /// <summary>The start button's words and icon; another action or a pending schedule fades them over.</summary>
+        /// <summary>The start button's words and icon; another action or a pending schedule rolls them over.</summary>
         void ShowStartLabel(string text, string icon)
         {
             if (StartText.Text == text && StartIcon.Text == icon) return;
+            var ghost = (Panel)StartRoll.Next;
+            ((IconGlyph)ghost.Children[0]).Text = StartIcon.Text;
+            ((Glyph)ghost.Children[1]).Text = StartText.Text;
             StartText.Text = text;
             StartIcon.Text = icon;
-            Effects.Arrive(StartLabel, 0, Motion.SmallTime);
+            if (Motion.On(StartLabel)) StartRoll.Start(StartLabel.ActualHeight, StartLabel, Motion.SmallTime, ClearStartGhosts);
+            else
+            {
+                StartRoll.Rest(StartLabel);
+                ClearStartGhosts();
+            }
+        }
+
+        // Invisible words would still take their width.
+        void ClearStartGhosts()
+        {
+            foreach (var ghost in new Panel[] { StartGhostA, StartGhostB })
+            {
+                ((IconGlyph)ghost.Children[0]).Text = "";
+                ((Glyph)ghost.Children[1]).Text = "";
+            }
         }
 
         /// <summary>The picked day between the arrows; a change rolls there through every day in between.</summary>

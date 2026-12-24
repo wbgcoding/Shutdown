@@ -148,8 +148,10 @@ namespace Shutdown.Tests
             Assert.False(w.PendingCard.HasAnimatedProperties);
             Assert.False(w.NoticeArea.IsMoving);
             Assert.False(w.StartLabel.HasAnimatedProperties);
+            Assert.False(w.StartRoll.IsRolling);
             Click(w.Extend15Button);
-            Assert.False(w.PendingClock.HasAnimatedProperties);
+            Assert.False(w.ClockRoll.IsRolling);
+            Assert.Null(w.PendingClock.ReadLocalValue(TextBlock.TextEffectsProperty) as TextEffectCollection);
             Click(w.AbortButton);
             Assert.False(w.NoticeArea.IsFadingOut);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
@@ -467,22 +469,90 @@ namespace Shutdown.Tests
         // ---- figures and labels ----
 
         [Fact]
-        public void A_postponed_timer_brings_its_new_time_in_and_a_passing_second_does_not() => Sta.Run(() =>
+        public void A_postponed_timer_rolls_only_its_changed_digits_and_a_passing_second_none() => Sta.Run(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
-            Assert.False(w.PendingClock.HasAnimatedProperties);
+            Assert.True(PumpUntil(() => w.PendingClock.ActualHeight > 0), "clock never laid out");
+            Assert.False(w.ClockRoll.IsRolling);
             _later = TimeSpan.FromSeconds(1);
             w.OnTick();
-            Assert.False(w.PendingClock.HasAnimatedProperties);
+            Assert.False(w.ClockRoll.IsRolling);
+            string before = w.PendingClock.Text;
 
             Click(w.Extend15Button);
-            var shift = (TranslateTransform)w.PendingClock.RenderTransform;
-            Assert.Equal(6, shift.Y);
-            SeenBetween(() => shift.Y, 6, 0, "clock");
-            Assert.True(PumpUntil(() => !w.PendingClock.HasAnimatedProperties && !shift.HasAnimatedProperties));
-            Assert.Equal(1, w.PendingClock.Opacity);
+            var shift = w.ClockRoll.Shift;
+            double height = w.PendingClock.ActualHeight;
+            Assert.Equal(height, shift.Y);
+            var changed = DigitRoll.Changed(before, w.PendingClock.Text);
+            Assert.InRange(changed.Count, 1, 3);
+            Assert.Equal(changed.OrderBy(i => i), w.ClockRoll.Moving.OrderBy(i => i));
+            Assert.Equal(changed.Count, w.PendingClock.TextEffects.Count);
+            Assert.Equal(before, w.ClockGhostA.Text);
+            // The digits that stay are not drawn a second time by the ones that leave.
+            Assert.Equal(before.Length - changed.Count, w.ClockGhostA.TextEffects.Count);
+            SeenBetween(() => shift.Y, height, 0, "clock");
+            Assert.True(PumpUntil(() => !w.ClockRoll.IsRolling && !w.ClockGhostA.HasAnimatedProperties));
+            Assert.Null(w.PendingClock.ReadLocalValue(TextBlock.TextEffectsProperty) as TextEffectCollection);
+            Assert.Equal(0, w.ClockGhostA.Opacity);
             Assert.Equal(0, shift.Y);
+        });
+
+        [Theory]
+        [InlineData("1:29:58", "1:44:58", "3,4")]
+        [InlineData("0:59:59", "1:14:59", "3,4,6")]
+        [InlineData("9:59:10", "10:59:10", "6,7")]
+        [InlineData("10:14:10", "9:59:10", "3,4,6,7")]
+        [InlineData("1:00:00", "1:00:00", "")]
+        public void The_changed_places_are_counted_from_the_seconds(string before, string next, string places) =>
+            Assert.Equal(places, string.Join(",", DigitRoll.Changed(before, next).OrderBy(i => i)));
+
+        [Fact]
+        public void A_timer_moved_before_its_card_is_laid_out_shows_the_new_time_at_once() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            Assert.Equal(0, w.PendingClock.ActualHeight);
+            string before = w.PendingClock.Text;
+            Click(w.Extend15Button);
+            Assert.NotEqual(before, w.PendingClock.Text);
+            Assert.False(w.ClockRoll.IsRolling);
+            Assert.Equal(0, w.ClockGhostA.Opacity);
+        });
+
+        [Fact]
+        public void A_second_postponement_carries_the_digits_on_from_where_they_are() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.PendingClock.ActualHeight > 0), "clock never laid out");
+            Click(w.Extend15Button);
+            var shift = w.ClockRoll.Shift;
+            double height = w.PendingClock.ActualHeight;
+            Assert.True(PumpUntil(() => shift.Y < height * 0.6 && shift.Y > 0), "never on its way");
+            string between = w.PendingClock.Text;
+            var first = w.ClockRoll.Moving.ToList();
+            double at = shift.Y;
+            Click(w.Extend60Button);
+            Assert.Equal(between, w.ClockGhostB.Text);
+            Assert.InRange(((TranslateTransform)w.ClockGhostB.RenderTransform).Y, 0, at + 0.01);
+            Assert.All(first, place => Assert.Contains(place, w.ClockRoll.Moving));
+            Assert.True(PumpUntil(() => !w.ClockRoll.IsRolling));
+            Assert.Equal(0, shift.Y);
+        });
+
+        [Fact]
+        public void A_shortened_timer_rolls_from_above_and_a_second_passing_meanwhile_is_shown() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.PendingClock.ActualHeight > 0), "clock never laid out");
+            w.ClockRoll.Roll("0:45:00", later: false);
+            Assert.Equal(-w.PendingClock.ActualHeight, w.ClockRoll.Shift.Y);
+            w.ClockRoll.Tick("0:44:59");
+            Assert.Equal("0:44:59", w.PendingClock.Text);
+            Assert.True(w.ClockRoll.IsRolling);
+            Assert.True(PumpUntil(() => !w.ClockRoll.IsRolling));
         });
 
         [Fact]
@@ -500,14 +570,27 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Another_action_fades_the_start_label_over() => Sta.Run(() =>
+        public void Another_action_rolls_the_start_label_over() => Sta.Run(() =>
         {
             var w = Shown(true);
+            double height = w.StartButton.ActualHeight;
             w.ActRestart.IsChecked = true;
             Assert.Equal(Loc.I["StartRestart"], w.StartText.Text);
-            SeenBetween(() => w.StartLabel.Opacity, 0, 1, "label");
-            Assert.True(PumpUntil(() => !w.StartLabel.HasAnimatedProperties));
+            Assert.Equal(Loc.I["StartShutdown"], ((TextBlock)w.StartGhostA.Children[1]).Text);
+            w.UpdateLayout();
+            Assert.Equal(height, w.StartButton.ActualHeight);
+            var leaving = (TranslateTransform)w.StartGhostA.RenderTransform;
+            SeenBetween(() => w.StartRoll.Shift.Y, w.StartLabel.ActualHeight, 0, "label");
+            Assert.True(leaving.Y < 0, "the old words leave upwards");
+
+            // The next change takes over what is still coming in.
+            w.ActShutdown.IsChecked = true;
+            Assert.Equal(Loc.I["StartRestart"], ((TextBlock)w.StartGhostB.Children[1]).Text);
+            Assert.True(PumpUntil(() => !w.StartRoll.IsRolling && !w.StartLabel.HasAnimatedProperties));
             Assert.Equal(1, w.StartLabel.Opacity);
+            Assert.Equal(0, w.StartRoll.Shift.Y);
+            Assert.Equal(0, w.StartGhostA.Opacity);
+            Assert.Equal("", ((TextBlock)w.StartGhostB.Children[1]).Text);
         });
 
         [Fact]
@@ -529,6 +612,18 @@ namespace Shutdown.Tests
         });
 
         // ---- check mark, switch, menu, copy ----
+
+        [Fact]
+        public void The_spring_starts_softly_and_goes_past_its_end_once_by_less_than_a_tenth()
+        {
+            var at = Enumerable.Range(0, 201).Select(i => Motion.Spring.Ease(i / 200.0)).ToList();
+            Assert.InRange(at[10], 0, 0.1);
+            Assert.InRange(at.Max(), 1.04, 1.1);
+            Assert.Equal(1, at[200], 6);
+            int peak = at.IndexOf(at.Max());
+            for (int i = 1; i <= peak; i++) Assert.True(at[i] >= at[i - 1]);
+            for (int i = peak + 1; i <= 200; i++) Assert.True(at[i] <= at[i - 1] && at[i] >= 1 - 1e-6);
+        }
 
         [Fact]
         public void A_check_mark_pops_in() => Sta.Run(() =>

@@ -35,7 +35,7 @@ namespace Shutdown.Ui
             }
             // The resting place has just jumped to the other side; a knob still on its way starts from where it is.
             double from = shift.X + (toggle.IsChecked == true ? -Travel : Travel);
-            Effects.Run(shift, TranslateTransform.XProperty, from, 0, SlideTime, Ease);
+            Effects.Run(shift, TranslateTransform.XProperty, from, 0, SlideTime, Motion.Spring);
 
             // It stretches along the way, like something soft being pushed, and is round again when it arrives.
             double width = stretch.ScaleX;

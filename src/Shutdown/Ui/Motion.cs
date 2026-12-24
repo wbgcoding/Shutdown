@@ -105,6 +105,12 @@ namespace Shutdown.Ui
         /// </summary>
         internal static readonly IEasingFunction Standard = Frozen.Of(new BezierEase(0.2, 0, 0, 1));
 
+        /// <summary>
+        /// The ease of a small part that settles like a soft spring: the same soft start, then once about 8 % past
+        /// its place and back. Never for text, large areas or the window.
+        /// </summary>
+        internal static readonly IEasingFunction Spring = Frozen.Of(new BezierEase(0.3, 0.2, 0.3, 1.4));
+
         /// <summary>The ease of everything that leaves: slow away from rest, quick at the end, so it clears out of the way.</summary>
         internal static readonly IEasingFunction Exit = Frozen.Of(new BezierEase(0.3, 0, 1, 1));
 

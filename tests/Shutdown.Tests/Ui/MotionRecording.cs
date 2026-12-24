@@ -42,10 +42,10 @@ namespace Shutdown.Tests
         // What goes a few pixels there and back on purpose.
         static string Intended(MainWindow w, string surface, FrameworkElement el) =>
             el == w.ModeArea.Child ? "the new view fades in from just below its place"
-            : el == w.PendingClock ? "the new figure rises into its place"
-            : el == w.CopyCheck ? "the check mark pops up around its centre"
+            : el == w.StartLabel || el == w.StartGhostA || el == w.StartGhostB ? "the words roll over inside the button, which stands still"
+            : el == w.CopyCheck ? "the check mark pops up around its centre and settles like a spring"
             : el == w.PendingCard && surface == "card-and-mode" ? "the card rises while the rows above it take 4 px more"
-            : el.Name == "Knob" ? "the knob stretches on its way"
+            : el.Name == "Knob" ? "the knob stretches on its way and settles like a spring"
             : null;
 
         static async Task Record(string dir, bool animate)
