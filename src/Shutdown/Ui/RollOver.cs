@@ -26,20 +26,45 @@ namespace Shutdown.Ui
         /// <summary>
         /// Rolls by <paramref name="distance"/>: positive brings the new text in from below, negative from above.
         /// </summary>
-        /// <param name="incoming">Fades in on the way; null when the new text only moves.</param>
-        internal void Start(double distance, UIElement incoming, Duration time, System.Action done)
+        internal void Start(double distance, Duration time, System.Action done)
         {
             var ghost = Next;
             _turn = 1 - _turn;
             var ghostShift = Effects.Transform<TranslateTransform>(ghost);
-            double opacity = incoming?.Opacity ?? 1;
             IsRolling = true;
             Effects.Run(ghostShift, TranslateTransform.YProperty, Shift.Y, -distance, time, Motion.Standard);
-            Effects.Run(ghost, UIElement.OpacityProperty, opacity, 0, time, Motion.Standard);
-            if (incoming != null) Effects.Run(incoming, UIElement.OpacityProperty, 0, 1, time, Motion.Standard);
+            Effects.Run(ghost, UIElement.OpacityProperty, 1, 0, time, Motion.Standard);
             Effects.Run(Shift, TranslateTransform.YProperty, distance, 0, time, Motion.Standard, () =>
             {
                 IsRolling = false;
+                done?.Invoke();
+            });
+        }
+
+        /// <summary>
+        /// Turns on like a drum by <paramref name="face"/>, the height it shows: the new text follows the old one at
+        /// that distance and nothing fades, so never more than one of them is in full view and the old one is gone
+        /// only behind the edge. A turn on the way keeps the distances, however quickly the next one follows.
+        /// </summary>
+        internal void Turn(double face, UIElement incoming, Duration time, System.Action done)
+        {
+            var ghost = Next;
+            _turn = 1 - _turn;
+            var before = Next;
+            double at = Shift.Y, way = at + face;
+            void Move(UIElement text, double from)
+            {
+                Effects.Rest(text, UIElement.OpacityProperty, 1.0);
+                Effects.Run(Effects.Transform<TranslateTransform>(text), TranslateTransform.YProperty, from, from - way, time, Motion.Fold);
+            }
+            // The one before is still on its way out.
+            if (IsRolling && before.Opacity > 0) Move(before, Effects.Transform<TranslateTransform>(before).Y);
+            Move(ghost, at);
+            IsRolling = true;
+            Effects.Rest(incoming, UIElement.OpacityProperty, 1.0);
+            Effects.Run(Shift, TranslateTransform.YProperty, way, 0, time, Motion.Fold, () =>
+            {
+                Rest(incoming);
                 done?.Invoke();
             });
         }

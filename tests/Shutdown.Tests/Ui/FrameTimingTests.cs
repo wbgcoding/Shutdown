@@ -994,18 +994,19 @@ namespace Shutdown.Tests
             roll.SetValue(position, 0.0);
 
             // The mode area: offset change moves the card edge and the rows below (and the clip while moving).
-            var offsetDp = Private(typeof(SmoothHeight), "OffsetProperty");
+            var slide = Private(typeof(SmoothHeight), "SlideProperty");
             double o = 0;
-            double idle = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(offsetDp, o); });
+            double idle = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(slide, o); });
             lines.AppendLine($"  SmoothHeight.Offset -> Extend + below shift: {idle * 1000:0.0} us");
-            w.ModeArea.SetValue(offsetDp, 0.0);
+            w.ModeArea.SetValue(slide, 0.0);
             Motion.Animations = true;
             w.ModeCountdown.IsChecked = true;
             w.UpdateLayout();
             Assert.True(w.ModeArea.IsMoving, "no slide to measure the moving clip in");
-            w.ModeArea.BeginAnimation(offsetDp, null);
+            w.ModeArea.BeginAnimation(slide, null);
             o = 0;
-            double moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(offsetDp, o); });
+            // A closing area waits for the window; Follow is the step the window takes.
+            double moving = MicroBenchmark(() => { o += 0.7; if (o > 40) o = 0; w.ModeArea.SetValue(slide, o); w.ModeArea.Follow(); });
             lines.AppendLine($"  same while the clip moves too: {moving * 1000:0.0} us");
 
             // The clip at the arrows: runs after every layout pass.

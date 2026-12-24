@@ -101,6 +101,9 @@ namespace Shutdown.Tests
             await Pair("preset", () => Toggle(w.Chips.Children.OfType<ToggleButton>().First()),
                 () => Toggle(w.Chips.Children.OfType<ToggleButton>().ElementAt(2)));
             await Pair("action", () => w.ActRestart.IsChecked = true, () => w.ActShutdown.IsChecked = true);
+            await Shots("start-label", () => w.ActSleep.IsChecked = true, 40, 70, 100, 400);
+            w.ActShutdown.IsChecked = true;
+            await Task.Delay(600);
             await Pair("card-and-mode", () => { Click(w.StartButton); w.ModeAt.IsChecked = true; },
                 () => { Click(w.AbortButton); w.ModeCountdown.IsChecked = true; });
 

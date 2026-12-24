@@ -64,7 +64,7 @@ namespace Shutdown.Ui
                     still.Add(new TextEffect { PositionStart = i, PositionCount = 1, Foreground = Brushes.Transparent });
             ghost.TextEffects = still;
             Mark();
-            _roll.Start(later ? _text.ActualHeight : -_text.ActualHeight, null, Motion.SmallTime, Finish);
+            _roll.Start(later ? _text.ActualHeight : -_text.ActualHeight, Motion.SmallTime, Finish);
         }
 
         /// <summary>The places that differ, counted from the end.</summary>

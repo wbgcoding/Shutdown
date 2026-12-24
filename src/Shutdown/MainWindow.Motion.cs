@@ -23,6 +23,11 @@ namespace Shutdown
         /// <summary>How long the window's edge may lag behind on a busy PC before it goes ahead of input.</summary>
         const int MaxShrinkWaitMs = 30;
 
+        /// <summary>One in so many steps of the window's edge lets waiting input go first.</summary>
+        const int StepsPerInputTurn = 2;
+
+        int _shrinkSteps;
+
         /// <summary>The next step of the window's edge while it waits for its turn; a test holds it back.</summary>
         internal DispatcherOperation ShrinkAsked => _shrinkAsked;
 
@@ -41,17 +46,14 @@ namespace Shutdown
             ModeArea.Moving += (previous, drawn, height) => OnAreaMoving(ModeArea, previous, Math.Max(drawn, height));
             ModeArea.Shifted += OnModeAreaShifted;
             ModeArea.Settled += OnAreaSettled;
+            ModeArea.HeldBack = NoticeArea.HeldBack = StepWithWindow;
             BelowCard.RenderTransform = _belowShift;
             NoticeArea.Moving += (previous, drawn, height) =>
             {
                 OnAreaMoving(NoticeArea, previous, Math.Max(drawn, height));
                 SlideMessage();
             };
-            NoticeArea.Shifted += offset =>
-            {
-                _startShift.Y = offset;
-                AskToShrink();
-            };
+            NoticeArea.Shifted += offset => _startShift.Y = offset;
             NoticeArea.Settled += OnAreaSettled;
             StartButton.RenderTransform = _startShift;
             ArrowClip.Attach(DateHost, PrevDayIcon, NextDayIcon, Orientation.Horizontal);
@@ -91,7 +93,9 @@ namespace Shutdown
             var shift = Effects.Transform<TranslateTransform>(MessageCard);
             double before = VisualTreeHelper.GetOffset(MessageCard).Y, after = PendingCard.DesiredSize.Height;
             if (Math.Abs(before - after) < 0.5) return;
-            Effects.Run(shift, TranslateTransform.YProperty, before + shift.Y - after, 0, SmoothHeight.ResizeTime, Motion.Standard);
+            bool closes = before > after;
+            Effects.Run(shift, TranslateTransform.YProperty, before + shift.Y - after, 0,
+                closes ? SmoothHeight.FoldTime : SmoothHeight.ResizeTime, closes ? Motion.Fold : Motion.Standard);
         }
 
         /// <summary>The start button's words and icon; another action or a pending schedule rolls them over.</summary>
@@ -103,7 +107,7 @@ namespace Shutdown
             ((Glyph)ghost.Children[1]).Text = StartText.Text;
             StartText.Text = text;
             StartIcon.Text = icon;
-            if (Motion.On(StartLabel)) StartRoll.Start(StartLabel.ActualHeight, StartLabel, Motion.SmallTime, ClearStartGhosts);
+            if (Motion.On(StartLabel)) StartRoll.Turn(StartFace.ActualHeight, StartLabel, Motion.LabelTime, ClearStartGhosts);
             else
             {
                 StartRoll.Rest(StartLabel);
@@ -145,11 +149,20 @@ namespace Shutdown
         {
             MainCard.Extend = offset;
             _belowShift.Y = offset;
-            AskToShrink();
         }
 
-        // Called while a frame is being built, where the window must not be resized: it follows right after, so the
-        // edge is never ahead of the content it would cut off.
+        // While the window gets smaller, the rows wait for its edge and both take the step together. Moved by their
+        // own clock, the rows were a frame ahead of the edge in one picture and level with it in the next, so the
+        // gap below the start button flickered.
+        bool StepWithWindow()
+        {
+            if (!_heldHeight || WindowState != WindowState.Normal || Math.Max(ModeArea.Offset, NoticeArea.Offset) <= 0) return false;
+            AskToShrink();
+            return true;
+        }
+
+        // Called while a frame is being built, where the window must not be resized: the step follows right after.
+        // Resizing draws the window at once, so rows moved just before are in the same picture as the new edge.
         void AskToShrink()
         {
             if (!_heldHeight) return;
@@ -161,12 +174,16 @@ namespace Shutdown
                 return;
             }
             _shrinkWait.Restart();
-            // As important as a click, not more: input keeps its turn while the window follows.
-            _shrinkAsked = Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            // Resizing already waits for the screen. Behind the next frame as well, only every other frame would move;
+            // always ahead of input, a click would wait until the window is at rest.
+            bool inputFirst = ++_shrinkSteps % StepsPerInputTurn == 0;
+            _shrinkAsked = Dispatcher.BeginInvoke(inputFirst ? DispatcherPriority.Input : DispatcherPriority.Render, new Action(() =>
             {
                 _shrinkAsked = null;
-                if (!_heldHeight || WindowState != WindowState.Normal) return;
                 double scale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+                ModeArea.Follow(scale);
+                NoticeArea.Follow(scale);
+                if (!_heldHeight || WindowState != WindowState.Normal) return;
                 double height = Math.Ceiling((_aroundAreas + ModeArea.Room + NoticeArea.Room) * scale - 0.01) / scale;
                 if (height < Height) Height = height;
             }));
@@ -178,7 +195,13 @@ namespace Shutdown
 
         void OnAreaSettled(object sender, EventArgs e)
         {
-            if (!_heldHeight || ModeArea.IsMoving || NoticeArea.IsMoving) return;
+            if (!_heldHeight) return;
+            if (ModeArea.IsMoving || NoticeArea.IsMoving)
+            {
+                // One area is done; the window gives back its room while the other still moves.
+                AskToShrink();
+                return;
+            }
             _heldHeight = false;
             SizeToContent = SizeToContent.Height;
             // The height may already fit, and then nothing else tells the window that it has its room back.

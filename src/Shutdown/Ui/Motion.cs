@@ -53,6 +53,8 @@ namespace Shutdown.Ui
         internal static readonly TimeSpan DigitTime = TimeSpan.FromMilliseconds(190);
         /// <summary>A small part changes: switch knob, check mark, label, figure.</summary>
         internal static readonly TimeSpan SmallTime = TimeSpan.FromMilliseconds(200);
+        /// <summary>The words of the start button turn over by the height of the button.</summary>
+        internal static readonly TimeSpan LabelTime = TimeSpan.FromMilliseconds(260);
         /// <summary>A dialog grows out of the control that opened it.</summary>
         internal static readonly TimeSpan GrowTime = TimeSpan.FromMilliseconds(320);
         /// <summary>A dialog goes back into that control.</summary>
@@ -67,6 +69,9 @@ namespace Shutdown.Ui
         internal static readonly TimeSpan ContentTime = TimeSpan.FromMilliseconds(320);
         /// <summary>An area slides to its new height; long enough to follow, short enough not to wait for.</summary>
         internal static readonly TimeSpan AreaTime = TimeSpan.FromMilliseconds(380);
+
+        /// <summary>An area closes up again.</summary>
+        internal static readonly TimeSpan FoldTime = TimeSpan.FromMilliseconds(300);
 
         /// <summary>How far below its place new content starts, in units.</summary>
         internal const double Rise = 8;
@@ -106,6 +111,13 @@ namespace Shutdown.Ui
         /// without a jerk, and a long gentle landing.
         /// </summary>
         internal static readonly IEasingFunction Standard = Frozen.Of(new BezierEase(0.2, 0, 0, 1));
+
+        /// <summary>
+        /// An even ease that lands sooner than <see cref="Standard"/>, for an area that closes up and for the turning
+        /// start label. A closing area takes the window's edge along, which stands on whole pixels: a long landing would
+        /// show as single pixels ticking by.
+        /// </summary>
+        internal static readonly IEasingFunction Fold = Frozen.Of(new BezierEase(0.4, 0, 0.3, 1));
 
         /// <summary>
         /// The ease of a small part that settles like a soft spring: the same soft start, then once about 8 % past

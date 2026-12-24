@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -274,6 +275,53 @@ namespace Shutdown.Tests
             Assert.All(margins, m => Assert.True(m >= margin - 1, $"margin {m}, at rest {margin}"));
             Assert.True(PumpUntil(() => Math.Abs(w.ActualHeight - rest) < 0.6), $"window {w.ActualHeight}, was {rest}");
         });
+
+        [Theory]
+        [InlineData("card")]
+        [InlineData("mode")]
+        [InlineData("both")]
+        public void Every_frame_of_a_shrinking_window_shows_the_same_gap_below_the_start_button(string what) => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            bool card = what != "mode", mode = what != "card";
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+            double scale = VisualTreeHelper.GetDpi(w).DpiScaleY;
+            bool AtRest() => !w.NoticeArea.IsMoving && !w.ModeArea.IsMoving && w.SizeToContent == SizeToContent.Height;
+            // The window as Windows shows it, not as the last layout pass left it.
+            double Gap()
+            {
+                Assert.True(GetWindowRect(hwnd, out var r));
+                return (r.Bottom - r.Top) / scale - w.StartButton.TranslatePoint(new Point(0, w.StartButton.ActualHeight), w).Y;
+            }
+            double rest = Gap();
+            if (card) Click(w.StartButton);
+            if (mode) w.ModeAt.IsChecked = true;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving || w.ModeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
+
+            var gaps = new List<double>();
+            EventHandler look = (s, e) =>
+            {
+                if (w.NoticeArea.IsMoving || w.ModeArea.IsMoving) gaps.Add(Math.Round(Gap() - rest, 1));
+            };
+            if (card) Click(w.AbortButton);
+            if (mode) w.ModeCountdown.IsChecked = true;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving || w.ModeArea.IsMoving), "never moved");
+            CompositionTarget.Rendering += look;
+            try { Assert.True(PumpUntil(AtRest), "never at rest"); }
+            finally { CompositionTarget.Rendering -= look; }
+            string all = string.Join(" ", gaps);
+            Assert.True(gaps.Count >= 8, $"only {gaps.Count} frames: {all}");
+            // One pixel for the whole pixels a window is made of.
+            Assert.True(gaps.All(g => Math.Abs(g) <= 1.1), all);
+            Assert.Equal(rest, Gap(), 0);
+        });
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct ScreenRect { public int Left, Top, Right, Bottom; }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool GetWindowRect(IntPtr window, out ScreenRect rect);
 
         [Fact]
         public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Sta.Run(() =>
@@ -580,7 +628,7 @@ namespace Shutdown.Tests
             w.UpdateLayout();
             Assert.Equal(height, w.StartButton.ActualHeight);
             var leaving = (TranslateTransform)w.StartGhostA.RenderTransform;
-            SeenBetween(() => w.StartRoll.Shift.Y, w.StartLabel.ActualHeight, 0, "label");
+            SeenBetween(() => w.StartRoll.Shift.Y, w.StartFace.ActualHeight, 0, "label");
             Assert.True(leaving.Y < 0, "the old words leave upwards");
 
             // The next change takes over what is still coming in.
@@ -591,6 +639,38 @@ namespace Shutdown.Tests
             Assert.Equal(0, w.StartRoll.Shift.Y);
             Assert.Equal(0, w.StartGhostA.Opacity);
             Assert.Equal("", ((TextBlock)w.StartGhostB.Children[1]).Text);
+        });
+
+        [Fact]
+        public void Start_labels_on_their_way_never_overlap_and_never_fade() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            double face = w.StartFace.ActualHeight;
+            Assert.True(face > w.StartLabel.ActualHeight);
+            int seen = 0;
+            void Look()
+            {
+                if (!w.StartRoll.IsRolling) return;
+                w.UpdateLayout();
+                var places = new[] { w.StartGhostA, w.StartGhostB, w.StartLabel }.Where(p => p.Opacity > 0).ToList();
+                Assert.All(places, p => Assert.Equal(1, p.Opacity));
+                var tops = places.Select(p => p.TranslatePoint(new Point(), w.StartFace).Y).OrderBy(y => y).ToList();
+                for (int i = 1; i < tops.Count; i++) Assert.Equal(face, tops[i] - tops[i - 1], 1);
+                seen++;
+            }
+            w.ActSleep.IsChecked = true;
+            Assert.True(PumpUntil(() => w.StartRoll.Shift.Y < face * 0.9, Look));
+            // Two more changes before the first is over.
+            w.ActRestart.IsChecked = true;
+            Look();
+            PumpUntil(() => w.StartRoll.Shift.Y < face * 0.9, Look);
+            w.ActShutdown.IsChecked = true;
+            Look();
+            Assert.True(PumpUntil(() => !w.StartRoll.IsRolling, Look));
+            Assert.True(seen > 4, $"seen {seen} times");
+            Assert.Equal(0, w.StartGhostA.Opacity);
+            Assert.Equal(0, w.StartGhostB.Opacity);
+            Assert.Equal(1, w.StartLabel.Opacity);
         });
 
         [Fact]
