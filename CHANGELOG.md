@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows Keep
 
 ### Fixed
 - The timer card is there the moment you schedule or cancel; before, the window stood still until Windows or the background timer had answered.
+- On a busy PC the lower edge of the window no longer moves up in coarse steps when the timer card closes.
 - The words on the start button are no longer cut off at the top and bottom while they roll to the new action.
 - `--at` with a time less than 30 seconds away keeps that minute instead of quietly moving to a later one; under 20 seconds the window says so and nothing changes.
 - With monitors of different sizes, the window no longer opens where none of them shows it.

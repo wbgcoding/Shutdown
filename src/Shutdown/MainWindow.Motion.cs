@@ -16,7 +16,16 @@ namespace Shutdown
         bool _heldHeight;
         // While the window's height follows a slide: the height around both areas.
         double _aroundAreas;
-        bool _shrinkAsked, _messageNew;
+        DispatcherOperation _shrinkAsked;
+        readonly System.Diagnostics.Stopwatch _shrinkWait = new System.Diagnostics.Stopwatch();
+        bool _messageNew;
+
+        /// <summary>How long the window's edge may lag behind on a busy PC before it goes ahead of input.</summary>
+        const int MaxShrinkWaitMs = 30;
+
+        /// <summary>The next step of the window's edge while it waits for its turn; a test holds it back.</summary>
+        internal DispatcherOperation ShrinkAsked => _shrinkAsked;
+
         WindowLift _lift;
         readonly TranslateTransform _belowShift = new TranslateTransform();
         readonly TranslateTransform _startShift = new TranslateTransform();
@@ -143,12 +152,19 @@ namespace Shutdown
         // edge is never ahead of the content it would cut off.
         void AskToShrink()
         {
-            if (!_heldHeight || _shrinkAsked) return;
-            _shrinkAsked = true;
-            // As important as a click, not more: input keeps its turn while the window follows.
-            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            if (!_heldHeight) return;
+            if (_shrinkAsked != null)
             {
-                _shrinkAsked = false;
+                // On a busy PC frame follows frame and nothing below them gets a turn: the edge would follow in
+                // coarse steps.
+                if (_shrinkWait.ElapsedMilliseconds > MaxShrinkWaitMs) _shrinkAsked.Priority = DispatcherPriority.Render;
+                return;
+            }
+            _shrinkWait.Restart();
+            // As important as a click, not more: input keeps its turn while the window follows.
+            _shrinkAsked = Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                _shrinkAsked = null;
                 if (!_heldHeight || WindowState != WindowState.Normal) return;
                 double scale = VisualTreeHelper.GetDpi(this).DpiScaleY;
                 double height = Math.Ceiling((_aroundAreas + ModeArea.Room + NoticeArea.Room) * scale - 0.01) / scale;

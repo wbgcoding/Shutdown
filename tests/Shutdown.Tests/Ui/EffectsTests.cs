@@ -740,5 +740,38 @@ namespace Shutdown.Tests
             Assert.True(PumpUntil(() => !w.ShowsCopied && w.CopyCheck.Opacity == 0 && w.CopyLabel.Opacity == 1), "label never came back");
             Assert.Equal(Loc.I["Copy"], System.Windows.Automation.AutomationProperties.GetName(w.CopyButton));
         });
+
+        [Fact]
+        public void The_window_edge_follows_a_closing_card_even_when_input_never_gets_a_turn() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            w.ActHibernate.IsChecked = true;
+            w.StartButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving), "the card never opened");
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height), "the card never came to rest");
+
+            // A busy PC, where something always goes before input: the step posted at that priority never runs.
+            int frames = 0;
+            var heights = new List<double>();
+            EventHandler look = (s, e) =>
+            {
+                if (!w.NoticeArea.IsMoving) return;
+                frames++;
+                heights.Add(w.Height);
+                if (w.ShrinkAsked?.Priority == DispatcherPriority.Input) w.ShrinkAsked.Priority = DispatcherPriority.Inactive;
+            };
+            CompositionTarget.Rendering += look;
+            try
+            {
+                w.AbortButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.True(PumpUntil(() => frames > 0 && !w.NoticeArea.IsMoving), "the slide never ended");
+            }
+            finally
+            {
+                CompositionTarget.Rendering -= look;
+            }
+            Assert.True(heights.Where(h => !double.IsNaN(h)).Distinct().Count() >= 5,
+                $"the edge did not follow in {frames} frames: " + string.Join(", ", heights.Distinct()));
+        });
     }
 }
