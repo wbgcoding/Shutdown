@@ -243,7 +243,8 @@ namespace Shutdown
         {
             if (_loading) return;
             UpdateUi();
-            PersistSoon();
+            // A time that only moved along with the clock is not stored; the user's change around it is.
+            if (!_keepingAhead) PersistSoon();
         }
 
         /// <summary>Input changes are saved after this pause, so a click's first animation frames never wait on the disk.</summary>
@@ -285,6 +286,9 @@ namespace Shutdown
             PrevDay.IsEnabled = prevDay;
             // A day chip that would pick the day already shown is off, so only a click that changes something is offered.
             bool today = _date != now.Date, tomorrow = _date != now.Date.AddDays(1);
+            // The chip that comes back goes on first: one that is still off cannot take the focus.
+            if (today) TodayChip.IsEnabled = true;
+            if (tomorrow) TomorrowChip.IsEnabled = true;
             if (!today && TodayChip.IsKeyboardFocused) TomorrowChip.Focus();
             if (!tomorrow && TomorrowChip.IsKeyboardFocused) TodayChip.Focus();
             TodayChip.IsEnabled = today;
