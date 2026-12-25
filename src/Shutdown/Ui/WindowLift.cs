@@ -41,8 +41,10 @@ namespace Shutdown.Ui
             if (_home != null && MovedByUser) Forget();
             var area = WorkArea();
             double top = _window.Top;
-            // Only the primary monitor is known; windows on other monitors stay alone (beside, above or below).
-            if (_window.Left < area.Left || _window.Left > area.Right || top < area.Top || top >= area.Bottom) return;
+            // Only the primary monitor is known; windows on other monitors stay alone: beside it (where the window's
+            // middle is) or above and below it.
+            double middle = _window.Left + _window.ActualWidth / 2;
+            if (middle < area.Left || middle >= area.Right || top < area.Top || top >= area.Bottom) return;
 
             double home = _home ?? top;
             double target = Math.Max(area.Top, Math.Min(home, area.Bottom - height));

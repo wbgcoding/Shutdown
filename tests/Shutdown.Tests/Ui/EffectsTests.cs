@@ -514,6 +514,23 @@ namespace Shutdown.Tests
             Assert.Equal(top, w.Top, 0);
         }));
 
+        [Theory]
+        [InlineData(0.02)]
+        [InlineData(0.5)]
+        public void A_window_mostly_on_the_monitor_to_the_right_is_not_lifted(double share) => Sta.Run(() => AtTheTaskbar((w, home) =>
+        {
+            // The primary monitor ends inside the window: at most its left half is on it.
+            var area = WindowLift.WorkArea();
+            double right = w.Left + w.ActualWidth * share;
+            WindowLift.WorkArea = () => new Rect(area.X, area.Y, right - area.X, area.Height);
+
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(() => w.SizeToContent == SizeToContent.Height), "never at rest");
+            int turns = 0;
+            PumpUntil(() => turns >= 100, () => turns++);
+            Assert.Equal(home, w.Top, 0);
+        }));
+
         // A shown window whose bottom touches the bottom of the work area.
         void AtTheTaskbar(Action<MainWindow, double> test)
         {
