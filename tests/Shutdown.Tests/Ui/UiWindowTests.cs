@@ -483,6 +483,38 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_time_that_moves_on_with_the_clock_writes_no_settings_file() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Value = 12;
+            w.AtMinute.Value = 30;
+            File.Delete(SettingsFile);
+
+            _now = _now.AddMinutes(45);
+            w.OnTick();
+
+            Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > 12 * 60 + 45, "the time did not move on");
+            Assert.False(File.Exists(SettingsFile));
+        });
+
+        [Fact]
+        public void A_change_made_as_the_time_moves_on_is_still_saved() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            w.AtHour.Value = 12;
+            w.AtMinute.Value = 30;
+            _now = _now.AddMinutes(45);
+
+            // The clock has passed the shown time and no tick has run yet: this click moves it on too.
+            w.ActRestart.IsChecked = true;
+
+            Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > 12 * 60 + 45, "the time did not move on");
+            Assert.Equal("Restart", _store.Load().Action);
+        });
+
+        [Fact]
         public void A_started_schedule_without_a_boot_marker_is_stored_as_unknown() => Sta.Run(() =>
         {
             _marker = null;

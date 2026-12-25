@@ -243,7 +243,8 @@ namespace Shutdown
         {
             if (_loading) return;
             UpdateUi();
-            PersistSoon();
+            // A time that only moved along with the clock is not stored; the user's change around it is.
+            if (!_keepingAhead) PersistSoon();
         }
 
         /// <summary>Input changes are saved after this pause, so a click's first animation frames never wait on the disk.</summary>
