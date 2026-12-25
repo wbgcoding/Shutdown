@@ -392,21 +392,23 @@ begin
     (Copy(CommandLine, Length(CommandLine) - Length(Tail) + 1, Length(Tail)) = Tail);
 end;
 
-// Other programs know a --runner switch too, so the file has to name this publisher.
-function IsOwnFile(const Service: Variant; const Path: String): Boolean;
+// Other programs know a --runner switch too, so the file has to name this publisher. The shell reads it: WMI's
+// CIM_DataFile leaves the manufacturer of a .NET program empty.
+function IsOwnFile(const Path: String): Boolean;
 var
-  Name: String;
-  Found: Variant;
+  Shell, Folder, Item: Variant;
 begin
   Result := False;
   if Path = '' then
     Exit;
-  Name := Path;
-  StringChangeEx(Name, '\', '\\', True);
-  StringChangeEx(Name, '''', '\''', True);
-  Found := Service.ExecQuery('SELECT Manufacturer FROM CIM_DataFile WHERE Name = ''' + Name + '''');
-  if Found.Count > 0 then
-    Result := CompareText(VariantText(Found.ItemIndex(0).Manufacturer), '{#AppPublisher}') = 0;
+  try
+    Shell := CreateOleObject('Shell.Application');
+    Folder := Shell.NameSpace(ExtractFileDir(Path));
+    Item := Folder.ParseName(ExtractFileName(Path));
+    Result := CompareText(Trim(VariantText(Item.ExtendedProperty('System.Company'))), '{#AppPublisher}') = 0;
+  except
+    Log('Publisher not read: ' + Path + ': ' + GetExceptionMessage);
+  end;
 end;
 
 // Ends this app's processes in setup's own session (an elevated setup still runs on the user's desktop): its
@@ -436,7 +438,7 @@ begin
       Item := Found.ItemIndex(I);
       CommandLine := Trim(Lowercase(VariantText(Item.CommandLine)));
       Path := VariantText(Item.ExecutablePath);
-      Runner := IsRunnerCommand(CommandLine) and IsOwnFile(Service, Path);
+      Runner := IsRunnerCommand(CommandLine) and IsOwnFile(Path);
       if Runner or (CompareText(Path, Exe) = 0) then
       begin
         if Runner then
@@ -650,16 +652,32 @@ end;
 
 // Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
 // side by side.
+// The uninstaller of the installed copy, '' without one. Its Windows entry holds the quoted path and a /LOG behind it.
+function ExistingUninstaller: String;
+var
+  Command: String;
+begin
+  Result := '';
+  if not RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) then
+    Exit;
+  if Copy(Command, 1, 1) = '"' then
+  begin
+    Delete(Command, 1, 1);
+    if Pos('"', Command) > 0 then
+      Command := Copy(Command, 1, Pos('"', Command) - 1);
+  end;
+  if FileExists(Command) then
+    Result := Command;
+end;
+
 function RemoveExisting: Boolean;
 var
-  Command, Executable, Args: String;
+  Executable, Args: String;
   ExitCode: Integer;
 begin
   Result := False;
-  if not RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) then
-    Exit;
-  Executable := RemoveQuotes(Command);
-  if not FileExists(Executable) then
+  Executable := ExistingUninstaller;
+  if Executable = '' then
     Exit;
 
   // FromSetup: the new version keeps the saved schedule, so the uninstaller leaves it alone.
@@ -812,14 +830,6 @@ begin
     (CompareText(ExpandFileName(InstalledExe), ExpandFileName(ExpandConstant('{app}\Shutdown.exe'))) <> 0);
 end;
 
-function UninstallerExists: Boolean;
-var
-  Command: String;
-begin
-  Result := RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) and
-    FileExists(RemoveQuotes(Command));
-end;
-
 // Runs once the user clicks Install: an update in the same scope and folder simply replaces the files and keeps the
 // settings.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -838,7 +848,7 @@ begin
     if not FolderChanged then
       Exit;
     // Its folder was deleted by hand: nothing left to remove, and the new copy takes over its Windows entry.
-    if not UninstallerExists then
+    if ExistingUninstaller = '' then
     begin
       Log('Previous copy has no uninstaller any more, nothing to remove');
       Exit;
