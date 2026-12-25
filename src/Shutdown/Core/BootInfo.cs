@@ -21,7 +21,7 @@ namespace Shutdown.Core
         /// </summary>
         public static string ReadMarker() => _known ?? (_known = Search());
 
-        static string Search()
+        internal static string Search()
         {
             try
             {
