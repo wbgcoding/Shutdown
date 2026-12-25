@@ -118,6 +118,7 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Program Shutdown nadal czeka na zaplanowaną akcję, na przykład hibernację lub uśpienie. Zamknąć go mimo to? Timer zostanie anulowany.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Nie udało się zainstalować programu Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Nie udało się uruchomić zainstalowanej kopii programu Shutdown.</value></data>
+  <data name="InstallerOtherAccount" xml:space="preserve"><value>Odinstalowujesz program Shutdown z innego konta. Timer działający nadal na Twoim koncie nie zostanie anulowany i komputer mimo to się wyłączy. Najpierw anuluj go w programie Shutdown. Twoje ustawienia także zostaną zachowane.%n%nOdinstalować teraz?</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Zamknąć aplikację?</value></data>
   <data name="CloseTimerActive" xml:space="preserve"><value>Timer aktywny</value></data>
   <data name="CloseQuit" xml:space="preserve"><value>Zamknij aplikację</value></data>

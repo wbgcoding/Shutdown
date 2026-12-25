@@ -118,6 +118,7 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown wartet noch auf eine geplante Aktion, zum Beispiel Ruhezustand oder „Energie sparen“. Trotzdem schließen? Der Timer wird dann abgebrochen.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown konnte nicht installiert werden.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Die installierte Version von Shutdown konnte nicht gestartet werden.</value></data>
+  <data name="InstallerOtherAccount" xml:space="preserve"><value>Sie deinstallieren Shutdown mit einem anderen Konto. Ein noch laufender Timer in Ihrem eigenen Konto wird dabei nicht abgebrochen, der PC würde trotzdem herunterfahren. Brechen Sie ihn zuerst in Shutdown ab. Ihre Einstellungen bleiben ebenfalls erhalten.%n%nJetzt deinstallieren?</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Programm beenden?</value></data>
   <data name="CloseTimerActive" xml:space="preserve"><value>Timer aktiv</value></data>
   <data name="CloseQuit" xml:space="preserve"><value>Programm beenden</value></data>

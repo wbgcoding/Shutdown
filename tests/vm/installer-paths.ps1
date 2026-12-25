@@ -380,7 +380,7 @@ $scenarios['60 same account'] = {
     Wait-Gone (Join-Path $A 'unins000.exe')
     Check (($shown -join ',') -eq 'confirm,keep-data,done') "questions: $($shown -join ',')"
     $text = Get-Content $Log -Raw
-    Check ($text -match 'Uninstaller runs as (.+?\\.+?), signed in: \1\s') 'both accounts read and equal'
+    Check ($text -match 'Uninstalling with the account of the signed-in user') 'both accounts read and equal'
     Check-NothingLeft $A 'uninstalled'
 }
 

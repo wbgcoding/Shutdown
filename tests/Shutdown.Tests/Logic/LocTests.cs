@@ -655,6 +655,18 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void Installer_warns_in_every_language_before_an_uninstall_with_another_account()
+        {
+            string english = Loc.LoadTable("en")["InstallerOtherAccount"];
+            foreach (string code in Loc.Languages)
+            {
+                string text = Loc.LoadTable(code)["InstallerOtherAccount"];
+                Assert.Contains("%n%n", text);
+                if (code != "en") Assert.NotEqual(english, text);
+            }
+        }
+
+        [Fact]
         public void No_dashes_in_ui_text()
         {
             foreach (var lang in Loc.Languages)

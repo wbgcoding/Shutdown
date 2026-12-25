@@ -104,6 +104,10 @@ const
   QuitEvent = 'Local\BGCoding.Shutdown.Quit';
   RunnerMutex = 'Local\BGCoding.Shutdown.Runner';
   RunnerCancelEvent = 'Local\BGCoding.Shutdown.Runner.Cancel';
+  WTS_CURRENT_SESSION = $FFFFFFFF;
+  WTSUserName = 5;
+  WTSDomainName = 7;
+  NameSamCompatible = 2;
 
 type
   // Declared up to the last method that is called.
@@ -157,6 +161,15 @@ function GetCurrentProcessId: Cardinal;
 function ProcessIdToSessionId(ProcessId: Cardinal; var SessionId: Cardinal): Boolean;
   external 'ProcessIdToSessionId@kernel32.dll stdcall';
 
+function WTSQuerySessionInformation(Server: THandle; SessionId: Cardinal; InfoClass: Integer; var Buffer: THandle;
+  var Bytes: Cardinal): Boolean;
+  external 'WTSQuerySessionInformationW@wtsapi32.dll stdcall';
+procedure WTSFreeMemory(Buffer: THandle);
+  external 'WTSFreeMemory@wtsapi32.dll stdcall';
+function CopyText(Target: String; Source: THandle; Size: Integer): THandle;
+  external 'lstrcpynW@kernel32.dll stdcall';
+function GetUserNameEx(Format: Integer; Name: String; var Size: Cardinal): Boolean;
+  external 'GetUserNameExW@secur32.dll stdcall';
 function LoadImage(Instance: THandle; Name: String; ImageType: Cardinal; Width, Height: Integer;
   Flags: Cardinal): THandle;
   external 'LoadImageW@user32.dll stdcall';
@@ -1012,6 +1025,54 @@ begin
   Result := HasSwitch('/FROMSETUP');
 end;
 
+function SessionText(InfoClass: Integer): String;
+var
+  Buffer: THandle;
+  Bytes: Cardinal;
+begin
+  Result := '';
+  if not WTSQuerySessionInformation(0, WTS_CURRENT_SESSION, InfoClass, Buffer, Bytes) then
+    Exit;
+  Result := StringOfChar(#0, 512);
+  CopyText(Result, Buffer, Length(Result));
+  WTSFreeMemory(Buffer);
+  Result := Copy(Result, 1, Pos(#0, Result) - 1);
+end;
+
+// A standard user confirms the uninstall with the password of an administrator: it then runs in that account and
+// reaches neither the settings nor the timer of the signed-in user. An account that cannot be read counts as the same.
+function RunsInOtherAccount: Boolean;
+var
+  Own, User: String;
+  Size: Cardinal;
+begin
+  Result := False;
+  User := SessionText(WTSUserName);
+  Size := 512;
+  Own := StringOfChar(#0, Size);
+  if (User <> '') and GetUserNameEx(NameSamCompatible, Own, Size) then
+  begin
+    Result := CompareText(Copy(Own, 1, Pos(#0, Own) - 1), SessionText(WTSDomainName) + '\' + User) <> 0;
+    if not Result then
+      Log('Uninstalling with the account of the signed-in user');
+  end;
+#ifdef TestOtherAccount
+  Result := True;
+#endif
+end;
+
+procedure WarnOtherAccount;
+begin
+  if UninstallFromSetup or not RunsInOtherAccount then
+    Exit;
+  Log('Uninstalling with another account than the signed-in one');
+  if UninstallSilent then
+    Exit;
+  if SuppressibleMsgBox(CustomMessage('InstallerOtherAccount'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2,
+    IDYES) <> IDYES then
+    Abort;
+end;
+
 // The files cannot be removed while the app runs, so close it before anything is removed or stop here. With message
 // boxes suppressed, an uninstall by the user answers yes: it was asked to remove the app.
 procedure CloseBeforeUninstall;
@@ -1035,7 +1096,10 @@ var
 begin
   // The first step after the user has confirmed the uninstall: a No there leaves the app and its timer alone.
   if CurUninstallStep = usAppMutexCheck then
+  begin
+    WarnOtherAccount;
     CloseBeforeUninstall;
+  end;
   DataDir := ExpandConstant('{userappdata}\Shutdown');
   if (CurUninstallStep = usUninstall) and not UninstallFromSetup then
   begin

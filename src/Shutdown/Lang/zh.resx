@@ -118,6 +118,7 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown 仍在等待已安排的操作，例如休眠或睡眠。仍要关闭吗？定时器将被取消。</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>无法安装 Shutdown。</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>无法启动已安装的 Shutdown 副本。</value></data>
+  <data name="InstallerOtherAccount" xml:space="preserve"><value>您正在使用其他账户卸载 Shutdown。您自己账户中仍在运行的定时器不会被取消，电脑仍会关机。请先在 Shutdown 中取消定时器。您的设置也会保留。%n%n现在卸载吗？</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>退出应用？</value></data>
   <data name="CloseTimerActive" xml:space="preserve"><value>定时器已启用</value></data>
   <data name="CloseQuit" xml:space="preserve"><value>退出应用</value></data>

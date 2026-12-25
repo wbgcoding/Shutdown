@@ -118,6 +118,7 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown is still waiting for a scheduled action, for example hibernation or sleep. Close it anyway? The timer is then cancelled.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>Shutdown installation failed.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>Could not start the installed copy of Shutdown.</value></data>
+  <data name="InstallerOtherAccount" xml:space="preserve"><value>You are uninstalling Shutdown with a different account. A timer that is still running in your own account is not cancelled, and the PC would still shut down. Cancel it in Shutdown first. Your settings are also kept.%n%nUninstall now?</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>Quit the app?</value></data>
   <data name="CloseTimerActive" xml:space="preserve"><value>Timer active</value></data>
   <data name="CloseQuit" xml:space="preserve"><value>Quit app</value></data>

@@ -118,6 +118,7 @@
   <data name="InstallerCloseAnyway" xml:space="preserve"><value>Shutdown sigue esperando una acción programada, por ejemplo hibernación o suspensión. ¿Cerrarlo de todos modos? El temporizador se cancelará.</value></data>
   <data name="InstallerInstallFailed" xml:space="preserve"><value>No se pudo instalar Shutdown.</value></data>
   <data name="InstallerStartFailed" xml:space="preserve"><value>No se pudo iniciar la copia instalada de Shutdown.</value></data>
+  <data name="InstallerOtherAccount" xml:space="preserve"><value>Está desinstalando Shutdown con otra cuenta. No se cancelará un temporizador que siga activo en su propia cuenta y el PC se apagaría igualmente. Cancélelo primero en Shutdown. Su configuración también se conserva.%n%n¿Desinstalar ahora?</value></data>
   <data name="CloseConfirmTitle" xml:space="preserve"><value>¿Salir de la aplicación?</value></data>
   <data name="CloseTimerActive" xml:space="preserve"><value>Temporizador activo</value></data>
   <data name="CloseQuit" xml:space="preserve"><value>Salir de la aplicación</value></data>
