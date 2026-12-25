@@ -125,6 +125,56 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_start_that_fails_while_the_window_closes_keeps_it_open_with_the_error() => WithGate((w, gate) =>
+        {
+            ShowOffScreen(w);
+            _control.StartWorks = false;
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            Click(w.StartButton);
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            w.Close();
+            opener.Dispose();
+            Assert.False(closed);
+            Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+            // The error has been seen: the next close goes through.
+            w.Close();
+            Assert.True(closed);
+        });
+
+        [Fact]
+        public void A_start_that_fails_does_not_keep_a_close_that_needs_no_answer() => WithGate((w, gate) =>
+        {
+            ShowOffScreen(w);
+            _control.StartWorks = false;
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            Click(w.StartButton);
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            w.CloseWithoutAsking();
+            opener.Dispose();
+            Assert.True(closed);
+        });
+
+        [Fact]
+        public void A_start_that_fails_while_closing_from_the_tray_brings_the_window_back() => WithGate((w, gate) =>
+        {
+            ShowOffScreen(w);
+            _control.StartWorks = false;
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            Click(w.StartButton);
+            w.WindowState = WindowState.Minimized;
+            PumpUntil(() => w.IsInTray);
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            w.Close();
+            opener.Dispose();
+            Assert.False(closed);
+            PumpUntil(() => w.IsVisible && !w.IsInTray);
+            Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+        });
+
+        [Fact]
         public void A_newer_build_that_gave_up_during_the_wait_leaves_the_window_open() => WithGate((w, gate) =>
         {
             Click(w.StartButton);
@@ -136,6 +186,27 @@ namespace Shutdown.Tests
             opener.Dispose();
             Assert.False(closed);
             Assert.True(_control.Alive);
+        });
+
+        [Fact]
+        public void A_changed_target_is_handed_over_before_the_newer_build_is_asked_for() => WithGate((w, gate) =>
+        {
+            gate.Set();
+            w.DurHours.Value = 2;
+            w.DurMinutes.Value = 0;
+            Click(w.StartButton);
+            PumpUntil(() => !w.IsHandingOver);
+            gate.Reset();
+            // An earlier target starts the runner anew, which waits at the gate.
+            w.Adjust(-MainWindow.ExtendShort);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            Assert.False(w.CloseForNewerBuild(() => gate.IsSet));
+            opener.Dispose();
+            Assert.False(closed);
+            Assert.True(_control.Alive);
+            Assert.Equal(Due(105), _store.Load().PendingDue);
         });
 
         [Fact]

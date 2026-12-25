@@ -15,13 +15,14 @@ namespace Shutdown.Ui
         {
             double width = SystemParameters.VirtualScreenWidth, height = SystemParameters.VirtualScreenHeight;
             if (width <= 0 || height <= 0) return false;
-            var pixel = new NativePoint
-            {
-                X = (int)Math.Round(p.X * GetSystemMetrics(VirtualScreenWidthMetric) / width),
-                Y = (int)Math.Round(p.Y * GetSystemMetrics(VirtualScreenHeightMetric) / height),
-            };
-            return MonitorFromPoint(pixel, MonitorDefaultToNull) != IntPtr.Zero;
+            return CoverPixel(
+                (int)Math.Round(p.X * GetSystemMetrics(VirtualScreenWidthMetric) / width),
+                (int)Math.Round(p.Y * GetSystemMetrics(VirtualScreenHeightMetric) / height));
         }
+
+        /// <summary>Whether a monitor shows this real pixel.</summary>
+        internal static bool CoverPixel(int x, int y) =>
+            MonitorFromPoint(new NativePoint { X = x, Y = y }, MonitorDefaultToNull) != IntPtr.Zero;
 
         const int VirtualScreenWidthMetric = 78;
         const int VirtualScreenHeightMetric = 79;
