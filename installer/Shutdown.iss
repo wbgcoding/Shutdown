@@ -125,6 +125,7 @@ type
 var
   ExistingRoot: Integer;
   RunnerStopped: Boolean;
+  OldCopyRemoved: Boolean;
   DesktopSaved, StartSaved: Boolean;
   // The copy whose background process setup ended; it is started again from there when setup stops early.
   EndedRunnerExe: String;
@@ -518,7 +519,12 @@ begin
   HadRunner := CheckForMutexes(RunnerMutex);
   SignalEvent(RunnerCancelEvent);
   if not WaitUntilClosed(Exe, 1000) then
+  begin
     EndAppProcesses(Exe);
+    // An update into another folder: the window that stayed runs from the old one.
+    if InstalledExe <> '' then
+      EndAppProcesses(InstalledExe);
+  end;
   Result := WaitUntilClosed(Exe, 5000);
   if not Result then
   begin
@@ -692,6 +698,7 @@ begin
   PutBackShortcuts;
   if Result then
     Result := (ExitCode = 0) and not RegKeyExists(ExistingRoot, UninstallKey);
+  OldCopyRemoved := Result;
 end;
 
 procedure PortableChanged(Sender: TObject);
@@ -791,6 +798,12 @@ var
   App: String;
   ResultCode: Integer;
 begin
+  // With the old copy gone, a cancel would leave no app at all: a timer would run with nothing to show or stop it.
+  if (CurStep = ssInstall) and OldCopyRemoved then
+  begin
+    WizardForm.CancelButton.Enabled := False;
+    Log('Old copy removed, no cancel from here on');
+  end;
   if CurStep <> ssDone then
     Exit;
   // A silent setup has no finish page. Never as early as ssPostInstall: the runner could keep a handle on the
