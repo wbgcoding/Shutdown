@@ -105,14 +105,20 @@ namespace Shutdown.Core
         }
 
         // The window is gone, so the runner drops its own schedule after the notification's cancel. The file is read
-        // again first: a copy loaded earlier would write back whatever the window changed since.
+        // again first, and before every further try: a copy loaded earlier would write back whatever the window changed
+        // since. A virus scanner or a backup can hold the file for a moment, so one failed save is not the end.
         internal static bool ClearStored(Func<SettingsStore> open, Func<string> bootMarker, StoredSchedule expected)
         {
-            var settings = SettingsStore.LoadSettled(open, out var store);
-            var saved = StoredSchedule.Read(settings, bootMarker);
-            if (saved == null || saved.Action != expected.Action || saved.Due != expected.Due) return false;
-            settings.ClearPending();
-            return store.Save(settings);
+            for (int attempt = 1; ; attempt++)
+            {
+                var settings = SettingsStore.LoadSettled(open, out var store);
+                var saved = StoredSchedule.Read(settings, bootMarker);
+                if (saved == null || saved.Action != expected.Action || saved.Due != expected.Due) return false;
+                settings.ClearPending();
+                if (store.Save(settings)) return true;
+                if (store.KeepFile || attempt >= 3) return false;
+                Thread.Sleep(100);
+            }
         }
 
         // The window can postpone a pending schedule without telling the runner, so the notification reports what is

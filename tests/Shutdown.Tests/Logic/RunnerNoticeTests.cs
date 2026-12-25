@@ -257,6 +257,38 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void Clearing_tries_again_while_the_file_is_held_open()
+        {
+            var saved = new Settings();
+            StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
+            Assert.True(Store().Save(saved));
+            // As a virus scanner or backup does: readable, but not to be replaced until it lets go.
+            var held = new FileStream(Path.Combine(_dir, SettingsStore.FileName), FileMode.Open, FileAccess.Read, FileShare.Read);
+            int opens = 0;
+            try
+            {
+                Assert.True(RunnerEntry.ClearStored(() => { if (++opens == 2) held.Dispose(); return Store(); },
+                    () => "boot:1", StoredSchedule.Read(saved, () => "boot:1")));
+            }
+            finally { held.Dispose(); }
+            Assert.Null(Store().Load().PendingAction);
+        }
+
+        [Fact]
+        public void Clearing_gives_up_on_a_file_that_stays_held_open()
+        {
+            var saved = new Settings();
+            StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
+            Assert.True(Store().Save(saved));
+            int opens = 0;
+            using (new FileStream(Path.Combine(_dir, SettingsStore.FileName), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.False(RunnerEntry.ClearStored(() => { opens++; return Store(); },
+                    () => "boot:1", StoredSchedule.Read(saved, () => "boot:1")));
+            Assert.Equal(3, opens);
+            Assert.NotNull(Store().Load().PendingAction);
+        }
+
+        [Fact]
         public void Clearing_reports_a_save_that_did_not_happen()
         {
             var saved = new Settings();
