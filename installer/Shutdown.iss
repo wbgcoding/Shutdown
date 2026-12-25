@@ -555,7 +555,8 @@ begin
     ExistingRoot := HKLM;
 end;
 
-// Removes a copy installed for the other scope (all users or only me), so the two never sit side by side.
+// Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
+// side by side.
 function RemoveExisting: Boolean;
 var
   Command, Executable, Args: String;
@@ -740,7 +741,24 @@ begin
     Result := HKCU;
 end;
 
-// Runs once the user clicks Install: an update of the same scope simply replaces the files and keeps the settings.
+// The installed copy sits in another folder than the one chosen now. Left there, its uninstaller would later take the
+// Start menu entry and the Windows entry of the new copy with it.
+function FolderChanged: Boolean;
+begin
+  Result := (InstalledExe <> '') and
+    (CompareText(ExpandFileName(InstalledExe), ExpandFileName(ExpandConstant('{app}\Shutdown.exe'))) <> 0);
+end;
+
+function UninstallerExists: Boolean;
+var
+  Command: String;
+begin
+  Result := RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) and
+    FileExists(RemoveQuotes(Command));
+end;
+
+// Runs once the user clicks Install: an update in the same scope and folder simply replaces the files and keeps the
+// settings.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
@@ -750,10 +768,21 @@ begin
     Result := CustomMessage('InstallerCloseFailed');
     Exit;
   end;
-  if not IsManagedInstall or (ExistingRoot = 0) or (ExistingRoot = InstallRoot) then
+  if not IsManagedInstall or (ExistingRoot = 0) then
     Exit;
+  if ExistingRoot = InstallRoot then
+  begin
+    if not FolderChanged then
+      Exit;
+    // Its folder was deleted by hand: nothing left to remove, and the new copy takes over its Windows entry.
+    if not UninstallerExists then
+    begin
+      Log('Previous copy has no uninstaller any more, nothing to remove');
+      Exit;
+    end;
+  end;
   // A per-user copy has a user-writable uninstaller; it never runs with admin rights, so say what to do instead.
-  if ExistingRoot = HKCU then
+  if (ExistingRoot = HKCU) and (IsAdmin or (InstallRoot <> HKCU)) then
   begin
     ResumeRunner(False);
     Result := CustomMessage('InstallerPerUserFirst');
@@ -926,7 +955,7 @@ begin
   Exec(ExpandConstant('{sys}\shutdown.exe'), '/a', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// Run by setup to remove the copy of the other scope (RemoveExisting); any other uninstall, silent or not, is the
+// Run by setup to remove the copy of the other scope or folder (RemoveExisting); any other uninstall, silent or not, is the
 // user's own and cancels what Shutdown has scheduled.
 function UninstallFromSetup: Boolean;
 begin
