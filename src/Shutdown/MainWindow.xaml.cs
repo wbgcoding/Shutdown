@@ -204,8 +204,11 @@ namespace Shutdown
         /// </summary>
         public bool CloseForNewerBuild(Func<bool> stale = null)
         {
+            // Whatever closing would still hand over goes first: it may wait for the runner or shutdown.exe longer
+            // than the newer build waits.
             _lane.Finish();
-            // Finishing may wait for the runner or shutdown.exe longer than the newer build waits.
+            CommitAdjust();
+            _lane.Finish();
             if (stale?.Invoke() == true) return false;
             if (_pendingUnsaved)
             {

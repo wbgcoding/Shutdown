@@ -139,6 +139,27 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_changed_target_is_handed_over_before_the_newer_build_is_asked_for() => WithGate((w, gate) =>
+        {
+            gate.Set();
+            w.DurHours.Value = 2;
+            w.DurMinutes.Value = 0;
+            Click(w.StartButton);
+            PumpUntil(() => !w.IsHandingOver);
+            gate.Reset();
+            // An earlier target starts the runner anew, which waits at the gate.
+            w.Adjust(-MainWindow.ExtendShort);
+            bool closed = false;
+            w.Closed += (s, e) => closed = true;
+            var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);
+            Assert.False(w.CloseForNewerBuild(() => gate.IsSet));
+            opener.Dispose();
+            Assert.False(closed);
+            Assert.True(_control.Alive);
+            Assert.Equal(Due(105), _store.Load().PendingDue);
+        });
+
+        [Fact]
         public void The_schedule_keeps_the_inputs_of_the_click() => WithGate((w, gate) =>
         {
             w.DurHours.Value = 2;
