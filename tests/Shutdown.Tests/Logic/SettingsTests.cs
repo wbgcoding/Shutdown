@@ -168,6 +168,28 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void A_file_an_editor_saved_with_a_byte_order_mark_is_read()
+        {
+            File.WriteAllText(FilePath, "{\"Version\":1,\"Hours\":9,\"PendingBoot\":\"boot:\u00e4\"}", new UTF8Encoding(true));
+            var store = Store();
+            var s = store.Load();
+            Assert.Equal(9, s.Hours);
+            Assert.Equal("boot:\u00e4", s.PendingBoot);
+            Assert.False(File.Exists(FilePath + ".bad"));
+            Assert.True(store.Save(s));
+            Assert.Equal((byte)'{', File.ReadAllBytes(FilePath)[0]);
+        }
+
+        [Fact]
+        public void A_newer_file_with_a_byte_order_mark_is_still_never_written()
+        {
+            File.WriteAllText(FilePath, "{\"Version\":99,\"Hours\":{}}", new UTF8Encoding(true));
+            var store = Store();
+            store.Load();
+            Assert.True(store.KeepFile);
+        }
+
+        [Fact]
         public void Damaged_file_is_kept_aside_before_it_gets_overwritten()
         {
             const string damaged = "{\"Version\":1,\"Hours\":3,\"Theme\":\"dark\" \"Mode\":\"At\"}";
