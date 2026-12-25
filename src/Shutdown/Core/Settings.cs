@@ -104,6 +104,8 @@ namespace Shutdown.Core
                 if (!Exists()) return new Settings();
                 using (var fs = File.OpenRead(FilePath))
                 {
+                    // Some editors put a byte order mark in front, which the JSON reader takes for damage.
+                    if (fs.ReadByte() != 0xEF || fs.ReadByte() != 0xBB || fs.ReadByte() != 0xBF) fs.Position = 0;
                     var s = (Settings)new DataContractJsonSerializer(typeof(Settings)).ReadObject(fs);
                     if (s == null) return new Settings();
                     // Unknown future format: start fresh instead of guessing, and keep the file for the newer version.
