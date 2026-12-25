@@ -62,7 +62,7 @@ function Invoke-User([string]$Code, [int]$Seconds = 180) {
 
 # Exit code of a program run by the signed-in user.
 function Invoke-AsUser([string]$Exe, [string]$Arguments) {
-    [int](Invoke-User ("`$p = Start-Process -FilePath '$Exe' -ArgumentList '$Arguments' -PassThru`r`n" +
+    [int]@(Invoke-User ("`$p = Start-Process -FilePath '$Exe' -ArgumentList '$Arguments' -PassThru`r`n" +
         "`$null = `$p.Handle`r`n`$p.WaitForExit()`r`n`$result = `$p.ExitCode"))[0]
 }
 
@@ -94,6 +94,9 @@ function Wait-Gone([string]$Path) {
 function Entry([string]$Hive = 'HKCU') {
     Get-ItemProperty -Path "${Hive}:\$AppKey" -ErrorAction SilentlyContinue
 }
+
+# The entry's command is the quoted uninstaller, with a switch behind it.
+function Uninstaller($Entry) { $Entry.UninstallString -replace '^"([^"]+)".*$', '$1' }
 
 function Target([string]$Path) {
     if (!(Test-Path -LiteralPath $Path)) { return '' }
@@ -133,7 +136,7 @@ function Check-Installed([string]$Folder, [string]$What) {
     Check (Test-Path (Exe $Folder)) "$What`: Shutdown.exe in $Folder"
     $entry = Entry
     Check ($entry -and $entry.InstallLocation.TrimEnd('\') -eq $Folder) "$What`: entry names $Folder"
-    Check ($entry -and $entry.UninstallString.Trim('"') -eq (Join-Path $Folder 'unins000.exe')) "$What`: entry uninstalls from $Folder"
+    Check ($entry -and (Uninstaller $entry) -eq (Join-Path $Folder 'unins000.exe')) "$What`: entry uninstalls from $Folder"
 }
 
 function Runners {
@@ -152,6 +155,9 @@ function Start-Schedule([string]$Folder) {
 }
 
 function Stop-Ours {
+    # An uninstall a failed step left waiting at a question.
+    Get-Process | Where-Object { $_.Name -like '_unins*' -or $_.Name -eq 'unins000' } | Stop-Process -Force -ErrorAction SilentlyContinue
+
     Get-CimInstance Win32_Process -Filter "Name='Shutdown.exe'" |
         Where-Object { $_.ExecutablePath -and ($_.ExecutablePath.StartsWith($Work) -or $_.ExecutablePath.StartsWith($MachineRoot)) } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
@@ -164,7 +170,7 @@ function Reset-Machine {
     foreach ($hive in 'HKCU', 'HKLM') {
         $entry = Entry $hive
         if ($entry) {
-            $uninstaller = $entry.UninstallString.Trim('"')
+            $uninstaller = Uninstaller $entry
             if (Test-Path $uninstaller) {
                 if ($hive -eq 'HKCU') { Invoke-AsUser $uninstaller $Quiet | Out-Null }
                 else { Invoke-Admin $uninstaller $Quiet | Out-Null }
@@ -183,6 +189,7 @@ function Reset-Machine {
 function Invoke-Uninstall([string]$Folder, [string]$Notice, [string]$Arguments = '') {
     $code = @'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace Rig -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr window, int index);'
 $ui = [Windows.Automation.AutomationElement]
 $list = "/LOG=`"__LOG__`" __ARGS__".Trim()
 Start-Process -FilePath '__UNINSTALLER__' -ArgumentList $list
@@ -199,19 +206,22 @@ while ($watch.Elapsed.TotalSeconds -lt 90) {
         $all = @($window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition))
         $buttons = @{}
         foreach ($element in $all) {
+            if ($element.Current.ClassName -ne 'Button') { continue }
             if ($element.Current.AutomationId -match '^(CommandButton_)?([1267])$') { $buttons[$Matches[2]] = $element }
         }
         if ($buttons.Count -eq 0) { continue }
         $text = (@($window.Current.Name) + @($all | ForEach-Object { $_.Current.Name })) -join ' ' -replace '\s+', ' '
         if ($text -match 'anderen Konto|different account') {
-            $focus = $ui::FocusedElement.Current.AutomationId -replace '^CommandButton_', ''
+            # The button Enter presses carries the style BS_DEFPUSHBUTTON.
+            $focus = @($buttons.Keys | Where-Object { ([Rig.Native]::GetWindowLong([IntPtr]$buttons[$_].Current.NativeWindowHandle, -16) -band 15) -eq 1 }) -join '+'
             $result += "notice default=$focus"
             $press = if ('__NOTICE__' -eq 'yes') { '6' } else { '7' }
         }
         elseif ($text -match 'Einstellungen und Protokolle|settings and logs') { $result += 'keep-data'; $press = '7' }
         elseif ($buttons.ContainsKey('6')) { $result += 'confirm'; $press = '6' }
         else { $result += 'done'; $press = if ($buttons.ContainsKey('1')) { '1' } else { '2' } }
-        $buttons[$press].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        # BM_CLICK: these windows offer no click of their own to a program without the desktop's providers.
+        [Rig.Native]::PostMessage([IntPtr]$buttons[$press].Current.NativeWindowHandle, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
         Start-Sleep -Milliseconds 800
         break
     }
@@ -227,7 +237,7 @@ $scenarios = [ordered]@{}
 $scenarios['58 update into another folder'] = {
     Check ((Install $A) -eq 0) 'first install'
     Start-Schedule $A
-    Check ((Runners).Count -eq 1) 'schedule waits in the background'
+    Check (@(Runners).Count -eq 1) 'schedule waits in the background'
     Check ((Install $B) -eq 0) 'update into B'
     Start-Sleep 2
     Check-Removed $A 'old folder'
@@ -236,11 +246,11 @@ $scenarios['58 update into another folder'] = {
     Check ((Target $Link) -eq (Exe $B)) 'Start menu link starts B'
     Check ((Target $Desktop) -eq (Exe $B)) 'desktop link starts B'
     Check ((Get-Content $Settings -Raw -ErrorAction SilentlyContinue) -match '"PendingAction":"Hibernate"') 'settings and schedule survive'
-    $runners = Runners
+    $runners = @(Runners)
     Check ($runners.Count -eq 1 -and $runners[0].ExecutablePath -eq (Exe $B)) 'background process runs from B'
     Check ((Uninstall $B) -eq 0) 'uninstall B'
     Check-NothingLeft $B 'after uninstalling B'
-    Check ((Runners).Count -eq 0) 'background process ended'
+    Check (@(Runners).Count -eq 0) 'background process ended'
     Check (Test-Path $Settings) 'settings file kept by a silent uninstall'
 }
 
@@ -274,7 +284,7 @@ $scenarios['58 old copy cannot be removed'] = {
     Check ($code -ne 0) "update stops (exit $code)"
     Check-Installed $A 'old copy stays'
     Check (!(Test-Path (Exe $B))) 'nothing installed into B'
-    $runners = Runners
+    $runners = @(Runners)
     Check ($runners.Count -eq 1 -and $runners[0].ExecutablePath -eq (Exe $A)) 'background process runs from A again'
 }
 
@@ -387,7 +397,7 @@ $scenarios['60 same account'] = {
 $scenarios['60 other account, answer No'] = {
     Check ((Install $A $OtherSetup) -eq 0) 'install'
     Start-Schedule $A
-    $runner = (Runners).ProcessId
+    $runner = @(Runners).ProcessId
     $before = (Get-FileHash $Settings).Hash
     $linkHash = (Get-FileHash $Link).Hash
     $shown = Invoke-Uninstall $A 'no'
@@ -396,7 +406,7 @@ $scenarios['60 other account, answer No'] = {
     Check (Same $Link $linkHash) 'Start menu link untouched'
     Check ((Target $Desktop) -eq (Exe $A)) 'desktop link untouched'
     Check ((Get-FileHash $Settings).Hash -eq $before) 'settings and schedule untouched'
-    Check ((Runners).ProcessId -eq $runner) 'background process still the same'
+    Check (@(Runners).Count -eq 1 -and @(Runners).ProcessId -eq $runner) 'background process still the same'
 }
 
 $scenarios['60 other account, answer Yes'] = {
