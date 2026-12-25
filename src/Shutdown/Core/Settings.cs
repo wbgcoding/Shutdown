@@ -22,6 +22,12 @@ namespace Shutdown.Core
         [DataMember(Order = 8)] public double? Left { get; set; }
         [DataMember(Order = 9)] public double? Top { get; set; }
         /// <summary>
+        /// The same place in real pixels. Left and Top count in the scale of the monitor the window was on, which the
+        /// next start does not know yet; they stay for files and versions without these.
+        /// </summary>
+        [DataMember(Order = 16)] public int? PixelLeft { get; set; }
+        [DataMember(Order = 17)] public int? PixelTop { get; set; }
+        /// <summary>
         /// The pending action, so the countdown survives closing the app: a shutdown or restart handed to the Windows
         /// timer, a hibernate or sleep carried out by the background runner.
         /// </summary>

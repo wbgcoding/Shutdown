@@ -401,6 +401,57 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_place_saved_in_pixels_is_taken_whatever_the_units_say() => Sta.Run(() =>
+        {
+            MainWindow.PixelShown = (x, y) => true;
+            // The units of another monitor's scale: they would lead somewhere else.
+            var w = Make(new Settings { Left = 20, Top = 30, PixelLeft = -25000, PixelTop = -24000 });
+            OffScreen.Show(w);
+            Assert.True(WindowPlace.TryRead(w, w.Top, out int left, out int top));
+            Assert.Equal(-25000, left);
+            Assert.Equal(-24000, top);
+        });
+
+        [Fact]
+        public void The_place_is_saved_in_pixels_beside_the_units() => Sta.Run(() =>
+        {
+            var w = Make();
+            OffScreen.Show(w);
+            w.DurHours.Value = 2;
+            var s = _store.Load();
+            Assert.True(WindowPlace.TryRead(w, w.Top, out int left, out int top));
+            Assert.Equal(left, s.PixelLeft);
+            Assert.Equal(top, s.PixelTop);
+            Assert.Equal(w.Left, s.Left);
+            Assert.Equal(w.Top, s.Top);
+        });
+
+        [Fact]
+        public void A_top_above_the_window_is_read_in_the_scale_of_its_monitor() => Sta.Run(() =>
+        {
+            var w = Make();
+            OffScreen.Show(w);
+            double scale = PresentationSource.FromVisual(w).CompositionTarget.TransformToDevice.M22;
+            Assert.True(WindowPlace.TryRead(w, w.Top, out _, out int top));
+            Assert.True(WindowPlace.TryRead(w, w.Top + 40, out _, out int home));
+            Assert.Equal((int)Math.Round(40 * scale), home - top);
+        });
+
+        [Fact]
+        public void A_place_in_pixels_no_monitor_shows_is_ignored() => Sta.Run(() =>
+        {
+            MainWindow.PixelShown = (x, y) => false;
+            var w = Make(new Settings { Left = 20, Top = 30, PixelLeft = 20, PixelTop = 30 });
+            Assert.Equal(WindowStartupLocation.CenterScreen, w.WindowStartupLocation);
+            // The title bar has to be on a monitor, not just the corner.
+            MainWindow.PixelShown = (x, y) => y >= 100;
+            w = Make(new Settings { PixelLeft = 20, PixelTop = 30 });
+            Assert.Equal(WindowStartupLocation.CenterScreen, w.WindowStartupLocation);
+            w = Make(new Settings { PixelLeft = 20, PixelTop = 100 });
+            Assert.Equal(WindowStartupLocation.Manual, w.WindowStartupLocation);
+        });
+
+        [Fact]
         public void Half_a_stored_position_is_ignored() => Sta.Run(() =>
         {
             var w = Make(new Settings { Left = SystemParameters.VirtualScreenLeft + 10 });

@@ -63,6 +63,7 @@ namespace Shutdown
 
         /// <summary>Whether a monitor shows this point; tests stand in a desktop with gaps.</summary>
         internal static Func<Point, bool> ShownByMonitor = Monitors.Cover;
+        internal static Func<int, int, bool> PixelShown = Monitors.CoverPixel;
 
         readonly Func<DateTime> _clock;
         DateTime Now() => _clock();
@@ -110,7 +111,16 @@ namespace Shutdown
                 settings.ClearPending();
             }
 
-            if (settings.Left.HasValue && settings.Top.HasValue && OnScreen(settings.Left.Value, settings.Top.Value))
+            if (settings.PixelLeft is int pixelLeft && settings.PixelTop is int pixelTop)
+            {
+                // The title bar has to be on a monitor, so the window can be seen and dragged.
+                if (PixelShown(pixelLeft + 75, pixelTop + 10) && PixelShown(pixelLeft + 75, pixelTop + 35))
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual;
+                    SourceInitialized += (s, e) => WindowPlace.Put(this, pixelLeft, pixelTop);
+                }
+            }
+            else if (settings.Left.HasValue && settings.Top.HasValue && OnScreen(settings.Left.Value, settings.Top.Value))
             {
                 WindowStartupLocation = WindowStartupLocation.Manual;
                 Left = settings.Left.Value;
@@ -628,7 +638,12 @@ namespace Shutdown
             _settings.Mode = SelectedMode.ToString();
             _settings.Hours = DurHours.Value;
             _settings.Minutes = DurMinutes.Value;
-            if (WindowState == WindowState.Normal && IsLoaded) { _settings.Left = Left; _settings.Top = _lift.HomeTop; }
+            if (WindowState != WindowState.Normal || !IsLoaded) return;
+            _settings.Left = Left;
+            _settings.Top = _lift.HomeTop;
+            bool read = WindowPlace.TryRead(this, _lift.HomeTop, out int pixelLeft, out int pixelTop);
+            _settings.PixelLeft = read ? pixelLeft : (int?)null;
+            _settings.PixelTop = read ? pixelTop : (int?)null;
         }
 
         bool Saved(bool ok)
