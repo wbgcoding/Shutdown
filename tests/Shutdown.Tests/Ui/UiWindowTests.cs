@@ -745,6 +745,23 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_day_chip_that_turns_off_hands_its_focus_to_the_other_one() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ShowActivated = false;
+            OffScreen.Show(w);
+            w.ModeAt.IsChecked = true;
+            w.UpdateLayout();
+            var todayChip = ById<Button>(w, "Today");
+            var tomorrowChip = ById<Button>(w, "Tomorrow");
+            Assert.True(tomorrowChip.Focus());
+            Click(tomorrowChip);
+            Assert.True(todayChip.IsKeyboardFocused, "from tomorrow to today");
+            Click(todayChip);
+            Assert.True(tomorrowChip.IsKeyboardFocused, "from today to tomorrow");
+        });
+
+        [Fact]
         public void The_too_long_note_goes_away_once_the_duration_fits() => Sta.Run(() =>
         {
             var w = Make(new Settings { Hours = 90000, Minutes = 75 });

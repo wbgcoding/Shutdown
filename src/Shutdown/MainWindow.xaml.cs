@@ -285,6 +285,9 @@ namespace Shutdown
             PrevDay.IsEnabled = prevDay;
             // A day chip that would pick the day already shown is off, so only a click that changes something is offered.
             bool today = _date != now.Date, tomorrow = _date != now.Date.AddDays(1);
+            // The chip that comes back goes on first: one that is still off cannot take the focus.
+            if (today) TodayChip.IsEnabled = true;
+            if (tomorrow) TomorrowChip.IsEnabled = true;
             if (!today && TodayChip.IsKeyboardFocused) TomorrowChip.Focus();
             if (!tomorrow && TomorrowChip.IsKeyboardFocused) TodayChip.Focus();
             TodayChip.IsEnabled = today;
