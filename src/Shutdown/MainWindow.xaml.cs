@@ -542,7 +542,7 @@ namespace Shutdown
         {
             _msgKind = kind; _msgKey = key; _msgDetail = detail; _msgShowLog = showLog;
             RenderMessage();
-            if (IsInTray && (kind == MessageKind.Error || (kind == MessageKind.Info && key == "MsgMissed")))
+            if (IsInTray && !_inClosing && (kind == MessageKind.Error || (kind == MessageKind.Info && key == "MsgMissed")))
             {
                 RestoreWithoutFocus();
                 Flash(this);
@@ -637,15 +637,31 @@ namespace Shutdown
             return ok;
         }
 
+        // A window must not be shown while it closes.
+        bool _inClosing;
+
         protected override void OnClosing(CancelEventArgs e)
         {
             DurMinutes.Commit();
             // Whatever is on its way to Windows or the runner arrives before the window goes.
-            _lane.Finish();
-            CommitAdjust();
-            _lane.Finish();
+            bool underway = _lane.IsBusy || _handed != null;
+            _inClosing = true;
+            try
+            {
+                _lane.Finish();
+                CommitAdjust();
+                _lane.Finish();
+            }
+            finally { _inClosing = false; }
             Persist();
             if (AskBeforeClose()) e.Cancel = true;
+            else if (underway && !_closeAnswered && _msgKind == MessageKind.Error)
+            {
+                // It failed only now: closing would take the error along unseen. The next close goes through.
+                e.Cancel = true;
+                if (IsHiddenOrMinimized)
+                    Dispatcher.BeginInvoke(new Action(() => { if (!_isClosed && !_closeAnswered) BringToFront(); }));
+            }
             base.OnClosing(e);
         }
 
