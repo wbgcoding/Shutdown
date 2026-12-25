@@ -254,6 +254,25 @@ $scenarios['58 update into another folder'] = {
     Check (Test-Path $Settings) 'settings file kept by a silent uninstall'
 }
 
+# The Windows timer belongs to Windows, not to the copy: it has to outlive the folder change.
+$scenarios['58 a pending Windows timer survives'] = {
+    Check ((Install $A) -eq 0) 'first install'
+    $json = '{"Version":1,"PendingAction":"Shutdown","PendingDue":99999999999,"PendingBoot":"boot:0"}'
+    New-Item -ItemType Directory -Force $Data | Out-Null
+    [IO.File]::WriteAllText($Settings, $json)
+    & $Foreign /s /f /t 36000 | Out-Null
+    try {
+        Check ((Install $B) -eq 0) 'update into B'
+        Check ((Get-Content $Log -Raw) -match 'Old copy removed, no cancel from here on') 'no cancel after the old copy is gone'
+        Check-Removed $A 'old folder'
+        Check ([IO.File]::ReadAllText($Settings) -eq $json) 'saved timer untouched'
+    }
+    finally {
+        & $Foreign /a
+        Check ($LASTEXITCODE -eq 0) 'Windows timer was still running'
+    }
+}
+
 $scenarios['58 same folder and no desktop link'] = {
     Check ((Install $A) -eq 0) 'first install'
     Remove-Item $Desktop
@@ -328,6 +347,22 @@ $scenarios['59 foreign link from the start'] = {
     Check (Same $Link $hash) 'folder change leaves it'
     Check ((Uninstall $B) -eq 0) 'uninstall'
     Check (Same $Link $hash) 'uninstall leaves it'
+}
+
+$scenarios['59 foreign links, all users'] = {
+    $ma = Join-Path $MachineRoot 'A'
+    $mb = Join-Path $MachineRoot 'B'
+    $hash = New-Link $CommonLink $Foreign
+    $desktopHash = New-Link $CommonDesktop $Foreign
+    foreach ($folder in $ma, $mb) {
+        Check ((Invoke-Admin $Setup "$Quiet /ALLUSERS /DIR=`"$folder`"") -eq 0) "install into $folder"
+        Check (Same $CommonLink $hash) 'Start menu link left alone'
+        Check (Same $CommonDesktop $desktopHash) 'desktop link left alone'
+    }
+    Check ((Invoke-Admin (Join-Path $mb 'unins000.exe') $Quiet) -eq 0) 'uninstall'
+    Wait-Gone (Join-Path $mb 'unins000.exe')
+    Check (Same $CommonLink $hash) 'Start menu link left alone by the uninstall'
+    Check (Same $CommonDesktop $desktopHash) 'desktop link left alone by the uninstall'
 }
 
 $scenarios['59 free name'] = {
