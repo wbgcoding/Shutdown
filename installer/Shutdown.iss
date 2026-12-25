@@ -70,7 +70,7 @@ Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 
 [InstallDelete]
 ; Older versions put the shortcut into a Start menu folder of its own.
-Type: files; Name: "{autoprograms}\Shutdown\Shutdown.lnk"; Check: IsManagedInstall
+Type: files; Name: "{autoprograms}\Shutdown\Shutdown.lnk"; Check: OwnsOldStartShortcut
 Type: dirifempty; Name: "{autoprograms}\Shutdown"; Check: IsManagedInstall
 
 [Files]
@@ -78,7 +78,7 @@ Source: "..\dist\Shutdown.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\Shutdown\Assets\Shutdown.ico"; Flags: dontcopy
 
 [Icons]
-Name: "{autoprograms}\Shutdown"; Filename: "{app}\Shutdown.exe"; WorkingDir: "{app}"; Check: IsManagedInstall
+Name: "{autoprograms}\Shutdown"; Filename: "{app}\Shutdown.exe"; WorkingDir: "{app}"; Check: WantsStartShortcut
 
 [Code]
 const
@@ -121,7 +121,7 @@ type
 var
   ExistingRoot: Integer;
   RunnerStopped: Boolean;
-  ForeignShortcutSaved: Boolean;
+  DesktopSaved, StartSaved: Boolean;
   // The copy whose background process setup ended; it is started again from there when setup stops early.
   EndedRunnerExe: String;
   // The installed copy this setup updates, empty on a first install.
@@ -555,56 +555,14 @@ begin
     ExistingRoot := HKLM;
 end;
 
-// Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
-// side by side.
-function RemoveExisting: Boolean;
-var
-  Command, Executable, Args: String;
-  ExitCode: Integer;
-begin
-  Result := False;
-  if not RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) then
-    Exit;
-  Executable := RemoveQuotes(Command);
-  if not FileExists(Executable) then
-    Exit;
-
-  // FromSetup: the new version keeps the saved schedule, so the uninstaller leaves it alone.
-  Args := '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /FROMSETUP';
-
-  if (ExistingRoot = HKLM) and not IsAdmin then
-    Result := ShellExec('runas', Executable, Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode)
-  else
-    Result := Exec(Executable, Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode);
-  if Result then
-    Result := (ExitCode = 0) and not RegKeyExists(ExistingRoot, UninstallKey);
-end;
-
-procedure PortableChanged(Sender: TObject);
-begin
-  if PortableBox.Checked then
-  begin
-    ManagedDir := WizardForm.DirEdit.Text;
-    WizardForm.DirEdit.Text := PortableDir;
-  end
-  else
-  begin
-    PortableDir := WizardForm.DirEdit.Text;
-    WizardForm.DirEdit.Text := ManagedDir;
-  end;
-end;
-
-function CreateFinishBox(const Caption: String; Checked: Boolean): TNewCheckBox;
-begin
-  Result := TNewCheckBox.Create(WizardForm);
-  Result.Parent := WizardForm.FinishedPage;
-  Result.Caption := Caption;
-  Result.Checked := Checked;
-end;
-
 function DesktopShortcut: String;
 begin
   Result := ExpandConstant('{autodesktop}\Shutdown.lnk');
+end;
+
+function StartShortcut: String;
+begin
+  Result := ExpandConstant('{autoprograms}\Shutdown.lnk');
 end;
 
 // "Shutdown" is also a common name for a shortcut the user made to switch the PC off, so only one that starts the
@@ -633,6 +591,98 @@ end;
 function IsOwnShortcut(const Link: String): Boolean;
 begin
   Result := IsShortcutTo(Link, ExpandConstant('{app}\Shutdown.exe')) or IsShortcutTo(Link, InstalledExe);
+end;
+
+function WantsStartShortcut: Boolean;
+begin
+  Result := IsManagedInstall;
+  if Result and FileExists(StartShortcut) and not IsOwnShortcut(StartShortcut) then
+  begin
+    Log('Start menu shortcut belongs to something else, left alone');
+    Result := False;
+  end;
+end;
+
+function OwnsOldStartShortcut: Boolean;
+begin
+  Result := IsManagedInstall and IsOwnShortcut(ExpandConstant('{autoprograms}\Shutdown\Shutdown.lnk'));
+end;
+
+function SaveForeignShortcut(const Link, Copy: String): Boolean;
+begin
+  Result := FileExists(Link) and not IsOwnShortcut(Link) and
+    CopyFile(Link, ExpandConstant('{tmp}\') + Copy, False);
+end;
+
+procedure PutBackShortcut(var Saved: Boolean; const Link, Copy: String);
+begin
+  if Saved and not FileExists(Link) and not CopyFile(ExpandConstant('{tmp}\') + Copy, Link, True) then
+    Log('Shortcut not put back: ' + Link);
+  Saved := False;
+end;
+
+// The uninstall log can list a shortcut an earlier version made (up to 1.4.0 the desktop one too), and an update
+// carries that log on: a shortcut of the user's own by that name would go with it, so it is put back afterwards.
+procedure SaveForeignShortcuts;
+begin
+  DesktopSaved := SaveForeignShortcut(DesktopShortcut, 'Desktop.lnk');
+  StartSaved := SaveForeignShortcut(StartShortcut, 'Start.lnk');
+end;
+
+procedure PutBackShortcuts;
+begin
+  PutBackShortcut(DesktopSaved, DesktopShortcut, 'Desktop.lnk');
+  PutBackShortcut(StartSaved, StartShortcut, 'Start.lnk');
+end;
+
+// Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
+// side by side.
+function RemoveExisting: Boolean;
+var
+  Command, Executable, Args: String;
+  ExitCode: Integer;
+begin
+  Result := False;
+  if not RegQueryStringValue(ExistingRoot, UninstallKey, 'UninstallString', Command) then
+    Exit;
+  Executable := RemoveQuotes(Command);
+  if not FileExists(Executable) then
+    Exit;
+
+  // FromSetup: the new version keeps the saved schedule, so the uninstaller leaves it alone.
+  Args := '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /FROMSETUP';
+
+  // The uninstaller of an older version does not look whose shortcuts it deletes.
+  SaveForeignShortcuts;
+  if (ExistingRoot = HKLM) and not IsAdmin then
+    Result := ShellExec('runas', Executable, Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode)
+  else
+    Result := Exec(Executable, Args, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode);
+  PutBackShortcuts;
+  if Result then
+    Result := (ExitCode = 0) and not RegKeyExists(ExistingRoot, UninstallKey);
+end;
+
+procedure PortableChanged(Sender: TObject);
+begin
+  if PortableBox.Checked then
+  begin
+    ManagedDir := WizardForm.DirEdit.Text;
+    WizardForm.DirEdit.Text := PortableDir;
+  end
+  else
+  begin
+    PortableDir := WizardForm.DirEdit.Text;
+    WizardForm.DirEdit.Text := ManagedDir;
+  end;
+end;
+
+function CreateFinishBox(const Caption: String; Checked: Boolean): TNewCheckBox;
+begin
+  Result := TNewCheckBox.Create(WizardForm);
+  Result.Parent := WizardForm.FinishedPage;
+  Result.Caption := Caption;
+  Result.Checked := Checked;
 end;
 
 procedure InitializeWizard;
@@ -992,11 +1042,8 @@ begin
     CancelPendingTimer(DataDir);
     ClearSavedSchedule(DataDir);
   end;
-  // Up to 1.4.0 setup listed the desktop shortcut in the uninstall log, which an update carries on: a shortcut of the
-  // user's own by that name would go with it, so it is put back afterwards.
-  if (CurUninstallStep = usUninstall) and FileExists(DesktopShortcut) and
-    not IsShortcutTo(DesktopShortcut, ExpandConstant('{app}\Shutdown.exe')) then
-    ForeignShortcutSaved := CopyFile(DesktopShortcut, ExpandConstant('{tmp}\Shutdown.lnk'), False);
+  if CurUninstallStep = usUninstall then
+    SaveForeignShortcuts;
   if (CurUninstallStep = usUninstall) and not UninstallSilent then
   begin
     // Asked after the standard confirmation, which Inno Setup always shows; data stays unless the user opts in.
@@ -1007,9 +1054,7 @@ begin
     // Created from the finish page, so the uninstall log does not list it.
     if IsShortcutTo(DesktopShortcut, ExpandConstant('{app}\Shutdown.exe')) then
       DeleteFile(DesktopShortcut);
-    if ForeignShortcutSaved and not FileExists(DesktopShortcut) and
-      not CopyFile(ExpandConstant('{tmp}\Shutdown.lnk'), DesktopShortcut, True) then
-      Log('Desktop shortcut not put back: ' + DesktopShortcut);
+    PutBackShortcuts;
     // The app writes these itself when it first shows a notification, so the uninstall log does not list them.
     RegDeleteKeyIncludingSubkeys(HKCU, NotificationKey);
     DeleteFile(DataDir + '\notify.png');
