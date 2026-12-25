@@ -379,6 +379,35 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_window_minimized_mid_slide_stops_working_per_frame_once_the_slide_ends() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving), "never moved");
+            Assert.True(w.IsFollowingSlide);
+            w.WindowState = WindowState.Minimized;
+            Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving), "never at rest");
+            Assert.True(PumpUntil(() => !w.IsFollowingSlide), "still runs on every frame");
+        });
+
+        [Fact]
+        public void A_window_back_from_minimized_mid_slide_still_follows_it() => Sta.Run(() =>
+        {
+            var w = Shown(true);
+            Click(w.StartButton);
+            bool AtRest() => !w.NoticeArea.IsMoving && w.SizeToContent == SizeToContent.Height;
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
+            Click(w.AbortButton);
+            Assert.True(PumpUntil(() => w.NoticeArea.IsMoving), "never moved");
+            w.WindowState = WindowState.Minimized;
+            w.BringToFront();
+            Assert.True(w.NoticeArea.IsMoving && w.IsFollowingSlide, "the slide is no longer followed");
+            Assert.True(PumpUntil(AtRest), "never at rest");
+            Assert.False(w.IsFollowingSlide);
+            Assert.Equal(w.ActualHeight, ShownHeight(w), 0);
+        });
+
+        [Fact]
         public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Sta.Run(() =>
         {
             var w = Shown(true);

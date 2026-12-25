@@ -17,6 +17,8 @@ namespace Shutdown
         // While the window's height follows a slide: the height around both areas.
         double _aroundAreas;
         bool _messageNew;
+        // FollowSlide runs once per frame right now.
+        internal bool IsFollowingSlide { get; private set; }
 
         WindowLift _lift;
         WindowEdge _edge;
@@ -131,8 +133,8 @@ namespace Shutdown
                 _heldHeight = true;
                 _aroundAreas = ActualHeight - previous - other.ActualHeight;
                 SizeToContent = SizeToContent.Manual;
-                CompositionTarget.Rendering += FollowSlide;
             }
+            Follow(true);
             double height = _aroundAreas + room + other.Room;
             // A slide that turns around needs the part that was cut off again.
             if (!double.IsNaN(Height) && height >= Height) _edge.Release();
@@ -145,6 +147,14 @@ namespace Shutdown
         {
             MainCard.Extend = offset;
             _belowShift.Y = offset;
+        }
+
+        void Follow(bool on)
+        {
+            if (on == IsFollowingSlide) return;
+            IsFollowingSlide = on;
+            if (on) CompositionTarget.Rendering += FollowSlide;
+            else CompositionTarget.Rendering -= FollowSlide;
         }
 
         // Once per frame. A window's edge is on the screen a frame earlier than what is drawn inside it, so it takes the
@@ -166,15 +176,16 @@ namespace Shutdown
         void OnAreaSettled(object sender, EventArgs e)
         {
             // A minimized window is a narrow stub: sized to its content now, it would come back with rows wrapped to
-            // that width. It is fitted when it is back.
+            // that width. It is fitted when it is back; until then, nothing follows areas that stand still.
             if (WindowState != WindowState.Minimized) Settle();
+            else if (!ModeArea.IsMoving && !NoticeArea.IsMoving) Follow(false);
         }
 
         void Settle()
         {
             if (!_heldHeight || ModeArea.IsMoving || NoticeArea.IsMoving) return;
             _heldHeight = false;
-            CompositionTarget.Rendering -= FollowSlide;
+            Follow(false);
             SizeToContent = SizeToContent.Height;
             // The height may already fit, and then nothing else tells the window that it has its room back.
             UpdateLayout();
@@ -185,6 +196,8 @@ namespace Shutdown
         void FitAfterRestore()
         {
             Settle();
+            // Still not settled: a slide is running, and the edge follows it again.
+            if (_heldHeight) Follow(true);
             KeepOnScreen();
         }
     }
