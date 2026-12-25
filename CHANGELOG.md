@@ -27,6 +27,18 @@ All notable changes to this project are documented here. The format follows Keep
 - The window opens without waiting for the taskbar, which could delay the start by many seconds when it was busy.
 - Holding a time arrow keeps its pace when the pointer leaves the arrow and comes back.
 - Setup: a hibernate or sleep timer runs on as soon as an update is in place, not only once the last page is closed. Answering No when uninstalling leaves the app and its timer running, and a desktop shortcut of the same name that starts something else is left alone.
+- Updating into another folder removes the copy in the old one; before, its uninstaller could later take the new version's entries with it.
+- A Start menu shortcut named Shutdown that starts something else is no longer overwritten or deleted by setup.
+- Uninstalling with another account than the signed-in one says first that this user's timer and settings stay.
+- Cancel timer in the notification tries again when another program holds the settings file for a moment.
+- A settings file saved by an editor with a byte order mark is read; before, it counted as damaged.
+- Moving a timer just before a newer version takes over no longer leaves the PC without any window.
+- When a timer cannot be set and the window is closed right after the click, the window stays and shows the error; the next close goes through.
+- Minimized while its height is still moving, the window stops working in the background once the motion is over.
+- With the keyboard, choosing Today or Tomorrow moves on to the other button instead of losing the place in the window.
+- A chosen time that moves on with the clock no longer writes the settings file every minute.
+- With monitors of different scaling, the window opens where it was closed.
+- A window mostly on the monitor to the right no longer jumps up when a timer starts.
 
 ## [1.4.0] - 2026-12-11
 
