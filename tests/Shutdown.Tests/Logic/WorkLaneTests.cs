@@ -46,12 +46,19 @@ namespace Shutdown.Tests
         public void Steps_come_back_to_the_thread_that_started_the_work() => OnLane(lane =>
         {
             int home = Thread.CurrentThread.ManagedThreadId, away = home, back = 0;
+            // Held until the lane was seen busy: work that is done before the await carries on at once.
+            var gate = new ManualResetEventSlim();
             lane.Run(async () =>
             {
-                away = await Task.Run(() => Thread.CurrentThread.ManagedThreadId);
+                away = await Task.Run(() =>
+                {
+                    gate.Wait(TimeSpan.FromSeconds(10));
+                    return Thread.CurrentThread.ManagedThreadId;
+                });
                 back = Thread.CurrentThread.ManagedThreadId;
             });
             Assert.True(lane.IsBusy);
+            gate.Set();
             PumpUntil(() => !lane.IsBusy);
             Assert.NotEqual(home, away);
             Assert.Equal(home, back);
