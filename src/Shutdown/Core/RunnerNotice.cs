@@ -74,20 +74,29 @@ namespace Shutdown.Core
         /// <summary>The window was killed: shows the notification, unless there is no schedule left to report.</summary>
         public void WindowKilled()
         {
+            if (Show()) _log("window was closed unexpectedly, notification shown");
+        }
+
+        bool Show()
+        {
             lock (_gate)
             {
                 var schedule = _pending();
-                if (_stopped || schedule == null) return;
+                if (_stopped || schedule == null) return false;
                 DateTime now = _now();
                 // Added in UTC: the clock may change between now and the target.
                 DateTime target = now.ToUniversalTime().Add(schedule.Due - _uptime()).ToLocalTime();
                 var texts = _texts(schedule, target, now);
+                // Reading the settings for the texts can outlast the wait in Stop, so the end is checked again.
+                if (_stopped) return false;
                 _toast.Show(texts.Title, texts.Body,
                     new List<ToastButton> { new ToastButton(texts.CancelLabel, CancelArgument), new ToastButton(texts.OpenLabel, OpenArgument) },
                     OnButton);
                 _shown = schedule;
                 _up = true;
-                _log("window was closed unexpectedly, notification shown");
+                if (!_stopped) return true;
+                Hide();
+                return false;
             }
         }
 
@@ -119,7 +128,11 @@ namespace Shutdown.Core
             if (argument == CancelArgument)
             {
                 Hide();
-                if (!_cancel(_shown)) _log("the timer could not be cancelled from the notification");
+                if (_cancel(_shown)) return;
+                _log("the timer could not be cancelled from the notification");
+                // The timer still runs, and a notification that is gone says it does not.
+                try { Show(); }
+                catch (Exception ex) { _log("notification could not be shown again: " + ex.Message); }
             }
             else if (argument == OpenArgument)
             {

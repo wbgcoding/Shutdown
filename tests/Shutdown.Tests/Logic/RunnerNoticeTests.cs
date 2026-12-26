@@ -17,9 +17,11 @@ namespace Shutdown.Tests
             public string Title, Body;
             public IReadOnlyList<ToastButton> Buttons;
             public Action<string> Press;
+            public Action WhileShowing;
             public void Show(string title, string body, IReadOnlyList<ToastButton> buttons, Action<string> onActivated)
             {
                 Calls.Add("show");
+                WhileShowing?.Invoke();
                 Title = title; Body = body; Buttons = buttons; Press = onActivated;
             }
             public void Hide() => Calls.Add("hide");
@@ -46,13 +48,18 @@ namespace Shutdown.Tests
             public bool CancelResult = true;
             public bool OpenFails;
             public DateTime Clock = Now;
+            public Action WhileReadingTexts;
             public readonly List<string> Log = new List<string>();
             public RunnerNotice Notice;
 
             public Rig()
             {
                 Notice = new RunnerNotice(Toast, () => Pending, () => TimeSpan.FromHours(10), () => Clock,
-                    (s, target, now) => new NoticeTexts { Title = "T", Body = s.Action + "|" + target.ToString("HH:mm"), CancelLabel = "C", OpenLabel = "O" },
+                    (s, target, now) =>
+                    {
+                        WhileReadingTexts?.Invoke();
+                        return new NoticeTexts { Title = "T", Body = s.Action + "|" + target.ToString("HH:mm"), CancelLabel = "C", OpenLabel = "O" };
+                    },
                     s => { Cancels++; CancelledWith = s; return CancelResult; },
                     () => { Opens++; if (OpenFails) throw new InvalidOperationException("no exe"); },
                     Log.Add);
@@ -69,6 +76,34 @@ namespace Shutdown.Tests
             Assert.Equal("Sleep|12:30", rig.Toast.Body);
             Assert.Equal(new[] { "C", "O" }, rig.Toast.Buttons.Select(b => b.Label));
             Assert.Equal(new[] { "cancel", "open" }, rig.Toast.Buttons.Select(b => b.Argument));
+        }
+
+        // Stop comes from the run's own thread and gives up waiting for the notification.
+        static void StopElsewhere(Rig rig)
+        {
+            var stop = new Thread(rig.Notice.Stop);
+            stop.Start();
+            stop.Join();
+        }
+
+        [Fact]
+        public void A_run_that_ends_while_the_texts_are_read_shows_nothing()
+        {
+            var rig = new Rig();
+            rig.WhileReadingTexts = () => StopElsewhere(rig);
+            rig.Notice.WindowKilled();
+            Assert.Empty(rig.Toast.Calls);
+            Assert.Empty(rig.Log);
+        }
+
+        [Fact]
+        public void A_run_that_ends_while_the_notification_comes_up_takes_it_down_again()
+        {
+            var rig = new Rig();
+            rig.Toast.WhileShowing = () => StopElsewhere(rig);
+            rig.Notice.WindowKilled();
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
+            Assert.Empty(rig.Log);
         }
 
         [Fact]
@@ -118,12 +153,27 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void A_cancel_that_fails_is_logged()
+        public void A_cancel_that_fails_is_logged_and_shows_the_notification_again()
         {
             var rig = new Rig { CancelResult = false };
             rig.Notice.WindowKilled();
             rig.Toast.Press("cancel");
             Assert.Contains(rig.Log, l => l.Contains("could not be cancelled"));
+            Assert.Equal(new[] { "show", "hide", "show" }, rig.Toast.Calls);
+            // The second try works like the first.
+            rig.CancelResult = true;
+            rig.Toast.Press("cancel");
+            Assert.Equal(new[] { "show", "hide", "show", "hide" }, rig.Toast.Calls);
+        }
+
+        [Fact]
+        public void A_cancel_that_fails_after_the_schedule_ended_shows_nothing_again()
+        {
+            var rig = new Rig { CancelResult = false };
+            rig.Notice.WindowKilled();
+            rig.Pending = null;
+            rig.Toast.Press("cancel");
+            Assert.Equal(new[] { "show", "hide" }, rig.Toast.Calls);
         }
 
         [Fact]
