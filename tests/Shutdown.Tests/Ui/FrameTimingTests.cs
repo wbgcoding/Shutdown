@@ -903,7 +903,8 @@ namespace Shutdown.Tests
 
         // ---- selection slider ----
 
-        void SliderCase(string name, SelectionSlider slider, Action start)
+        // Single passes, never one per frame: the click and, when the words change colour, the end of that blend.
+        void SliderCase(string name, SelectionSlider slider, Action start, int layoutFrames = 2)
         {
             var rec = Record(name, start,
                 () => slider.IndicatorRect == slider.IndicatorTarget && slider.IndicatorShown,
@@ -922,7 +923,7 @@ namespace Shutdown.Tests
             CheckCommon(rec, st, 6);
             Assert.NotEqual(from, to);
             Assert.Equal(to, rec.Series("x").Last());
-            Assert.True(st.LayoutFrames <= 2, $"{st.LayoutFrames} frames ran a layout pass during the slide");
+            Assert.True(st.LayoutFrames <= layoutFrames, $"{st.LayoutFrames} frames ran a layout pass during the slide");
         }
 
         string ChipId(int minutes) => "Chip" + minutes;
@@ -955,7 +956,9 @@ namespace Shutdown.Tests
         public void Action_segment_slides_to_the_chosen_action() => Sta.Run(() =>
         {
             var w = Shown();
-            SliderCase("action shutdown -> restart", Ancestor<SelectionSlider>(w.ActRestart), () => w.ActRestart.IsChecked = true);
+            // The start label clears its old words when it has rolled over: one more pass. The blend only runs with an
+            // accent colour whose words differ from the normal ones, so not every PC reaches three.
+            SliderCase("action shutdown -> restart", Ancestor<SelectionSlider>(w.ActRestart), () => w.ActRestart.IsChecked = true, 3);
         });
 
         [Fact]
