@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
-## [1.5.0] - unreleased
+## [1.5.0] - 2026-12-26
 
 ### Added
 - More of the window moves with you: the accent stretches as it glides to another choice, buttons give a little when pressed, menus grow out of the pointer, the close question grows out of the X and goes back into it, the timer card and messages make room and close up smoothly, when a timer is moved, only the digits that change roll over, the words on the start button roll to the new action, switches and check marks settle softly, and Copy turns into a check. When the content gets taller or shorter, as after scheduling or cancelling a timer, the edge of the window moves along with it. With animations off in Windows everything still changes at once.
@@ -15,9 +15,6 @@ All notable changes to this project are documented here. The format follows Keep
 - The timer card is there the moment you schedule or cancel; before, the window stood still until Windows or the background timer had answered.
 - The window no longer flashes when you cancel a timer.
 - When the timer card opens, the lower edge of the window grows along with it; before, it jumped to its full height at once.
-- On a busy PC the lower edge of the window no longer moves up in coarse steps when the timer card closes.
-- When the timer card closes or the content gets shorter, the start button and the lower edge of the window move as one; before, the gap between them flickered.
-- The words on the start button are no longer cut off at the top and bottom while they roll to the new action, and the old ones roll out of the button instead of fading halfway.
 - `--at` with a time less than 30 seconds away keeps that minute instead of quietly moving to a later one; under 20 seconds the window says so and nothing changes.
 - With monitors of different sizes, the window no longer opens where none of them shows it.
 - A window close to the taskbar glides up when a timer card needs the room, instead of jumping, and goes back to its place afterwards; before, it stayed higher up.
@@ -47,8 +44,6 @@ All notable changes to this project are documented here. The format follows Keep
 - Cancel timer in the notification tries again when another program holds the settings file for a moment.
 - A settings file saved by an editor with a byte order mark is read; before, it counted as damaged.
 - Moving a timer just before a newer version takes over no longer leaves the PC without any window.
-- When a timer cannot be set and the window is closed right after the click, the window stays and shows the error; the next close goes through.
-- Minimized while its height is still moving, the window stops working in the background once the motion is over.
 - With the keyboard, choosing Today or Tomorrow moves on to the other button instead of losing the place in the window.
 - A chosen time that moves on with the clock no longer writes the settings file every minute.
 - With monitors of different scaling, the window opens where it was closed.
