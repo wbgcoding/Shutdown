@@ -293,11 +293,13 @@ namespace Shutdown.Ui
             // A copied cell or line carries spaces or a line break around the number.
             var text = (e.SourceDataObject.GetData(DataFormats.UnicodeText) as string)?.Trim();
             if (text == null || !IsDigits(text)) { e.CancelCommand(); return; }
-            // The box cuts text past MaxLength, so "00015" would arrive as "0001": drop the leading zeros first,
-            // and refuse a number that still does not fit instead of keeping only its first digits.
-            text = text.TrimStart('0');
+            // The box cuts text past MaxLength, so "00015" would arrive as "0001": drop the leading zeros first
+            // (behind other digits they count), and refuse a number that still does not fit next to the digits
+            // that stay, instead of keeping only its first digits.
+            if (Box.SelectionStart == 0) text = text.TrimStart('0');
             if (text.Length == 0) text = "0";
-            if (Box.MaxLength > 0 && text.Length > Box.MaxLength) e.CancelCommand();
+            int staying = Box.Text.Length - Box.SelectionLength;
+            if (Box.MaxLength > 0 && staying + text.Length > Box.MaxLength) e.CancelCommand();
             else e.DataObject = new DataObject(DataFormats.UnicodeText, text);
         }
 

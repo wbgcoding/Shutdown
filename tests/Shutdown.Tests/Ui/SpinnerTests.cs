@@ -343,13 +343,17 @@ namespace Shutdown.Tests
         [InlineData("\t", true)]
         public void Only_ascii_digits_can_be_pasted(string text, bool cancelled) => Sta.Run(() =>
         {
-            Assert.Equal(cancelled, Paste(Make(), text));
+            var s = Make();
+            // As in the app: the field selects its number when it gets the focus.
+            s.Box.SelectAll();
+            Assert.Equal(cancelled, Paste(s, text));
         });
 
         [Fact]
         public void Pasted_number_arrives_without_surrounding_whitespace() => Sta.Run(() =>
         {
             var s = Make();
+            s.Box.SelectAll();
             var data = new DataObject();
             data.SetData(DataFormats.UnicodeText, "15\r\n");
             var e = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText) { RoutedEvent = DataObject.PastingEvent };
@@ -366,6 +370,7 @@ namespace Shutdown.Tests
         {
             var s = Make();
             s.Box.MaxLength = maxLength;
+            s.Box.SelectAll();
             var data = new DataObject();
             data.SetData(DataFormats.UnicodeText, pasted);
             var e = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText) { RoutedEvent = DataObject.PastingEvent };
@@ -379,8 +384,28 @@ namespace Shutdown.Tests
         {
             var s = Make();
             s.Box.MaxLength = 4;
+            s.Box.SelectAll();
             Assert.True(Paste(s, "12345"));
             Assert.False(Paste(s, "1234"));
+        });
+
+        [Theory]
+        [InlineData("15", "120", null)]
+        [InlineData("15", "12", "12")]
+        [InlineData("1", "05", "05")]
+        [InlineData("1", "000", "000")]
+        public void A_number_pasted_behind_digits_keeps_its_zeros_and_has_to_fit(string there, string pasted, string arrives) => Sta.Run(() =>
+        {
+            var s = Make();
+            s.Box.MaxLength = 4;
+            s.Box.Text = there;
+            s.Box.Select(there.Length, 0);
+            var data = new DataObject();
+            data.SetData(DataFormats.UnicodeText, pasted);
+            var e = new DataObjectPastingEventArgs(data, false, DataFormats.UnicodeText) { RoutedEvent = DataObject.PastingEvent };
+            s.Box.RaiseEvent(e);
+            Assert.Equal(arrives == null, e.CommandCancelled);
+            if (arrives != null) Assert.Equal(arrives, e.DataObject.GetData(DataFormats.UnicodeText));
         });
 
         [Fact]
