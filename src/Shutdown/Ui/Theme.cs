@@ -191,6 +191,7 @@ namespace Shutdown.Ui
         // Windows 10 before 20H1 knows the same attribute under this id.
         const int DwmwaUseImmersiveDarkModeOld = 19;
         const int DwmwaCaptionColor = 35;
+        const int DwmColorDefault = -1;
         const int DwmwaWindowCornerPreference = 33;
         const int DwmwcpRound = 2;
 
@@ -207,10 +208,14 @@ namespace Shutdown.Ui
                 // The app draws its own title bar; keep the rounded Windows 11 corners (ignored on Windows 10).
                 int round = DwmwcpRound;
                 DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref round, sizeof(int));
-                if (SystemParameters.HighContrast) return;
-                if (!(w.TryFindResource("Bg") is SolidColorBrush bg)) return;
-                var c = bg.Color;
-                int colorRef = c.R | (c.G << 8) | (c.B << 16);
+                // High contrast gets the system colour back: the one set before would otherwise stay.
+                int colorRef = DwmColorDefault;
+                if (!SystemParameters.HighContrast)
+                {
+                    if (!(w.TryFindResource("Bg") is SolidColorBrush bg)) return;
+                    var c = bg.Color;
+                    colorRef = c.R | (c.G << 8) | (c.B << 16);
+                }
                 DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref colorRef, sizeof(int));
             }
             catch (Exception) { }
