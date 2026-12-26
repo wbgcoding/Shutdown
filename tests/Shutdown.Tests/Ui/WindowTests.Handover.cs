@@ -240,6 +240,29 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_cancel_that_waits_is_not_replaced_by_time_taken_off_before() => WithGate((w, gate) =>
+        {
+            gate.Set();
+            w.DurHours.Value = 2;
+            w.DurMinutes.Value = 0;
+            Click(w.StartButton);
+            PumpUntil(() => !w.IsHandingOver);
+            gate.Reset();
+            w.Adjust(-MainWindow.ExtendShort);
+            // The lost runner is started again, so the cancel has to wait until after the clicks have settled.
+            _control.Alive = false;
+            w.OnTick();
+            Click(w.AbortButton);
+            var settled = DateTime.UtcNow + MainWindow.AdjustSettle + TimeSpan.FromMilliseconds(500);
+            PumpUntil(() => DateTime.UtcNow > settled);
+            gate.Set();
+            PumpUntil(() => !w.IsHandingOver);
+            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
+            Assert.False(_control.Alive);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
         public void Time_added_right_after_the_start_counts_from_the_new_schedule() => WithGate((w, gate) =>
         {
             gate.Set();

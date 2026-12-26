@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exeが応答しませんでした。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exeを起動できませんでした。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>バックグラウンドプロセスを開始できなかったため、何も予約されていません。</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>新しい時刻を保存できませんでした。タイマーは元の時刻のままです。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>バックグラウンドプロセスを停止できませんでした。予約時刻に実行される可能性があります。</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>タイマーを確実に取り消せませんでした。予約時刻に実行される可能性があります。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>バックグラウンドプロセスが予期せず停止しました。タイマーは残っていません。</value></data>

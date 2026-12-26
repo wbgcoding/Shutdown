@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe did not respond.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe could not be started.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>The background process could not be started, so nothing is scheduled.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>The new time could not be saved. The timer keeps its old time.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>The background process could not be stopped. It may still run at the scheduled time.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>The timer could not be cancelled for sure. It may still run at the scheduled time.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>The background process stopped unexpectedly. Nothing is scheduled any more.</value></data>

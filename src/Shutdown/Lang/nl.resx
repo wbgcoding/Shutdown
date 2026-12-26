@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe reageerde niet.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe kon niet worden gestart.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestart, dus er is niets gepland.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>De nieuwe tijd kon niet worden opgeslagen. De timer behoudt de oude tijd.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestopt. Het kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>De timer kon niet zeker worden geannuleerd. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Het achtergrondproces is onverwacht gestopt. Er is niets meer gepland.</value></data>

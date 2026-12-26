@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe no respondió.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>No se pudo iniciar shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>No se pudo iniciar el proceso en segundo plano, así que no hay nada programado.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>No se pudo guardar la nueva hora. El temporizador mantiene la hora anterior.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>No se pudo detener el proceso en segundo plano. Puede que aún se ejecute a la hora programada.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>No se pudo cancelar el temporizador con seguridad. Puede que aún se ejecute a la hora programada.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>El proceso en segundo plano se detuvo de forma inesperada. Ya no hay nada programado.</value></data>

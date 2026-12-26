@@ -25,6 +25,9 @@ namespace Shutdown
         /// </summary>
         void Hand(Pending ahead, Func<Task> work)
         {
+            // A +/- still waiting for the clicks to stop belongs to the work now: handed over on its own meanwhile, it
+            // would take the place of a cancel that waits for its turn.
+            _adjustTimer?.Stop();
             _showsAhead = true;
             _ahead = ahead;
             UpdateUi();
@@ -93,7 +96,9 @@ namespace Shutdown
             if (!result.Ok)
             {
                 if (replaced) ShowInfo("MsgOldCancelled");
-                bool cleared = await PersistAway();
+                bool cleared = await PersistAway(3);
+                // Left in the file, the old schedule would come back with the next window.
+                if (!cleared && _fileAction != null) ShowError(AbortFailedKey, FileNotSaved, true);
                 if (stopRunner) await StopRunner(cleared);
                 return;
             }
@@ -153,11 +158,17 @@ namespace Shutdown
                 try { started = await WorkLane.Slow(() => _control.Start()); }
                 catch (InvalidOperationException ex) { Log.Write("runner start failed", ex); }
             }
-            if (started) return;
+            if (started)
+            {
+                // An earlier schedule's restart says nothing about this runner.
+                _revivedAt = null;
+                return;
+            }
             _pending = null;
             _settings.ClearPending();
-            await PersistAway();
-            ShowError("ErrRunnerStart", null, true);
+            bool cleared = await PersistAway(3);
+            // Left in the file, the schedule would come back with the next window; Retry clears it.
+            ShowError("ErrRunnerStart", cleared || _fileAction == null ? null : FileNotSaved, true);
         }
 
         /// <summary>Set when a saved hibernate or sleep schedule had to be dropped at startup because no runner would start.</summary>

@@ -28,7 +28,6 @@ namespace Shutdown
         sealed class Handed
         {
             public TimeSpan Due, Total;
-            public DateTime TargetUtc;
         }
 
         DispatcherTimer _adjustTimer;
@@ -68,7 +67,7 @@ namespace Shutdown
             }
 
             HideMessage();
-            if (_handed == null) _handed = new Handed { Due = pending.Due, Total = pending.Total, TargetUtc = pending.TargetUtc };
+            if (_handed == null) _handed = new Handed { Due = pending.Due, Total = pending.Total };
             pending.Due += change;
             pending.TargetUtc += change;
             pending.Total += change;
@@ -106,7 +105,7 @@ namespace Shutdown
                 // The next save would otherwise write the target the runner was never told about.
                 _settings.PendingDue = (long)handed.Due.TotalMilliseconds;
                 Revert(pending, handed);
-                ShowError("ErrRunnerStart", null, true);
+                ShowError("ErrPostponeNotSaved", null, true);
                 return;
             }
 
@@ -144,8 +143,9 @@ namespace Shutdown
 
         void Revert(Pending pending, Handed handed)
         {
+            // By the difference: the clock may have been set since, and the shown time with it.
+            pending.TargetUtc += handed.Due - pending.Due;
             pending.Due = handed.Due;
-            pending.TargetUtc = handed.TargetUtc;
             pending.Total = handed.Total;
             UpdateUi();
         }

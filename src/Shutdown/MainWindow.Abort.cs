@@ -22,6 +22,8 @@ namespace Shutdown
         /// <summary>A cancel that takes longer than this leaves a line with the time per part.</summary>
         const long SlowAbortMs = 250;
 
+        static string FileNotSaved => SettingsStore.FileName + ": " + Loc.I["NotSaved"];
+
         void OnAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
 
         void OnRetryAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
@@ -49,7 +51,7 @@ namespace Shutdown
             // A +/- not handed over yet: if the timer cannot be stopped, the card shows what Windows or the runner holds.
             var handed = _handed;
             // Only a schedule that reached the settings file can come back from it.
-            bool inFile = !_pendingUnsaved && _settings.PendingAction != null;
+            bool inFile = _fileAction != null;
             ClearPending(persist: false);
             // The runner ignores a cancel signal while its schedule is still saved, so the settings go first.
             bool saved = await PersistAway(3);
@@ -57,7 +59,7 @@ namespace Shutdown
 
             var failed = new List<string>();
             // Still saved, the schedule would come back with the next window, which restarts its runner.
-            if (!saved && inFile) failed.Add(SettingsStore.FileName + ": " + Loc.I["NotSaved"]);
+            if (!saved && inFile) failed.Add(FileNotSaved);
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var (timerStopped, timerDetail, timerFound) = await WorkLane.Slow(() =>
                 (StopWindowsTimer(out string why, out bool found), why, found));

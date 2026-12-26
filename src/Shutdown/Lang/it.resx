@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe non ha risposto.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Impossibile avviare shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Impossibile avviare il processo in background, quindi non è pianificato nulla.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Impossibile salvare il nuovo orario. Il timer mantiene l'orario precedente.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Impossibile arrestare il processo in background. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>Impossibile annullare il timer con certezza. Potrebbe ancora essere eseguito all'orario pianificato.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Il processo in background si è interrotto in modo imprevisto. Non è più pianificato nulla.</value></data>

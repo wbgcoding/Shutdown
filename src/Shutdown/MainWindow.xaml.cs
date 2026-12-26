@@ -50,6 +50,9 @@ namespace Shutdown
         string _lastInputError;
         // A Windows-timed schedule whose last save failed: only this window knows about it.
         bool _pendingUnsaved;
+        // The schedule the settings file holds, as far as this window knows: it would come back with the next one.
+        string _fileAction;
+        long? _fileDue;
         TimeSpan _lastTick;
 
         MessageKind _msgKind;
@@ -111,6 +114,8 @@ namespace Shutdown
                 // Expired, unreadable or from before a restart (Windows dropped it): forget it so it never shows up again.
                 settings.ClearPending();
             }
+            _fileAction = settings.PendingAction;
+            _fileDue = settings.PendingDue;
 
             if (settings.PixelLeft is int pixelLeft && settings.PixelTop is int pixelTop)
             {
@@ -255,7 +260,8 @@ namespace Shutdown
 
         void OnInputChanged(object sender, RoutedEventArgs e)
         {
-            if (_loading) return;
+            // Moving the time along sets hour and minute one after the other: the state in between is no input.
+            if (_loading || _movingAhead) return;
             UpdateUi();
             // A time that only moved along with the clock is not stored; the user's change around it is.
             if (!_keepingAhead) PersistSoon();
@@ -335,7 +341,7 @@ namespace Shutdown
             if (IsInTray) _trayIcon.Show(TrayText);
         }
 
-        bool _keepingAhead;
+        bool _keepingAhead, _movingAhead;
 
         // A date and time is a whole minute on the clock while now is not: 30 s to 89 s left reads "in 1 min",
         // and 2:59:30 left before a time three hours ahead reads "in 3 h".
@@ -353,14 +359,14 @@ namespace Shutdown
         {
             if (_keepingAhead || IsTypingTime) return;
             if (!TryEarliest(now, out var earliest)) return;
-            _keepingAhead = true;
+            _movingAhead = true;
             try
             {
                 _date = earliest.Date;
                 AtHour.Value = earliest.Hour;
                 AtMinute.Value = earliest.Minute;
             }
-            finally { _keepingAhead = false; }
+            finally { _movingAhead = false; }
         }
 
         // A time being typed is left alone until it is committed: snapping "1" to the next minute would rewrite
@@ -653,7 +659,14 @@ namespace Shutdown
 
         bool Saved(bool ok)
         {
-            _pendingUnsaved = !ok && _pending?.AppTimed == false;
+            if (ok)
+            {
+                _fileAction = _settings.PendingAction;
+                _fileDue = _settings.PendingDue;
+            }
+            // Inputs that could not be saved do not make a schedule unsaved that is already in the file.
+            _pendingUnsaved = !ok && _pending?.AppTimed == false &&
+                (_fileAction != _settings.PendingAction || _fileDue != _settings.PendingDue);
             return ok;
         }
 

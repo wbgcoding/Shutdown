@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>O shutdown.exe não respondeu.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Não foi possível iniciar o shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Não foi possível iniciar o processo em segundo plano, então nada está agendado.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Não foi possível salvar o novo horário. O temporizador mantém o horário anterior.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Não foi possível parar o processo em segundo plano. Ele ainda pode ser executado no horário agendado.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>Não foi possível cancelar o temporizador com certeza. Ele ainda pode ser executado no horário agendado.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>O processo em segundo plano parou inesperadamente. Nada está mais agendado.</value></data>

@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe 没有响应。</value></data>
   <data name="ErrStart" xml:space="preserve"><value>无法启动 shutdown.exe。</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>无法启动后台进程，因此没有设置任何定时器。</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>无法保存新的时间，定时器仍保持原来的时间。</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>无法停止后台进程，它仍可能在安排的时间运行。</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>无法确定已取消定时器，它仍可能在安排的时间运行。</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>后台进程意外停止，已没有任何定时器。</value></data>

@@ -248,6 +248,26 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_clock_set_before_a_failed_postpone_still_counts_for_the_shown_time() => Sta.Run(() =>
+        {
+            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker };
+            var w = Make(s);
+            string before = w.PendingWhen.Text;
+            _runner.Result = _ => ShutdownRunner.ErrorAccessDenied;
+            Click(w.Extend15Button);
+            _now = _now.AddMinutes(-45);
+            _clockSet = TimeSpan.FromMinutes(-45);
+            w.OnTimeChanged(null, EventArgs.Empty);
+            FlushDispatcher();
+            w.CommitAdjust();
+
+            Assert.Equal("0:30:00", w.PendingClock.Text);
+            var target = _now.AddMinutes(30);
+            Assert.Equal(Loc.I.F("SummaryAt", Loc.I.RelativeDateText(target, _now), Loc.I.TimeText(target)), w.PendingWhen.Text);
+            Assert.NotEqual(before, w.PendingWhen.Text);
+        });
+
+        [Fact]
         public void A_new_start_whose_abort_fails_shows_the_unchanged_target_again() => Sta.Run(() =>
         {
             var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = Marker };
@@ -279,7 +299,7 @@ namespace Shutdown.Tests
             // The runner was never told about the later target, so the next save must not write it either.
             Assert.Equal(before, s.PendingDue);
             Assert.Equal("1:00:00", w.PendingClock.Text);
-            Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+            Assert.Equal(Loc.I["ErrPostponeNotSaved"], w.MessageText.Text);
         });
 
         [Fact]
@@ -1885,6 +1905,124 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Null(_store.Load().PendingAction);
+        });
+
+        // Held open without sharing, as a backup tool or virus scanner might.
+        FileStream HoldSettings() => new FileStream(_store.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        [Fact]
+        public void A_repeated_cancel_still_says_that_the_schedule_is_left_in_the_file() => Sta.Run(() =>
+        {
+            var w = Make();
+            Click(w.StartButton);
+            using (HoldSettings())
+            {
+                Click(w.AbortButton);
+                Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+                Click(w.RetryButton);
+                Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+                Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+            }
+            Click(w.RetryButton);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void Inputs_that_cannot_be_saved_do_not_make_a_saved_schedule_unsaved() => Sta.Run(() =>
+        {
+            var w = Make();
+            Click(w.StartButton);
+            using (HoldSettings()) Assert.False(w.CloseForNewerBuild(() => { w.DurHours.Value = 5; return true; }));
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.True(w.CloseForNewerBuild());
+        });
+
+        [Fact]
+        public void A_schedule_whose_runner_did_not_start_and_stays_in_the_file_can_be_cleared_with_retry() => Sta.Run(() =>
+        {
+            var w = Make();
+            FileStream held = null;
+            _control.StartWorks = false;
+            _control.OnStart = () => held = HoldSettings();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            try
+            {
+                Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
+                Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+                Click(w.RetryButton);
+                Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+            }
+            finally { held.Dispose(); }
+            Click(w.RetryButton);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_replaced_schedule_that_stays_in_the_file_is_reported() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ModeAt.IsChecked = true;
+            FileStream held = null;
+            bool hold = false;
+            _runner.Result = a =>
+            {
+                if (a == "/a") _now = _now.AddSeconds(15);
+                if (a == "/a" && hold) held = HoldSettings();
+                return 0;
+            };
+            Click(w.StartButton);
+            _now = new DateTime(2026, 10, 16, 12, 1, 29, DateTimeKind.Local);
+            w.AtHour.Value = 12;
+            w.AtMinute.Value = 2;
+            hold = true;
+            try { Click(w.StartButton); }
+            finally { held.Dispose(); }
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
+            Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+            hold = false;
+            Click(w.RetryButton);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_new_schedule_gets_its_own_restart_of_the_runner() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.Alive = false;
+            _now = _now.AddMinutes(1);
+            w.OnTick();
+            Assert.Equal(2, _control.Starts);
+            Click(w.AbortButton);
+            Click(w.StartButton);
+            Assert.Equal(3, _control.Starts);
+            _control.Alive = false;
+            _now = _now.AddSeconds(20);
+            w.OnTick();
+            Assert.Equal(4, _control.Starts);
+            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
+        });
+
+        [Fact]
+        public void Moving_a_past_time_along_never_reports_an_error_in_between() => Sta.Run(() =>
+        {
+            var w = Make();
+            _now = new DateTime(2026, 10, 16, 15, 30, 0, DateTimeKind.Local);
+            w.ModeAt.IsChecked = true;
+            Click(w.TomorrowChip);
+            w.AtHour.Value = 10;
+            w.AtMinute.Value = 0;
+            var reported = new List<string>();
+            DependencyPropertyDescriptor.FromProperty(AutomationProperties.HelpTextProperty, typeof(Button))
+                .AddValueChanged(w.StartButton, (s, e) => reported.Add(AutomationProperties.GetHelpText(w.StartButton)));
+            Click(w.TodayChip);
+            Assert.Equal(15, w.AtHour.Value);
+            Assert.InRange(w.AtMinute.Value, 31, 32);
+            Assert.DoesNotContain(reported, t => !string.IsNullOrEmpty(t));
         });
 
         [Fact]

@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>Program shutdown.exe nie odpowiedział.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>Nie udało się uruchomić programu shutdown.exe.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić procesu w tle, więc nic nie jest zaplanowane.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Nie udało się zapisać nowej godziny. Timer zachowuje poprzednią godzinę.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać procesu w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się na pewno anulować timera. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Proces w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>

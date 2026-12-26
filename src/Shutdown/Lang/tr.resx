@@ -82,6 +82,7 @@
   <data name="ErrTimeout" xml:space="preserve"><value>shutdown.exe yanıt vermedi.</value></data>
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe başlatılamadı.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Arka plan işlemi başlatılamadı, bu yüzden hiçbir şey planlanmadı.</value></data>
+  <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Yeni saat kaydedilemedi. Zamanlayıcı eski saatini koruyor.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Arka plan işlemi durdurulamadı. Planlanan saatte yine de çalışabilir.</value></data>
   <data name="ErrAbortFailed" xml:space="preserve"><value>Zamanlayıcı kesin olarak iptal edilemedi. Planlanan saatte yine de çalışabilir.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Arka plan işlemi beklenmedik şekilde durdu. Artık hiçbir şey planlanmış değil.</value></data>
