@@ -273,13 +273,17 @@ namespace Shutdown
         void Listen()
         {
             var handles = new WaitHandle[] { _activate, _quit, _stopListening };
-            int i;
+            int i, activating = 0;
             while ((i = WaitHandle.WaitAny(handles)) < 2)
             {
                 bool quit = i == 1;
+                // A busy window gets the same activation several times. One answer is enough: a second one would reach
+                // the next sender, who would take it for the answer to its own request.
+                if (!quit && Interlocked.Exchange(ref activating, 1) == 1) continue;
                 var signalled = System.Diagnostics.Stopwatch.StartNew();
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    if (!quit) Volatile.Write(ref activating, 0);
                     if (!_owned || !(MainWindow is MainWindow w) || !w.IsLoaded) return;
                     // A newer build takes over unless a schedule exists only in this window (a failed save).
                     // A request that waited about as long as the newer build waits (a busy window) is stale: that build
@@ -294,7 +298,8 @@ namespace Shutdown
                         w.ApplyCommand(command);
                     }
                     w.BringToFront();
-                    if (command == null) _ack.Set();
+                    // After this long the sender has given up, and the answer would reach the next one.
+                    if (command == null && signalled.Elapsed <= ClaimTimeout) _ack.Set();
                 }));
             }
         }
