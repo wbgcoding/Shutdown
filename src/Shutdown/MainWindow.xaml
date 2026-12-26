@@ -17,7 +17,11 @@
     <WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"
                   UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
+  <!-- The window draws further down than it reaches (WindowEdge), so the content says itself how tall it is. -->
+  <ui:Stage Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
+  <Border x:Name="Shell" BorderBrush="{DynamicResource ControlBorder}">
   <DockPanel>
+  <Border x:Name="BottomLine" DockPanel.Dock="Bottom" Background="{DynamicResource ControlBorder}"/>
   <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="44">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto"/>
@@ -390,4 +394,6 @@
   </Grid>
   </Grid>
   </DockPanel>
+  </Border>
+  </ui:Stage>
 </Window>

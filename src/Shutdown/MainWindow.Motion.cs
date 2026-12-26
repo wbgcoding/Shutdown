@@ -13,20 +13,16 @@ namespace Shutdown
     {
         DayRoll _days;
         TimeMode? _shownMode;
-        bool _heldHeight;
-        // While the window's height follows a slide: the height around both areas.
-        double _aroundAreas;
         bool _messageNew;
         // FollowSlide runs once per frame right now.
         internal bool IsFollowingSlide { get; private set; }
 
         WindowLift _lift;
         WindowEdge _edge;
-        // The room both areas took in the frame before, and when that was.
-        double _shownRoom;
         TimeSpan _shownAt;
         readonly TranslateTransform _belowShift = new TranslateTransform();
         readonly TranslateTransform _startShift = new TranslateTransform();
+        readonly TranslateTransform _bottomShift = new TranslateTransform();
 
         internal DayRoll DayRoller => _days;
         internal DigitRoll ClockRoll { get; private set; }
@@ -37,18 +33,25 @@ namespace Shutdown
             Motion.Follow(this);
             _lift = new WindowLift(this);
             _edge = new WindowEdge(this);
-            ModeArea.Moving += (previous, drawn, height) => OnAreaMoving(ModeArea, previous, Math.Max(drawn, height));
+            SourceInitialized += (s, e) => _edge.Attach();
+            Shell.SizeChanged += (s, e) => FitHeight();
+            // On a monitor with another scale, Windows picks the height.
+            DpiChanged += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FitHeight));
+            ModeArea.Moving += () => Follow(true);
             ModeArea.Shifted += OnModeAreaShifted;
-            ModeArea.Settled += OnAreaSettled;
             BelowCard.RenderTransform = _belowShift;
-            NoticeArea.Moving += (previous, drawn, height) =>
+            NoticeArea.Moving += () =>
             {
-                OnAreaMoving(NoticeArea, previous, Math.Max(drawn, height));
+                Follow(true);
                 SlideMessage();
             };
-            NoticeArea.Shifted += offset => _startShift.Y = offset;
-            NoticeArea.Settled += OnAreaSettled;
+            NoticeArea.Shifted += offset =>
+            {
+                _startShift.Y = offset;
+                ShiftBottomLine();
+            };
             StartButton.RenderTransform = _startShift;
+            BottomLine.RenderTransform = _bottomShift;
             ArrowClip.Attach(DateHost, PrevDayIcon, NextDayIcon, Orientation.Horizontal);
             ClockRoll = new DigitRoll(PendingClock, ClockGhostA, ClockGhostB);
             StartRoll = new RollOver(StartGhostA, StartGhostB);
@@ -121,33 +124,22 @@ namespace Shutdown
         /// <summary>The picked day between the arrows; a change rolls there through every day in between.</summary>
         void ShowDate() => _days.Show(_date, Motion.On(DateRow));
 
-        // Windows paints the new strip of a growing window black for a moment, so the window takes a taller height at
-        // once and the rows slide inside it. A window that gets smaller uncovers nothing of its own: its bottom edge
-        // follows the slide (FollowSlide).
-        void OnAreaMoving(SmoothHeight area, double previous, double room)
-        {
-            if (WindowState != WindowState.Normal) return;
-            var other = area == ModeArea ? NoticeArea : ModeArea;
-            if (!_heldHeight)
-            {
-                _heldHeight = true;
-                _aroundAreas = ActualHeight - previous - other.ActualHeight;
-                SizeToContent = SizeToContent.Manual;
-            }
-            Follow(true);
-            double height = _aroundAreas + room + other.Room;
-            // A slide that turns around needs the part that was cut off again.
-            if (!double.IsNaN(Height) && height >= Height) _edge.Release();
-            Height = height;
-            _shownRoom = room + other.Room;
-        }
+        /// <summary>The height of the content once everything has come to rest.</summary>
+        internal double RestHeight => Shell.ActualHeight;
+
+        /// <summary>The height of the content as it is drawn right now: everything below an area moves with its offset.</summary>
+        double DrawnHeight => RestHeight + ModeArea.Offset + NoticeArea.Offset;
 
         // The card's bottom edge and everything below it follow the drawn bottom of the mode area.
         void OnModeAreaShifted(double offset)
         {
             MainCard.Extend = offset;
             _belowShift.Y = offset;
+            ShiftBottomLine();
         }
+
+        // Only there on Windows 10, where the window draws its own frame.
+        void ShiftBottomLine() => _bottomShift.Y = ModeArea.Offset + NoticeArea.Offset;
 
         void Follow(bool on)
         {
@@ -157,48 +149,27 @@ namespace Shutdown
             else CompositionTarget.Rendering -= FollowSlide;
         }
 
-        // Once per frame. A window's edge is on the screen a frame earlier than what is drawn inside it, so it takes the
-        // place the rows had in the frame before; that also keeps it from ever cutting them off.
+        // Once per frame: the bottom edge goes with the rows, down and up.
         void FollowSlide(object sender, EventArgs e)
         {
             var now = ((RenderingEventArgs)e).RenderingTime;
             if (now == _shownAt) return;
             _shownAt = now;
-            if (WindowState == WindowState.Normal)
-                _edge.Pull(_aroundAreas + Math.Max(_shownRoom, ModeArea.Target + NoticeArea.Target + 1));
-            _shownRoom = ModeArea.Room + NoticeArea.Room;
+            bool behind = _edge.Follow(DrawnHeight, now);
+            if (behind || ModeArea.IsMoving || NoticeArea.IsMoving) return;
+            Follow(false);
+            KeepOnScreen();
+        }
+
+        // The content has another height at rest. A slide takes the edge there; without one it goes there at once.
+        void FitHeight()
+        {
+            if (WindowState == WindowState.Minimized) return;
+            if (!IsFollowingSlide) _edge.Put(RestHeight);
+            KeepOnScreen();
         }
 
         /// <summary>Keeps the window above the taskbar, for the height it has once everything has come to rest.</summary>
-        void KeepOnScreen() =>
-            _lift.Fit(_heldHeight ? _aroundAreas + ModeArea.Target + NoticeArea.Target : ActualHeight, !_heldHeight);
-
-        void OnAreaSettled(object sender, EventArgs e)
-        {
-            // A minimized window is a narrow stub: sized to its content now, it would come back with rows wrapped to
-            // that width. It is fitted when it is back; until then, nothing follows areas that stand still.
-            if (WindowState != WindowState.Minimized) Settle();
-            else if (!ModeArea.IsMoving && !NoticeArea.IsMoving) Follow(false);
-        }
-
-        void Settle()
-        {
-            if (!_heldHeight || ModeArea.IsMoving || NoticeArea.IsMoving) return;
-            _heldHeight = false;
-            Follow(false);
-            SizeToContent = SizeToContent.Height;
-            // The height may already fit, and then nothing else tells the window that it has its room back.
-            UpdateLayout();
-            _edge.Forget();
-            KeepOnScreen();
-        }
-
-        void FitAfterRestore()
-        {
-            Settle();
-            // Still not settled: a slide is running, and the edge follows it again.
-            if (_heldHeight) Follow(true);
-            KeepOnScreen();
-        }
+        void KeepOnScreen() => _lift.Fit(RestHeight, !IsFollowingSlide);
     }
 }

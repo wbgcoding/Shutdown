@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows Keep
 ## [1.5.0] - unreleased
 
 ### Added
-- More of the window moves with you: the accent stretches as it glides to another choice, buttons give a little when pressed, menus grow out of the pointer, the close question grows out of the X and goes back into it, the timer card and messages make room and close up smoothly, when a timer is moved, only the digits that change roll over, the words on the start button roll to the new action, switches and check marks settle softly, and Copy turns into a check. When the content gets shorter, as after cancelling a timer, the edge of the window moves along with it. With animations off in Windows everything still changes at once.
+- More of the window moves with you: the accent stretches as it glides to another choice, buttons give a little when pressed, menus grow out of the pointer, the close question grows out of the X and goes back into it, the timer card and messages make room and close up smoothly, when a timer is moved, only the digits that change roll over, the words on the start button roll to the new action, switches and check marks settle softly, and Copy turns into a check. When the content gets taller or shorter, as after scheduling or cancelling a timer, the edge of the window moves along with it. With animations off in Windows everything still changes at once.
 
 ### Changed
 - One name for each thing in all ten languages: the notification area menu now says Quit app and Ask before quitting like the close question, and the countdown and the timer no longer share a name in Portuguese and Italian.
@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows Keep
 
 ### Fixed
 - The timer card is there the moment you schedule or cancel; before, the window stood still until Windows or the background timer had answered.
+- The window no longer flashes when you cancel a timer.
+- When the timer card opens, the lower edge of the window grows along with it; before, it jumped to its full height at once.
 - On a busy PC the lower edge of the window no longer moves up in coarse steps when the timer card closes.
 - When the timer card closes or the content gets shorter, the start button and the lower edge of the window move as one; before, the gap between them flickered.
 - The words on the start button are no longer cut off at the top and bottom while they roll to the new action, and the old ones roll out of the button instead of fading halfway.

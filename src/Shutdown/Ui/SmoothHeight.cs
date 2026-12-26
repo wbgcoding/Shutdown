@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using Shutdown.Core;
 
 namespace Shutdown.Ui
@@ -31,17 +30,11 @@ namespace Shutdown.Ui
         internal static readonly Duration FadeTime = new Duration(Motion.ContentTime);
         internal static readonly Duration FoldTime = new Duration(Motion.FoldTime);
 
-        /// <summary>
-        /// A move starts: the laid-out height before, the height drawn right now and the new height. The window
-        /// can make room for the taller of the two at once.
-        /// </summary>
-        public event Action<double, double, double> Moving;
+        /// <summary>A move starts; it runs while the area is measured.</summary>
+        public event Action Moving;
 
         /// <summary>The drawn bottom moved: how far below the laid-out bottom it is now (negative: above it).</summary>
         public event Action<double> Shifted;
-
-        /// <summary>The last move has ended.</summary>
-        public event EventHandler Settled;
 
         double _height = double.NaN;
         int _move;
@@ -65,9 +58,6 @@ namespace Shutdown.Ui
 
         /// <summary>The laid-out height the area has or is moving to.</summary>
         public double Target => double.IsNaN(_height) ? 0 : _height;
-
-        /// <summary>The room the area needs from now on: the taller of what is drawn right now and where it is going.</summary>
-        public double Room => Target + Math.Max(0, Offset);
 
         internal bool IsMoving { get; private set; }
 
@@ -168,46 +158,40 @@ namespace Shutdown.Ui
                 double drawn = previous + Offset;
                 _height = desired.Height;
                 if (!double.IsNaN(previous) && Motion.On(this) && drawn != desired.Height)
-                    Begin(previous, drawn, desired.Height);
-                else if (Stop())
-                    // A move that ends here is announced after the layout pass: the window fits its content again then.
-                    Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => Settled?.Invoke(this, EventArgs.Empty)));
+                    Begin(drawn, desired.Height);
+                else Stop();
             }
             return new Size(desired.Width, Math.Min(desired.Height, constraint.Height));
         }
 
-        void Begin(double previous, double drawn, double height)
+        void Begin(double drawn, double height)
         {
             int move = ++_move;
             bool closes = drawn > height;
             var slide = Motion.Move(drawn - height, 0, closes ? FoldTime : ResizeTime, closes ? Motion.Fold : Motion.Standard);
             slide.Completed += (s, e) =>
             {
-                if (move != _move) return;
-                Stop();
-                Settled?.Invoke(this, EventArgs.Empty);
+                if (move == _move) Stop();
             };
             // Clipped only while moving: at rest, focus rings and chip outlines may reach past the edge.
             IsMoving = true;
             InvalidateArrange();
-            Moving?.Invoke(previous, drawn, height);
+            Moving?.Invoke();
             // The start value right away, so nothing below is drawn at its new place before the first frame.
             BeginAnimation(OffsetProperty, null);
             SetValue(OffsetProperty, drawn - height);
             BeginAnimation(OffsetProperty, slide);
         }
 
-        /// <summary>Ends a move right now; true when one was running.</summary>
-        bool Stop()
+        /// <summary>Ends a move right now.</summary>
+        void Stop()
         {
             _move++;
-            bool was = IsMoving;
-            if (was) InvalidateArrange();
+            if (IsMoving) InvalidateArrange();
             IsMoving = false;
             // The change callbacks tell the followers.
             BeginAnimation(OffsetProperty, null);
             SetValue(OffsetProperty, 0.0);
-            return was;
         }
 
         void OnOffset()

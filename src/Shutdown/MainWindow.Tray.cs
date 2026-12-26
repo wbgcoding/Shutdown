@@ -21,7 +21,7 @@ namespace Shutdown
         {
             base.OnStateChanged(e);
             // The timer may have come or gone in the meantime, and with it the room the window needs.
-            if (WindowState == WindowState.Normal) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FitAfterRestore));
+            if (WindowState == WindowState.Normal) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FitHeight));
             if (WindowState != WindowState.Minimized || !IsVisible) return;
 
             _trayIcon ??= CreateTrayIcon(BringToFront, CreateTrayMenu);

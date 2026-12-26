@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using Shutdown.Core;
 using Shutdown.Ui;
@@ -133,13 +134,13 @@ namespace Shutdown
             if (Application.Current != null) Application.Current.SessionEnding += OnSessionEnding;
             SourceInitialized += (s, e) => Theme.ApplyTitleBar(this);
             Activated += (s, e) => RefreshActionAvailability();
-            SizeChanged += (s, e) => KeepOnScreen();
             // Without the system frame, Windows 10 draws no window edge (Windows 11 adds its own border and corners).
             if (Environment.OSVersion.Version.Build < 22000)
             {
-                BorderThickness = new Thickness(1);
-                SetResourceReference(BorderBrushProperty, "ControlBorder");
+                Shell.BorderThickness = new Thickness(1, 1, 1, 0);
+                BottomLine.Height = 1;
             }
+            if (WindowEdge.HasGlass) WindowChrome.GetWindowChrome(this).GlassFrameThickness = WindowChrome.GlassFrameCompleteThickness;
 
             _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _tick.Tick += (s, e) => OnTick();

@@ -120,11 +120,11 @@ namespace Shutdown.Tests
             w.ShowActivated = false;
             int moves = 0;
             var heights = new List<double>();
-            w.ModeArea.Moving += (previous, drawn, height) => moves++;
+            w.ModeArea.Moving += () => moves++;
             // Only frames after the window is set up count: the layout passes before that never reach the screen.
             bool initialized = false;
             w.SourceInitialized += (s, e) => initialized = true;
-            EventHandler frame = (s, e) => { if (initialized) heights.Add(w.ActualHeight); };
+            EventHandler frame = (s, e) => { if (initialized) heights.Add(EffectsTests.ShownHeight(w)); };
             CompositionTarget.Rendering += frame;
             try
             {
@@ -471,7 +471,6 @@ namespace Shutdown.Tests
         public void A_growing_mode_switch_slides_the_card_edge_and_the_rows_below_without_resizing_each_frame() => Sta.Run(() =>
         {
             var w = Shown(true);
-            double before = w.ActualHeight;
             w.ModeAt.IsChecked = true;
             w.UpdateLayout();
             Assert.True(w.ModeArea.IsMoving);
@@ -479,10 +478,7 @@ namespace Shutdown.Tests
             Assert.NotEqual(0, offset);
             Assert.Equal(offset, w.MainCard.Extend);
             Assert.Equal(offset, ((TranslateTransform)w.BelowCard.RenderTransform).Y);
-            // The window holds one height for the whole slide.
-            Assert.Equal(SizeToContent.Manual, w.SizeToContent);
-            double held = w.Height;
-            Assert.True(held >= before || offset < 0);
+            Assert.True(w.IsFollowingSlide);
 
             var heights = new HashSet<double>();
             int frames = 0, layouts = 0;
@@ -503,13 +499,15 @@ namespace Shutdown.Tests
                 CompositionTarget.Rendering -= onFrame;
                 w.LayoutUpdated -= onLayout;
             }
+            // WPF hears nothing of the edge that moves: a new height would cost a new drawing surface.
             Assert.Single(heights);
             // The slide moves transforms, a clip and a drawn shape: frames pass without a layout pass each.
             Assert.True(frames >= 8, $"only {frames} frames");
             Assert.True(layouts <= 3, $"{layouts} layout passes in {frames} frames");
             Assert.Equal(0, w.MainCard.Extend);
             Assert.Equal(0, ((TranslateTransform)w.BelowCard.RenderTransform).Y);
-            Assert.Equal(SizeToContent.Height, w.SizeToContent);
+            Assert.True(PumpUntil(() => !w.IsFollowingSlide, TimeSpan.FromSeconds(5)), "still runs on every frame");
+            Assert.Equal(w.RestHeight, EffectsTests.ShownHeight(w), 0);
         });
 
         [Fact]
@@ -519,14 +517,14 @@ namespace Shutdown.Tests
             w.ModeAt.IsChecked = true;
             w.UpdateLayout();
             Assert.True(w.ModeArea.IsMoving);
-            Assert.Equal(SizeToContent.Manual, w.SizeToContent);
+            Assert.True(w.IsFollowingSlide);
             // Motion stops (reduced motion switched on) while the slide runs, then the content changes height again.
             Motion.SystemAllows = () => false;
             w.ModeCountdown.IsChecked = true;
             w.UpdateLayout();
             Assert.False(w.ModeArea.IsMoving);
-            Assert.True(PumpUntil(() => w.SizeToContent == SizeToContent.Height, TimeSpan.FromSeconds(5)),
-                "the window kept its held height");
+            Assert.True(PumpUntil(() => !w.IsFollowingSlide, TimeSpan.FromSeconds(5)), "still runs on every frame");
+            Assert.Equal(w.RestHeight, EffectsTests.ShownHeight(w), 0);
             Assert.Equal(0, w.MainCard.Extend);
         });
 

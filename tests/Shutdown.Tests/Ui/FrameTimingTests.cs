@@ -498,7 +498,7 @@ namespace Shutdown.Tests
             var slider = Ancestor<SelectionSlider>(w.ModeAt);
             var rec = Record(name, start,
                 () => !w.ModeArea.IsMoving && w.ModeArea.Offset == 0 && TranslateY(w.ModeArea.Child) == 0 &&
-                      slider.IndicatorRect == slider.IndicatorTarget && w.SizeToContent == SizeToContent.Height,
+                      slider.IndicatorRect == slider.IndicatorTarget && !w.IsFollowingSlide,
                 ModeProbes(w), minMs: 150);
             SkipUntilLaidOut(rec);
             var offset = rec.Series("offset");
@@ -530,14 +530,9 @@ namespace Shutdown.Tests
                 Assert.Equal(offset[k], belowY[k], 9);
             }
             Assert.True(st.LayoutFrames <= 5, $"{st.LayoutFrames} frames ran a layout pass");
-            if (shrinks)
-            {
-                Assert.True(changes.Count >= 5, "the window did not follow: " + string.Join("; ", changes));
-                for (int k = 1; k < win.Length; k++) Assert.True(win[k] <= win[k - 1] + 0.01, string.Join("; ", changes));
-                return;
-            }
-            // A growing window changes height at the start and at the end of the slide, never in between.
-            Assert.True(changes.Count <= 2, "window height changes: " + string.Join("; ", changes));
+            Assert.True(changes.Count >= 5, "the window did not follow: " + string.Join("; ", changes));
+            for (int k = 1; k < win.Length; k++)
+                Assert.True((win[k] - win[k - 1]) * (shrinks ? -1 : 1) >= -0.01, string.Join("; ", changes));
         }
 
         [Fact]
@@ -969,7 +964,7 @@ namespace Shutdown.Tests
             var w = Shown();
             var slider = Ancestor<SelectionSlider>(w.ModeAt);
             var rec = Record("mode segment only", () => w.ModeAt.IsChecked = true,
-                () => slider.IndicatorRect == slider.IndicatorTarget && !w.ModeArea.IsMoving && w.SizeToContent == SizeToContent.Height,
+                () => slider.IndicatorRect == slider.IndicatorTarget && !w.ModeArea.IsMoving && !w.IsFollowingSlide,
                 new[] { P("x", () => slider.IndicatorRect.X, 1), P("to", () => slider.IndicatorTarget.X) }, 4000, 150);
             double from = rec.Series("x").First(), to = rec.Series("to").Last();
             Tune(rec, "x", PillSlope * Math.Abs(to - from) / Ms(SelectionSlider.SlideTime), Sign(to - from));
