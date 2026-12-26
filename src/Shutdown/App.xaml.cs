@@ -83,6 +83,7 @@ namespace Shutdown
             trace.Mark("window");
             MainWindow = w;
             w.Closed += (s, a) => ReleaseInstance();
+            if (!SessionEnd.Watch(w.EndSession)) Log.Write("session end not watched, a stopped sign-out closes the window");
             w.Loaded += OnLoaded;
             w.ContentRendered += (s, a) => trace.Done("first frame");
             w.Show();

@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [1.5.1] - unreleased
+
+### Fixed
+- When a sign-out or shutdown of Windows is stopped, for example by an app with unsaved work, the window stays open; before, it was gone while the timer went on.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added

@@ -217,7 +217,14 @@ namespace Shutdown
 
         void OnCloseBack(object sender, RoutedEventArgs e) => HideCloseConfirm();
 
-        // Windows logging off or shutting down must never wait for the question.
+        /// <summary>The session ends for good: closes at once, the schedule stays as it is.</summary>
+        internal void EndSession()
+        {
+            if (!_isClosed) CloseWithoutAsking();
+        }
+
+        // Only reached when SessionEnd could not take over: WPF closes the window right after this, and Windows
+        // signing out or shutting down must never wait for the question.
         void OnSessionEnding(object sender, SessionEndingCancelEventArgs e) => _closeAnswered = true;
     }
 }

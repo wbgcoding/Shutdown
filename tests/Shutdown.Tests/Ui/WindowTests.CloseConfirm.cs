@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -488,6 +489,41 @@ namespace Shutdown.Tests
             Assert.True(closed[0]);
             Assert.False(w.IsCloseConfirmOpen);
             Assert.Equal("Shutdown", _store.Load().PendingAction);
+        });
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+        [Fact]
+        public void A_stopped_sign_out_keeps_the_window_and_its_question() => Sta.Run(() =>
+        {
+            const uint query = 0x0011, end = 0x0016;
+            var w = ScheduledAndShown(out var closed);
+            int reachedWpf = 0;
+            using (var source = new System.Windows.Interop.HwndSource(0, 0, 0, 0, 0, "", IntPtr.Zero))
+            {
+                source.AddHook((IntPtr h, int msg, IntPtr a, IntPtr b, ref bool handled) =>
+                {
+                    if (msg == query) reachedWpf++;
+                    return IntPtr.Zero;
+                });
+                Assert.True(Shutdown.Ui.SessionEnd.Watch(source.Handle, w.EndSession));
+
+                Assert.Equal(new IntPtr(1), SendMessage(source.Handle, query, IntPtr.Zero, IntPtr.Zero));
+                SendMessage(source.Handle, end, IntPtr.Zero, IntPtr.Zero);
+                Assert.Equal(0, reachedWpf);
+                Assert.False(closed[0]);
+                w.Close();
+                Assert.False(closed[0]);
+                Assert.True(w.IsCloseConfirmOpen);
+
+                // Now the session really ends, with the question still open; a repeated message does no harm.
+                SendMessage(source.Handle, query, IntPtr.Zero, IntPtr.Zero);
+                SendMessage(source.Handle, end, new IntPtr(1), IntPtr.Zero);
+                Assert.True(closed[0]);
+                SendMessage(source.Handle, end, new IntPtr(1), IntPtr.Zero);
+                Assert.Equal("Shutdown", _store.Load().PendingAction);
+            }
         });
 
         [Fact]
