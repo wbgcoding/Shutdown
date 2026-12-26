@@ -79,7 +79,7 @@ namespace Shutdown.Core
 
         public SettingsStore(string filePath) { FilePath = filePath; }
 
-        /// <summary>The pause before Load looks for a missing file again.</summary>
+        /// <summary>The pause before Load looks for a missing file again, or Save tries a file in use again.</summary>
         internal Action LookAgain = () => System.Threading.Thread.Sleep(20);
 
         /// <summary>Always %APPDATA%\Shutdown, never beside the exe.</summary>
@@ -108,7 +108,8 @@ namespace Shutdown.Core
             try
             {
                 if (!Exists()) return new Settings();
-                using (var fs = File.OpenRead(FilePath))
+                // Delete sharing: another process can replace the file with its save while this one reads it.
+                using (var fs = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
                 {
                     // Some editors put a byte order mark in front, which the JSON reader takes for damage.
                     if (fs.ReadByte() != 0xEF || fs.ReadByte() != 0xBB || fs.ReadByte() != 0xBF) fs.Position = 0;
@@ -183,15 +184,20 @@ namespace Shutdown.Core
             {
                 s.Version = Settings.CurrentVersion;
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                string tmp = FilePath + ".new";
+                byte[] json;
                 using (var ms = new MemoryStream())
                 {
                     using (var w = JsonReaderWriterFactory.CreateJsonWriter(ms, Encoding.UTF8, false, true, "  "))
                         new DataContractJsonSerializer(typeof(Settings)).WriteObject(w, s);
-                    File.WriteAllBytes(tmp, ms.ToArray());
+                    json = ms.ToArray();
                 }
-                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
-                else File.Move(tmp, FilePath);
+                for (int attempt = 1; ; attempt++)
+                {
+                    try { Write(json); break; }
+                    // Another process holds the file for a moment (the runner's own save, a virus scanner, a backup).
+                    // Saves that keep failing get one try each, so the input behind them does not stall.
+                    catch (IOException) when (attempt < 3 && !_saveFailing) { LookAgain(); }
+                }
                 _saveFailing = false;
                 return true;
             }
@@ -202,6 +208,14 @@ namespace Shutdown.Core
                 _saveFailing = true;
                 return false;
             }
+        }
+
+        void Write(byte[] json)
+        {
+            string tmp = FilePath + ".new";
+            File.WriteAllBytes(tmp, json);
+            if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
+            else File.Move(tmp, FilePath);
         }
 
         bool _saveFailing;

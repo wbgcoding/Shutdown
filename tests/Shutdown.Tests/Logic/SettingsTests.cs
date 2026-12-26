@@ -392,6 +392,36 @@ namespace Shutdown.Tests
         }
 
         [Fact]
+        public void A_save_waits_for_a_file_held_for_a_moment()
+        {
+            var store = Store();
+            Assert.True(store.Save(new Settings { Hours = 5 }));
+            var held = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            store.LookAgain = () => held.Dispose();
+            Assert.True(store.Save(new Settings { Hours = 7 }));
+            Assert.Equal(7, Store().Load().Hours);
+            Assert.Equal(new[] { FilePath }, Directory.GetFiles(_dir));
+        }
+
+        [Fact]
+        public void A_save_gives_up_on_a_file_that_stays_held_and_then_tries_only_once_each_time()
+        {
+            var store = Store();
+            Assert.True(store.Save(new Settings { Hours = 5 }));
+            int pauses = 0;
+            store.LookAgain = () => pauses++;
+            using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Assert.False(store.Save(new Settings { Hours = 7 }));
+                Assert.Equal(2, pauses);
+                Assert.False(store.Save(new Settings { Hours = 8 }));
+                Assert.Equal(2, pauses);
+            }
+            Assert.True(store.Save(new Settings { Hours = 9 }));
+            Assert.Equal(9, Store().Load().Hours);
+        }
+
+        [Fact]
         public void Save_below_a_file_returns_false_without_throwing()
         {
             string blocker = Path.Combine(_dir, "blocker");
