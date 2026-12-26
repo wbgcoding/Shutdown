@@ -27,6 +27,18 @@ All notable changes to this project are documented here. The format follows Keep
 - A command with only a time no longer schedules hibernation or sleep on a PC where it has since been turned off, and an action that has become available is shown at once.
 - The close X stays white on its red background while the window is in the background, and the switch in the close question stays visible under the pointer in high contrast.
 - The window opens without waiting for the taskbar, which could delay the start by many seconds when it was busy.
+- When a later time for hibernation or sleep cannot be saved, the window says that the timer keeps its old time; before, it said that nothing was scheduled, although the timer went on.
+- Cancelling from the notification shows it again when the timer could not be cancelled; before, it disappeared and the timer went on unnoticed.
+- Cancelling right after changing the time always cancels, also while the background process is being restarted.
+- The timer card shows the right end time when the clock is set while a changed time could not be applied.
+- A number pasted behind digits that are already there keeps its zeros, and one that does not fit is refused instead of being cut off.
+- A settings file that a virus scanner or a backup holds for a moment no longer makes a save fail.
+- The notification about a running timer no longer stays behind when the timer ends while it is being shown.
+- Starting the app several times while its window is busy no longer closes the open window without a new one.
+- A schedule that could not be removed from the settings file is reported until a retry removes it; before, it could come back with the next start.
+- A newer version is no longer refused because a changed time could not be saved while the timer itself was saved.
+- A hibernate or sleep timer set right after another one gets its background process restarted when that ends unexpectedly.
+- Screen readers no longer hear an error when a time that has passed moves on by itself.
 - Holding a time arrow keeps its pace when the pointer leaves the arrow and comes back.
 - Setup: a hibernate or sleep timer runs on as soon as an update is in place, not only once the last page is closed. Answering No when uninstalling leaves the app and its timer running, and a desktop shortcut of the same name that starts something else is left alone.
 - Updating into another folder removes the copy in the old one; before, its uninstaller could later take the new version's entries with it.
