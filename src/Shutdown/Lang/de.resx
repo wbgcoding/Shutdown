@@ -83,8 +83,8 @@
   <data name="ErrStart" xml:space="preserve"><value>shutdown.exe konnte nicht gestartet werden.</value></data>
   <data name="ErrRunnerStart" xml:space="preserve"><value>Der Hintergrundprozess konnte nicht gestartet werden, es ist nichts geplant.</value></data>
   <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Die neue Zeit konnte nicht gespeichert werden. Der Timer behält seine alte Zeit.</value></data>
-  <data name="ErrRunnerStop" xml:space="preserve"><value>Der Hintergrundprozess konnte nicht beendet werden. Er läuft eventuell zur geplanten Zeit noch.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Der Timer konnte nicht sicher abgebrochen werden. Er läuft eventuell zur geplanten Zeit noch.</value></data>
+  <data name="ErrRunnerStop" xml:space="preserve"><value>Der Hintergrundprozess konnte nicht beendet werden. Die geplante Aktion wird möglicherweise trotzdem ausgeführt.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Es ist nicht sicher, ob der Timer abgebrochen wurde. Die geplante Aktion wird möglicherweise trotzdem ausgeführt.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Der Hintergrundprozess wurde unerwartet beendet. Es ist nichts mehr geplant.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Die Befehlszeile enthält ungültige Angaben.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Etwas ist schiefgelaufen. Details stehen im Protokoll.</value></data>

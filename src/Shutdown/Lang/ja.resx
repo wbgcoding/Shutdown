@@ -104,7 +104,7 @@
   <data name="MenuSelectAll" xml:space="preserve"><value>すべて選択</value></data>
   <data name="ElevatedRunning" xml:space="preserve"><value>Shutdownはすでに管理者として実行されています。そのウィンドウに切り替えるか、閉じてからShutdownを起動し直してください。</value></data>
   <data name="InstallerWelcome" xml:space="preserve"><value>Shutdownへようこそ</value></data>
-  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdownを使うと、PCをシャットダウン、再起動、休止状態、スリープにする時刻を選べます。%n%nこのウィザードは、数ステップでバージョン%1をインストールします。%n[次へ]をクリックして開始してください。</value></data>
+  <data name="InstallerWelcomeDescription" xml:space="preserve"><value>Shutdownを使うと、PCをシャットダウンまたは再起動する時刻や、休止状態またはスリープにする時刻を選べます。%n%nこのウィザードは、数ステップでバージョン%1をインストールします。%n[次へ]をクリックして開始してください。</value></data>
   <data name="InstallerDowngrade" xml:space="preserve"><value>Shutdown %1はすでにインストールされています。セットアップでバージョン%2に置き換えることはできません。</value></data>
   <data name="InstallerPreviousUninstallFailed" xml:space="preserve"><value>既存のインストールを削除できませんでした。Shutdownを閉じ、Windowsの設定からアンインストールしてから続行してください。</value></data>
   <data name="InstallerPerUserFirst" xml:space="preserve"><value>Shutdownはすでにお使いのアカウント専用としてインストールされています。先にWindowsの設定からそのコピーをアンインストールし、セットアップをもう一度実行してください。</value></data>

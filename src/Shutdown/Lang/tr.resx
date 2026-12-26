@@ -95,7 +95,7 @@
   <data name="Retry" xml:space="preserve"><value>Yeniden dene</value></data>
   <data name="NewerBuildWaitsUnsaved" xml:space="preserve"><value>Shutdown'ın daha yeni bir sürümü başlatıldı. Bu penceredeki zamanlayıcı kaydedilemedi, bu yüzden yeni sürüm onu göstermez. Bu zamanlayıcı iptal edildikten sonra yeni sürümü yeniden başlat.</value></data>
   <data name="MsgOldCancelled" xml:space="preserve"><value>Önceki zamanlayıcı iptal edildi ve yenisi ayarlanmadı.</value></data>
-  <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için bu saat o günde yok.</value></data>
+  <data name="ErrInvalidTime" xml:space="preserve"><value>Saatler ileri alındığı için o gün böyle bir saat yok.</value></data>
   <data name="ExitCodeFmt" xml:space="preserve"><value>çıkış kodu {0}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>kaydedilemedi</value></data>
   <data name="MsgNotSaved" xml:space="preserve"><value>Zamanlayıcı ayarlandı ama kaydedilemedi, bu yüzden Shutdown'dan çıktıktan sonra gösterilmez.</value></data>

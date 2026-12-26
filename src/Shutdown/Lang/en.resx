@@ -84,7 +84,7 @@
   <data name="ErrRunnerStart" xml:space="preserve"><value>The background process could not be started, so nothing is scheduled.</value></data>
   <data name="ErrPostponeNotSaved" xml:space="preserve"><value>The new time could not be saved. The timer keeps its old time.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>The background process could not be stopped. It may still run at the scheduled time.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>The timer could not be cancelled for sure. It may still run at the scheduled time.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>It is not certain that the timer was cancelled. It may still run at the scheduled time.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>The background process stopped unexpectedly. Nothing is scheduled any more.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>The command line contains invalid arguments.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Something went wrong. Details are in the log.</value></data>

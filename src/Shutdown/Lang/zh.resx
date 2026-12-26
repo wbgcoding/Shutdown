@@ -9,9 +9,9 @@
   <data name="ActHibernate" xml:space="preserve"><value>休眠</value></data>
   <data name="ActSleep" xml:space="preserve"><value>睡眠</value></data>
   <data name="HibernateUnavailable" xml:space="preserve"><value>此电脑已关闭休眠功能。</value></data>
-  <data name="SleepUnavailable" xml:space="preserve"><value>此电脑不支持睡眠。</value></data>
+  <data name="SleepUnavailable" xml:space="preserve"><value>此电脑无法使用睡眠功能。</value></data>
   <data name="ModeCountdown" xml:space="preserve"><value>倒计时</value></data>
-  <data name="ModeAt" xml:space="preserve"><value>指定时间</value></data>
+  <data name="ModeAt" xml:space="preserve"><value>日期和时间</value></data>
   <data name="TipShutdown" xml:space="preserve"><value>关闭电脑。已打开的程序会直接关闭，不会询问。</value></data>
   <data name="TipRestart" xml:space="preserve"><value>重新启动电脑。已打开的程序会直接关闭，不会询问。</value></data>
   <data name="TipHibernate" xml:space="preserve"><value>将会话保存到磁盘并关闭电脑。下次开机时，一切都和你离开时一样。</value></data>

@@ -17,7 +17,7 @@
   <data name="TipHibernate" xml:space="preserve"><value>Zapisuje sesję na dysku i wyłącza komputer. Przy następnym uruchomieniu wszystko będzie tak, jak zostawiłeś.</value></data>
   <data name="TipSleep" xml:space="preserve"><value>Przełącza komputer w stan niskiego poboru energii. Wybudza się w kilka sekund, a wszystko pozostaje otwarte.</value></data>
   <data name="TipCountdown" xml:space="preserve"><value>Wykonuje się, gdy odliczanie dobiegnie końca.</value></data>
-  <data name="TipAt" xml:space="preserve"><value>Wykonuje się o wybranej dacie i godzinie.</value></data>
+  <data name="TipAt" xml:space="preserve"><value>Wykonuje się w wybranym dniu o wybranej godzinie.</value></data>
   <data name="Hours" xml:space="preserve"><value>Godziny</value></data>
   <data name="Minutes" xml:space="preserve"><value>Minuty</value></data>
   <data name="Hour" xml:space="preserve"><value>Godzina</value></data>
@@ -84,7 +84,7 @@
   <data name="ErrRunnerStart" xml:space="preserve"><value>Nie udało się uruchomić procesu w tle, więc nic nie jest zaplanowane.</value></data>
   <data name="ErrPostponeNotSaved" xml:space="preserve"><value>Nie udało się zapisać nowej godziny. Timer zachowuje poprzednią godzinę.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Nie udało się zatrzymać procesu w tle. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się na pewno anulować timera. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Nie udało się potwierdzić anulowania timera. Może jeszcze zadziałać o zaplanowanej godzinie.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Proces w tle nieoczekiwanie się zatrzymał. Nic już nie jest zaplanowane.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>Wiersz polecenia zawiera nieprawidłowe argumenty.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Coś poszło nie tak. Szczegóły są w dzienniku.</value></data>

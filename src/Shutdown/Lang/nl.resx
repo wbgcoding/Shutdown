@@ -84,7 +84,7 @@
   <data name="ErrRunnerStart" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestart, dus er is niets gepland.</value></data>
   <data name="ErrPostponeNotSaved" xml:space="preserve"><value>De nieuwe tijd kon niet worden opgeslagen. De timer behoudt de oude tijd.</value></data>
   <data name="ErrRunnerStop" xml:space="preserve"><value>Het achtergrondproces kon niet worden gestopt. Het kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
-  <data name="ErrAbortFailed" xml:space="preserve"><value>De timer kon niet zeker worden geannuleerd. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
+  <data name="ErrAbortFailed" xml:space="preserve"><value>Het is niet zeker of de timer is geannuleerd. Hij kan nog op het geplande tijdstip worden uitgevoerd.</value></data>
   <data name="MsgRunnerGone" xml:space="preserve"><value>Het achtergrondproces is onverwacht gestopt. Er is niets meer gepland.</value></data>
   <data name="ErrCommandLine" xml:space="preserve"><value>De opdrachtregel bevat ongeldige argumenten.</value></data>
   <data name="ErrUnexpected" xml:space="preserve"><value>Er is iets misgegaan. Details staan in het logbestand.</value></data>
