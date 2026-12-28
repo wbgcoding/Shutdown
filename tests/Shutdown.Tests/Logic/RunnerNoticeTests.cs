@@ -345,8 +345,12 @@ namespace Shutdown.Tests
             StoredSchedule.Store(saved, PowerAction.Sleep, TimeSpan.FromHours(11), "boot:1");
             Assert.True(Store().Save(saved));
             // A settings file of a newer version is kept as it is: nothing is written, so nothing is cancelled.
-            File.WriteAllText(Path.Combine(_dir, SettingsStore.FileName), "{\"Version\": 99}");
-            Assert.False(RunnerEntry.ClearStored(Store, () => "boot:1", Schedule(PowerAction.Sleep, TimeSpan.FromHours(11))));
+            string path = Path.Combine(_dir, SettingsStore.FileName);
+            string newer = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), "\"Version\"\\s*:\\s*\\d+", "\"Version\": 99");
+            Assert.Contains("\"Version\": 99", newer);
+            File.WriteAllText(path, newer);
+            Assert.False(RunnerEntry.ClearStored(Store, () => "boot:1", StoredSchedule.Read(saved, () => "boot:1")));
+            Assert.Equal(newer, File.ReadAllText(path));
         }
     }
 }
