@@ -945,7 +945,10 @@ namespace Shutdown.Tests
             Assert.True(PumpUntil(() => !w.NoticeArea.IsMoving && !w.IsFollowingSlide), "the card never came to rest");
 
             // A busy PC, where something always goes before input: whatever waits for its turn there never runs.
-            void Busy() => w.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { if (w.NoticeArea.IsMoving) Busy(); }));
+            // Gives up after a while, so a slide that never ends fails the test instead of hanging it.
+            var busy = System.Diagnostics.Stopwatch.StartNew();
+            void Busy() => w.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
+                new Action(() => { if (w.NoticeArea.IsMoving && busy.Elapsed < TimeSpan.FromSeconds(5)) Busy(); }));
             int frames = 0;
             var heights = new List<double>();
             EventHandler look = (s, e) =>
