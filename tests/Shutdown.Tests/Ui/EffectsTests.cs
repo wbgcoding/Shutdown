@@ -791,6 +791,7 @@ namespace Shutdown.Tests
         {
             var w = Shown(true);
             double height = w.StartButton.ActualHeight;
+            Assert.True(w.StartFace.ClipToBounds, "nothing cuts the rolling words off");
             for (DependencyObject at = w.StartLabel; at != w.StartButton; at = VisualTreeHelper.GetParent(at))
             {
                 if (!(at is FrameworkElement part) || !part.ClipToBounds) continue;
