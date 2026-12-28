@@ -57,7 +57,7 @@ namespace Shutdown.Tests
         [Fact]
         public void Register_writes_name_and_icon_once_into_the_given_key()
         {
-            string key = @"Software\BGCoding.Shutdown.Tests\" + Guid.NewGuid().ToString("N");
+            string key = @"Software\BGCoding.Shutdown.Tests." + Guid.NewGuid().ToString("N");
             try
             {
                 Toast.Register(key, @"C:\x\notify.png");
@@ -70,7 +70,7 @@ namespace Shutdown.Tests
                 Toast.Register(key, @"C:\y\notify.png");
                 using (var k = Registry.CurrentUser.OpenSubKey(key)) Assert.Equal(@"C:\y\notify.png", k.GetValue("IconUri"));
             }
-            finally { Registry.CurrentUser.DeleteSubKeyTree(@"Software\BGCoding.Shutdown.Tests", false); }
+            finally { Registry.CurrentUser.DeleteSubKeyTree(key, false); }
         }
 
         [Fact]
