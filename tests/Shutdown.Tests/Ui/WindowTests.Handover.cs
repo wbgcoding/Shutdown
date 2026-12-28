@@ -164,6 +164,7 @@ namespace Shutdown.Tests
             bool closed = false;
             w.Closed += (s, e) => closed = true;
             Click(w.StartButton);
+            w.CreateTrayIcon = new FakeTray().Create;
             w.WindowState = WindowState.Minimized;
             PumpUntil(() => w.IsInTray);
             var opener = new Timer(_ => gate.Set(), null, 100, Timeout.Infinite);

@@ -54,6 +54,8 @@ namespace Shutdown.Tests
             var store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
             var w = new MainWindow(store, new Settings(), new FakeRunner(), new FakeRunnerControl(), () => _now + _later);
             _windows.Add(w);
+            // A minimized window must not put a real icon into the notification area.
+            w.CreateTrayIcon = new WindowTests.FakeTray().Create;
             w.ShowActivated = false;
             Motion.Animations = false;
             bool rendered = false;

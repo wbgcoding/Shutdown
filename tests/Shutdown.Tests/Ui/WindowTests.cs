@@ -82,7 +82,7 @@ namespace Shutdown.Tests
             return () => changes.Count == 0 || changes[changes.Count - 1];
         }
 
-        sealed class FakeTray : ITrayIcon
+        internal sealed class FakeTray : ITrayIcon
         {
             public Action Restore { get; private set; }
             public Func<ContextMenu> CreateMenu { get; private set; }
