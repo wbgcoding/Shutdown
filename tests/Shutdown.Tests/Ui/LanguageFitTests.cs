@@ -23,7 +23,7 @@ namespace Shutdown.Tests
         readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownFitTests-" + Guid.NewGuid().ToString("N"));
         DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
         readonly FakeRunner _runner = new FakeRunner();
-        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 7, 0, 0, DateTimeKind.Local).ToUniversalTime();
         readonly List<MainWindow> _windows = new List<MainWindow>();
 
         public static IEnumerable<object[]> AllLanguages => Loc.Languages.Select(l => new object[] { l });

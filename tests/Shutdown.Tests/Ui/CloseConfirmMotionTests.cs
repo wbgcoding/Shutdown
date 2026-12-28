@@ -19,7 +19,7 @@ namespace Shutdown.Tests
     {
         readonly string _dir = Path.Combine(Path.GetTempPath(), "ShutdownCloseFadeTests-" + Guid.NewGuid().ToString("N"));
         readonly DateTime _now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
-        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 7, 0, 0, DateTimeKind.Local).ToUniversalTime();
         readonly List<MainWindow> _windows = new List<MainWindow>();
         readonly bool _animations = Motion.Animations;
         readonly Func<bool> _systemAllows = Motion.SystemAllows;

@@ -27,7 +27,7 @@ namespace Shutdown.Tests
         readonly FakeRunner _runner = new FakeRunner();
         readonly FakeRunnerControl _control = new FakeRunnerControl();
         SettingsStore _store;
-        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 7, 0, 0, DateTimeKind.Local).ToUniversalTime();
         const string Marker = "boot:42";
         string _marker = Marker;
         // How far the wall clock was set forward after boot; uptime does not follow it.

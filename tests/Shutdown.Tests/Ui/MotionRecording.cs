@@ -24,7 +24,7 @@ namespace Shutdown.Tests
     public class MotionRecording
     {
         static readonly DateTime Now = new DateTime(2026, 10, 16, 12, 0, 0, DateTimeKind.Local);
-        static readonly DateTime Boot = new DateTime(2026, 10, 16, 5, 0, 0, DateTimeKind.Utc);
+        static readonly DateTime Boot = new DateTime(2026, 10, 16, 7, 0, 0, DateTimeKind.Local).ToUniversalTime();
 
         static void Click(ButtonBase b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
 
