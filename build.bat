@@ -28,6 +28,10 @@ if defined BSFRESH goto :bs_uptodate
 
 powershell -NoProfile -Command "Get-Process testhost -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('%~dp0', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force" >nul 2>&1
 
+rem === build freshness: sources as this build sees them; changed meanwhile = no stamp ===
+set "BSFP="
+if exist "%BS%" for /f "usebackq delims=" %%A in (`powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Fingerprint -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%"`) do set "BSFP=%%A"
+
 dotnet build src\Shutdown\Shutdown.csproj -c Release -nologo -v q
 if errorlevel 1 goto :fail
 
@@ -43,7 +47,7 @@ copy /y src\Shutdown\bin\Release\net48\Shutdown.exe dist\Shutdown.exe >nul
 if errorlevel 1 goto :fail
 
 rem === build freshness: save ===
-if exist "%BS%" powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Save -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%" -Artifact "%BSART%" >nul 2>&1
+if defined BSFP powershell -NoProfile -ExecutionPolicy RemoteSigned -File "%BS%" -Save -Project "%~dp0." -Key "%BSKEY%" -Extra "%BSEXTRA%" -Artifact "%BSART%" -Expect "%BSFP%" >nul 2>&1
 echo Built dist\Shutdown.exe
 if defined DBL "%SystemRoot%\System32\timeout.exe" /t 10
 exit /b 0
