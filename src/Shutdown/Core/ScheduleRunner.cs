@@ -144,7 +144,7 @@ namespace Shutdown.Core
                     }
                     if (current == null) return RunnerOutcome.Cancelled;
                     left = schedule.Due - _uptime();
-                    if (current.Due > schedule.Due || current.Action != schedule.Action)
+                    if (current.Due != schedule.Due || current.Action != schedule.Action)
                     {
                         schedule = current;
                         _pending = schedule;

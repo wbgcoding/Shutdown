@@ -406,6 +406,18 @@ namespace Shutdown.Tests
             Assert.Equal(new[] { true, false }, rig.Awake);
         }
 
+        [Theory]
+        [InlineData(30, 0)]
+        [InlineData(1, 1)]
+        public void A_target_moved_earlier_without_a_signal_is_not_run_long_after_it(int minutesEarlier, int runs)
+        {
+            var rig = new Rig(PowerAction.Hibernate, TimeSpan.FromMinutes(60));
+            var saved = rig.Now;
+            rig.AfterWait = n => { if (n == 1) rig.Store(PowerAction.Hibernate, saved + TimeSpan.FromMinutes(60 - minutesEarlier) - rig.Now); };
+            Assert.Equal(runs == 1 ? RunnerOutcome.Fired : RunnerOutcome.Missed, rig.Run());
+            Assert.Equal(runs, rig.Shutdown.Calls.Count);
+        }
+
         [Fact]
         public void A_changed_action_at_the_target_runs_the_new_one_at_its_target()
         {
