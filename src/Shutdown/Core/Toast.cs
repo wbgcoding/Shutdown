@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Xml;
 using Microsoft.Win32;
@@ -156,9 +157,12 @@ namespace Shutdown.Core
             using (var source = Assembly.GetExecutingAssembly().GetManifestResourceStream(IconResource))
             {
                 if (source == null) throw new InvalidOperationException("The notification icon is not embedded.");
-                if (File.Exists(path) && new FileInfo(path).Length == source.Length) return path;
+                var icon = new MemoryStream();
+                source.CopyTo(icon);
+                byte[] bytes = icon.ToArray();
+                if (File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes)) return path;
                 Directory.CreateDirectory(dir);
-                using (var target = File.Create(path)) source.CopyTo(target);
+                File.WriteAllBytes(path, bytes);
             }
             return path;
         }

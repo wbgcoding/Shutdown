@@ -97,6 +97,12 @@ namespace Shutdown.Tests
                 File.WriteAllBytes(path, new byte[] { 1 });
                 Toast.EnsureIcon(dir);
                 Assert.Equal(bytes, File.ReadAllBytes(path));
+                // The icon of another version can have the same size.
+                var other = (byte[])bytes.Clone();
+                other[other.Length - 1] ^= 1;
+                File.WriteAllBytes(path, other);
+                Toast.EnsureIcon(dir);
+                Assert.Equal(bytes, File.ReadAllBytes(path));
             }
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
