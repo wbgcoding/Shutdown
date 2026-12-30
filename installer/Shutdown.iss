@@ -656,8 +656,6 @@ begin
   PutBackShortcut(StartSaved, StartShortcut, 'Start.lnk');
 end;
 
-// Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
-// side by side.
 // The uninstaller of the installed copy, '' without one. Its Windows entry holds the quoted path and a /LOG behind it.
 function ExistingUninstaller: String;
 var
@@ -676,6 +674,8 @@ begin
     Result := Command;
 end;
 
+// Removes the installed copy, one of the other scope (all users or only me) or in another folder, so two never sit
+// side by side.
 function RemoveExisting: Boolean;
 var
   Executable, Args: String;
