@@ -20,11 +20,12 @@ namespace Shutdown
                 return;
             }
 
-            // A command can arrive long after the last activation; check what the PC allows now.
-            ShowAvailableActions();
+            // A command can arrive long after the last activation; check what the PC allows now. The selection moves off
+            // an action that is gone, and a command that meant it is refused.
+            var wanted = command.Action ?? SelectedAction;
+            RefreshActionAvailability();
             bool timed = command.CountdownMinutes.HasValue || command.At.HasValue;
             if (command.Action == null && !timed) return;
-            var wanted = command.Action ?? SelectedAction;
             var action = ActionButton(wanted);
             if (!IsOffered(action))
             {

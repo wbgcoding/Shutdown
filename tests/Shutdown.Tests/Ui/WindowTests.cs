@@ -1565,6 +1565,7 @@ namespace Shutdown.Tests
                 w.ApplyCommand(CommandLine.Parse(new[] { "--in", "30" }));
 
                 Assert.Equal(Loc.I["HibernateUnavailable"], w.MessageText.Text);
+                Assert.True(w.ActShutdown.IsChecked);
                 Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
                 Assert.Empty(_runner.Calls);
             }
@@ -1951,6 +1952,7 @@ namespace Shutdown.Tests
             {
                 Assert.Equal(Loc.I["ErrRunnerStart"], w.MessageText.Text);
                 Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+                Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
                 Click(w.RetryButton);
                 Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             }
@@ -1983,6 +1985,48 @@ namespace Shutdown.Tests
             Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
             hold = false;
+            Click(w.RetryButton);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_replaced_schedule_that_stays_in_the_file_is_reported_when_the_new_one_fails() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            FileStream held = null;
+            _runner.Result = a =>
+            {
+                if (a == "/a") return 0;
+                held = HoldSettings();
+                return 87;
+            };
+            w.ActShutdown.IsChecked = true;
+            try { Click(w.StartButton); }
+            finally { held.Dispose(); }
+            Assert.Equal(Loc.I["ErrRunFailed"], w.MessageText.Text);
+            Assert.Contains("87", w.MessageDetail.Text);
+            Assert.Contains("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.Equal("Hibernate", _store.Load().PendingAction);
+            _runner.Result = a => ShutdownRunner.ErrorNoShutdownInProgress;
+            Click(w.RetryButton);
+            Assert.Equal(Loc.I["MsgOldCancelled"], w.MessageText.Text);
+            Assert.Equal(Visibility.Collapsed, w.RetryButton.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        });
+
+        [Fact]
+        public void A_schedule_dropped_at_the_start_that_stays_in_the_file_is_reported_by_a_cancel() => Sta.Run(() =>
+        {
+            _control.Alive = false;
+            _control.StartWorks = false;
+            var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
+            Assert.True(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)).Save(s));
+            var w = Make(s);
+            using (HoldSettings()) w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
+            Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             Click(w.RetryButton);
             Assert.Null(_store.Load().PendingAction);
         });

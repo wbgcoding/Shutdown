@@ -57,7 +57,7 @@ namespace Shutdown
 
         MessageKind _msgKind;
         string _msgKey, _msgDetail;
-        bool _msgShowLog;
+        bool _msgShowLog, _msgRetry;
 
         /// <summary>Time since Windows started; it keeps counting when the wall clock is set.</summary>
         internal static Func<TimeSpan> Uptime = SystemUptime.Now;
@@ -109,13 +109,12 @@ namespace Shutdown
             }
 
             _pending = RestorePending(settings);
-            if (_pending == null)
-            {
-                // Expired, unreadable or from before a restart (Windows dropped it): forget it so it never shows up again.
-                settings.ClearPending();
-            }
+            // Expired, unreadable or from before a restart (Windows dropped it): forget it so it never shows up again.
+            if (_pending == null && !_restoreFailed) settings.ClearPending();
             _fileAction = settings.PendingAction;
             _fileDue = settings.PendingDue;
+            // One whose runner did not start is forgotten too, but the next window could revive it from the file.
+            if (_restoreFailed) settings.ClearPending();
 
             if (settings.PixelLeft is int pixelLeft && settings.PixelTop is int pixelTop)
             {
@@ -555,13 +554,15 @@ namespace Shutdown
             ShowError(key, "shutdown " + args + (timeout ? "" : ": " + Loc.I.F("ExitCodeFmt", code)), false);
         }
 
-        public void ShowError(string key, string detail, bool showLog) => SetMessage(MessageKind.Error, key, detail, showLog);
+        /// <summary>retry: offers to cancel whatever is left, as a failed cancel always does.</summary>
+        public void ShowError(string key, string detail, bool showLog, bool retry = false) =>
+            SetMessage(MessageKind.Error, key, detail, showLog, retry || key == AbortFailedKey);
         void ShowInfo(string key) => SetMessage(MessageKind.Info, key, null, false);
         void HideMessage() => SetMessage(MessageKind.None, null, null, false);
 
-        void SetMessage(MessageKind kind, string key, string detail, bool showLog)
+        void SetMessage(MessageKind kind, string key, string detail, bool showLog, bool retry = false)
         {
-            _msgKind = kind; _msgKey = key; _msgDetail = detail; _msgShowLog = showLog;
+            _msgKind = kind; _msgKey = key; _msgDetail = detail; _msgShowLog = showLog; _msgRetry = retry;
             RenderMessage();
             if (IsInTray && !_inClosing && (kind == MessageKind.Error || (kind == MessageKind.Info && key == "MsgMissed")))
             {
@@ -584,7 +585,7 @@ namespace Shutdown
             MessageDetail.Visibility = string.IsNullOrEmpty(_msgDetail) ? Visibility.Collapsed : Visibility.Visible;
             CopyButton.Visibility = error ? Visibility.Visible : Visibility.Collapsed;
             OpenLogButton.Visibility = error && _msgShowLog ? Visibility.Visible : Visibility.Collapsed;
-            RetryButton.Visibility = _msgKey == AbortFailedKey ? Visibility.Visible : Visibility.Collapsed;
+            RetryButton.Visibility = _msgRetry ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void OnCopyMessage(object sender, RoutedEventArgs e)

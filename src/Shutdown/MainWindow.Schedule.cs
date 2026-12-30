@@ -109,12 +109,15 @@ namespace Shutdown
                 _pending = Planned(action, result, total);
                 StoredSchedule.Store(_settings, action, _pending.Due, await WorkLane.Slow(() => BootMarker()));
             }
-            bool saved = await PersistAway();
+            bool saved = await PersistAway(_pending == null ? 3 : 1);
             // The old runner goes only now: the settings no longer hold its schedule. One that stays would hold the
             // lock, so a new runner could not take over; its error stays on screen instead.
             bool oldGone = !stopRunner || await StopRunner(saved);
             if (_pending?.AppTimed == true && oldGone) await StartRunner(saved);
             else if (!saved && _pending != null && _msgKind == MessageKind.None) ShowInfo("MsgNotSaved");
+            // The new one failed and the old one is still in the file, so it would come back with the next window.
+            else if (!saved && _pending == null && _fileAction != null)
+                ShowError(_msgKey ?? AbortFailedKey, _msgDetail == null ? FileNotSaved : _msgDetail + Environment.NewLine + FileNotSaved, true, retry: true);
         }
 
         /// <summary>
@@ -168,7 +171,8 @@ namespace Shutdown
             _settings.ClearPending();
             bool cleared = await PersistAway(3);
             // Left in the file, the schedule would come back with the next window; Retry clears it.
-            ShowError("ErrRunnerStart", cleared || _fileAction == null ? null : FileNotSaved, true);
+            bool left = !cleared && _fileAction != null;
+            ShowError("ErrRunnerStart", left ? FileNotSaved : null, true, retry: left);
         }
 
         /// <summary>Set when a saved hibernate or sleep schedule had to be dropped at startup because no runner would start.</summary>

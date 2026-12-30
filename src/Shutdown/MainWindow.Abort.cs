@@ -26,7 +26,16 @@ namespace Shutdown
 
         void OnAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
 
-        void OnRetryAbort(object sender, RoutedEventArgs e) => Hand(null, AbortSchedule);
+        void OnRetryAbort(object sender, RoutedEventArgs e)
+        {
+            // After a start that failed, "Try again" must not look as if that start had now worked.
+            bool afterStart = _msgKey != AbortFailedKey;
+            Hand(null, async () =>
+            {
+                await AbortSchedule();
+                if (afterStart && _msgKind == MessageKind.None) ShowInfo("MsgOldCancelled");
+            });
+        }
 
         /// <summary>
         /// Cancel from the command line or the taskbar: runs even without a card, since a timer the window lost track

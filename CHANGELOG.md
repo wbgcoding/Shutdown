@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows Keep
 
 ### Fixed
 - When a sign-out or shutdown of Windows is stopped, for example by an app with unsaved work, the window stays open; before, it was gone while the timer went on.
+- When a new timer cannot be set and the old one cannot be removed from the settings file either, the window says so and offers Try again; before, the old one could come back with the next start without a word.
+- Try again is also offered when the background process of a hibernate or sleep timer does not start and the timer stays in the settings file.
+- A hibernate or sleep timer moved to an earlier time no longer runs at its old time when the background process missed the change.
+- A command that names an action turned off on this PC no longer leaves that hidden action selected.
 
 ## [1.5.0] - 2026-12-26
 
