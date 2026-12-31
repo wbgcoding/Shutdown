@@ -103,6 +103,9 @@ namespace Shutdown.Tests
                 File.WriteAllBytes(path, other);
                 Toast.EnsureIcon(dir);
                 Assert.Equal(bytes, File.ReadAllBytes(path));
+                // Held by another program, it must not cost the notification.
+                using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                    Assert.Equal(path, Toast.EnsureIcon(dir));
             }
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }

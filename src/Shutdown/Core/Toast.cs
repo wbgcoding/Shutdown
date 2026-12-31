@@ -160,9 +160,14 @@ namespace Shutdown.Core
                 var icon = new MemoryStream();
                 source.CopyTo(icon);
                 byte[] bytes = icon.ToArray();
-                if (File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes)) return path;
-                Directory.CreateDirectory(dir);
-                File.WriteAllBytes(path, bytes);
+                try
+                {
+                    if (File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes)) return path;
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(path, bytes);
+                }
+                // Held by another program for a moment: the icon that is there will do, the notification matters more.
+                catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && File.Exists(path)) { }
             }
             return path;
         }
