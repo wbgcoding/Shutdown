@@ -70,6 +70,35 @@ namespace Shutdown.Core
             return ScheduleResult.Valid(targetUtc, (int)Math.Ceiling(diff));
         }
 
+        /// <summary>
+        /// False while the date and time is fine to pick; otherwise the earliest minute that is, at least
+        /// <see cref="MinPickLeadSeconds"/> ahead.
+        /// </summary>
+        public static bool TryEarliestPick(DateTime date, int hour, int minute, DateTime now, out DateTime earliest) =>
+            TryEarliestPick(date, hour, minute, now, TimeZoneInfo.Local, out earliest);
+
+        public static bool TryEarliestPick(DateTime date, int hour, int minute, DateTime now, TimeZoneInfo zone, out DateTime earliest)
+        {
+            earliest = default;
+            var r = FromTarget(date, hour, minute, now, zone);
+            if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return false;
+            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
+            earliest = TimeZoneInfo.ConvertTimeFromUtc(now.ToUniversalTime().AddSeconds(MinPickLeadSeconds), zone);
+            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
+            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
+            for (int i = 0; i < 120 && !FarEnough(FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now, zone), now); i++)
+                earliest = earliest.AddMinutes(1);
+            return true;
+        }
+
+        static bool FarEnough(ScheduleResult r, DateTime now) =>
+            r.Ok && (r.TargetUtc - now.ToUniversalTime()).TotalSeconds >= MinPickLeadSeconds;
+
+        // A date and time is a whole minute on the clock while now is not: 30 s to 89 s left reads "in 1 min",
+        // and 2:59:30 left before a time three hours ahead reads "in 3 h".
+        public static TimeSpan NearestMinute(TimeSpan t) =>
+            TimeSpan.FromMinutes(Math.Max(1, Math.Round(t.TotalMinutes, MidpointRounding.AwayFromZero)));
+
         /// <summary>The app counts down for hibernate and sleep because Windows has no timer for them.</summary>
         public static bool IsAppTimed(PowerAction action) => action == PowerAction.Hibernate || action == PowerAction.Sleep;
 

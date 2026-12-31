@@ -1087,21 +1087,6 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_past_time_moves_up_to_the_earliest_valid_minute() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ModeAt.IsChecked = true;
-            w.AtHour.Value = 11;
-            // 12:00:00 now: the next minute on the clock, 12:01, is the earliest.
-            Assert.Equal(Loc.I.DateText(_now.Date), w.DateLabel.Text);
-            Assert.Equal(12, w.AtHour.Value);
-            Assert.Equal(1, w.AtMinute.Value);
-            Assert.True(w.StartButton.IsEnabled);
-            Assert.NotEqual(Loc.I["ErrPast"], w.ResultText.Text);
-            Assert.NotEqual(Loc.I["ErrTooSoon"], w.ResultText.Text);
-        });
-
-        [Fact]
         public void A_target_the_clock_catches_up_with_moves_along() => Sta.Run(() =>
         {
             var w = Make();

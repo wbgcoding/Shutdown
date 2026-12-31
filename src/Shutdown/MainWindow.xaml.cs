@@ -339,20 +339,12 @@ namespace Shutdown
             // Show what the inputs do not: the end time for a countdown, the time left for a date.
             ResultText.Text = !r.Ok ? L[r.ErrorKey] : SelectedMode == TimeMode.Countdown
                 ? L.F("SummaryAt", L.RelativeDateText(r.Target, now), L.TimeText(r.Target))
-                : L.F("SummaryIn", L.Span(NearestMinute(r.TargetUtc - now.ToUniversalTime())));
+                : L.F("SummaryIn", L.Span(Schedule.NearestMinute(r.TargetUtc - now.ToUniversalTime())));
             UpdatePending(now);
             if (IsInTray) _trayIcon.Show(TrayText);
         }
 
         bool _keepingAhead, _movingAhead;
-
-        // A date and time is a whole minute on the clock while now is not: 30 s to 89 s left reads "in 1 min",
-        // and 2:59:30 left before a time three hours ahead reads "in 3 h".
-        static TimeSpan NearestMinute(TimeSpan t) =>
-            TimeSpan.FromMinutes(Math.Max(1, Math.Round(t.TotalMinutes, MidpointRounding.AwayFromZero)));
-
-        static bool FarEnough(ScheduleResult r, DateTime now) =>
-            r.Ok && (r.TargetUtc - now.ToUniversalTime()).TotalSeconds >= Schedule.MinPickLeadSeconds;
 
         /// <summary>
         /// A date and time never lies in the past or closer than the pick lead: stepping back stops at the
@@ -383,19 +375,8 @@ namespace Shutdown
                 : Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
 
         /// <summary>False while the shown date and time is fine; otherwise the earliest minute that is.</summary>
-        bool TryEarliest(DateTime now, out DateTime earliest)
-        {
-            earliest = default;
-            var r = Schedule.FromTarget(_date, AtHour.Value, AtMinute.Value, now);
-            if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return false;
-            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
-            earliest = now.ToUniversalTime().AddSeconds(Schedule.MinPickLeadSeconds).ToLocalTime();
-            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
-            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
-            for (int i = 0; i < 120 && !FarEnough(Schedule.FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now), now); i++)
-                earliest = earliest.AddMinutes(1);
-            return true;
-        }
+        bool TryEarliest(DateTime now, out DateTime earliest) =>
+            Schedule.TryEarliestPick(_date, AtHour.Value, AtMinute.Value, now, out earliest);
 
         // Runs every second: a new resource reference only when the colour actually changes.
         static void SetBrush(TextBlock t, string key)

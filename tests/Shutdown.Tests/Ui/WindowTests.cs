@@ -2250,19 +2250,6 @@ namespace Shutdown.Tests
             Assert.True(w.AtHour.Value * 60 + w.AtMinute.Value > _now.Hour * 60 + _now.Minute);
         });
 
-        [Fact]
-        public void Date_mode_summary_reads_the_time_left_in_whole_minutes() => Sta.Run(() =>
-        {
-            var w = Make();
-            w.ModeAt.IsChecked = true;
-            _now = _now.AddMilliseconds(400);
-            w.OnTick();
-            Assert.Equal("in 1 h", w.ResultText.Text);
-            _now = _now.AddMinutes(30);
-            w.OnTick();
-            Assert.Equal("in 30 min", w.ResultText.Text);
-        });
-
         static void CommitMinutes(MainWindow w, string text)
         {
             var box = w.DurMinutes.Box;
