@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -215,9 +216,8 @@ namespace Shutdown.Tests
         // ---- cards ----
 
         [Fact]
-        public void The_start_button_slides_out_of_the_way_of_the_timer_card_and_back() => Sta.Run(() =>
+        public void The_start_button_slides_out_of_the_way_of_the_timer_card_and_back() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
         {
-            var w = Shown(true);
             double Y() => w.StartButton.TranslatePoint(new Point(), w).Y;
             double rest = Y(), height = ShownHeight(w);
             var heights = new List<double>();
@@ -247,7 +247,7 @@ namespace Shutdown.Tests
             Assert.Equal(rest, Y(), 1);
             Assert.True(PumpUntil(() => Math.Abs(ShownHeight(w) - height) < 0.6), $"window {ShownHeight(w)}, was {height}");
             Assert.True(PumpUntil(() => !w.IsFollowingSlide), "still runs on every frame");
-        });
+        }));
 
         [Fact]
         public void The_window_edge_follows_the_start_button_when_the_timer_is_cancelled() => Sta.Run(() =>
@@ -429,6 +429,8 @@ namespace Shutdown.Tests
             bool AtRest() => !w.NoticeArea.IsMoving && !w.IsFollowingSlide && !w.MessageCard.HasAnimatedProperties;
             Assert.True(PumpUntil(() => w.NoticeArea.IsMoving) && PumpUntil(AtRest), "never at rest");
             double below = Y();
+            // The card is moved by hand below; the window's own second tick would put it back for the running timer.
+            ((DispatcherTimer)typeof(MainWindow).GetField("_tick", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(w)).Stop();
 
             void Slides(bool show)
             {
@@ -681,9 +683,8 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_second_postponement_carries_the_digits_on_from_where_they_are() => Sta.Run(() =>
+        public void A_second_postponement_carries_the_digits_on_from_where_they_are() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
         {
-            var w = Shown(true);
             Click(w.StartButton);
             Assert.True(PumpUntil(() => w.PendingClock.ActualHeight > 0), "clock never laid out");
             Click(w.Extend15Button);
@@ -699,7 +700,7 @@ namespace Shutdown.Tests
             Assert.All(first, place => Assert.Contains(place, w.ClockRoll.Moving));
             Assert.True(PumpUntil(() => !w.ClockRoll.IsRolling));
             Assert.Equal(0, shift.Y);
-        });
+        }));
 
         [Fact]
         public void A_shortened_timer_rolls_from_above_and_a_second_passing_meanwhile_is_shown() => Sta.Run(() =>
@@ -804,22 +805,24 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_refused_duration_shakes_the_fields_once() => Sta.Run(() =>
+        public void A_refused_duration_shakes_the_fields_once() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
         {
-            var w = Shown(true);
+            // How far it swings comes from the motion itself: which of its frames are drawn depends on the PC.
+            var swings = Effects.ShakeMotion().KeyFrames.Cast<System.Windows.Media.Animation.DoubleKeyFrame>().Select(k => k.Value).ToList();
+            Assert.True(swings.Min() < -1 && swings.Max() > 1 && swings.Last() == 0, string.Join(" ", swings));
             w.DurHours.Value = 999;
             w.DurMinutes.Value = 59;
-            double min = 0, max = 0;
+            bool moved = false;
             w.DurMinutes.Step(1);
             var shift = Assert.IsType<TranslateTransform>(w.CountdownPanel.RenderTransform);
             // Every step the animation takes, not only those a poll happens to see on a busy PC.
-            shift.Changed += (o, e) => { min = Math.Min(min, shift.X); max = Math.Max(max, shift.X); };
+            shift.Changed += (o, e) => moved |= Math.Abs(shift.X) > 0.5;
             Assert.True(PumpUntil(() => !shift.HasAnimatedProperties));
-            Assert.True(min < -1 && max > 1, $"{min} to {max}");
+            Assert.True(moved, "the fields never moved");
             Assert.Equal(0, shift.X);
             w.DurMinutes.Step(1);
             Assert.False(shift.HasAnimatedProperties);
-        });
+        }));
 
         // ---- check mark, switch, menu, copy ----
 

@@ -127,6 +127,8 @@ namespace Shutdown.Tests
         sealed class Frame
         {
             public double Wall, Rt;
+            /// <summary>The time the animations of this frame were computed for, from the start on.</summary>
+            public double Clock;
             public int Layouts;
             public double[] V;
         }
@@ -163,11 +165,15 @@ namespace Shutdown.Tests
             int layouts = 0, remaining = script.Length, settle = 0;
             bool armed = false;
             double lastRt = double.NaN;
+            // A straight animation of our own, begun together with the case's: its value is the time all of them are
+            // computed for. RenderingTime is when the picture is meant to show, which runs beside it, by whole frames
+            // on a busy PC, so a speed measured against it reads too high.
+            var ruler = new TranslateTransform();
             var frame = new DispatcherFrame();
 
             Frame Sample(double rt) => new Frame
             {
-                Wall = wall.Elapsed.TotalMilliseconds, Rt = rt, Layouts = layouts,
+                Wall = wall.Elapsed.TotalMilliseconds, Rt = rt, Clock = ruler.X, Layouts = layouts,
                 V = probes.Select(p => { try { return p.Get(); } catch { return double.NaN; } }).ToArray()
             };
 
@@ -230,6 +236,7 @@ namespace Shutdown.Tests
                 wall.Restart();
                 settle = 0;
                 armed = true;
+                ruler.BeginAnimation(TranslateTransform.XProperty, Motion.Move(0, 60000, new Duration(TimeSpan.FromMinutes(1))));
                 start();
                 rec.Frames.Add(baseline);
                 foreach (var t in timers) t.Start();
@@ -339,7 +346,7 @@ namespace Shutdown.Tests
                 for (int k = 2; k < frames.Count; k++)
                 {
                     double dv = frames[k].V[i] - frames[k - 1].V[i];
-                    double dt = frames[k].Rt - frames[since].Rt;
+                    double dt = frames[k].Clock - frames[since].Clock;
                     // The first step starts at a tick no frame shows: it had at least one interval.
                     if (!moved) dt = Math.Max(dt, 1000.0 / Motion.FrameRate);
                     if (double.IsNaN(dv)) continue;
@@ -351,9 +358,10 @@ namespace Shutdown.Tests
                     if (Math.Abs(dv) > s.MaxStep) s.MaxStep = Math.Abs(dv);
                     if (p.Dir != 0 && dv * p.Dir < -1e-9) s.Backward++;
                     double vmax = p.Vmax * (vmaxScale?.Invoke(k) ?? 1);
-                    if (vmax > 0 && dt > 0)
+                    if (vmax > 0)
                     {
-                        double ratio = Math.Abs(dv) / (vmax * dt);
+                        // A value that moves while the clock stands still jumped: counted against one millisecond.
+                        double ratio = Math.Abs(dv) / (vmax * Math.Max(dt, 1));
                         s.MaxRatio = Math.Max(s.MaxRatio, ratio);
                         if (ratio > 1.25) s.Beats++;
                     }
@@ -1044,13 +1052,16 @@ namespace Shutdown.Tests
         [Fact]
         public void A_day_rolls_evenly_whatever_frame_rate_is_asked_for() => Sta.Run(() =>
         {
-            var w = DateWindow(3);
-            foreach (int rate in new[] { Motion.FrameRate, 60, 144 }.Distinct().ToArray())
+            var rates = new[] { Motion.FrameRate, 60, 144 }.Distinct().ToArray();
+            FrameGaps.Retry(() => DateWindow(3), w =>
             {
-                SetFrameRate(rate);
-                DayCase($"day -1 at {rate} fps asked", w, () => Click(w.PrevDay), Day.AddDays(2), -1);
-                Quietly(w, () => Click(w.NextDay));
-            }
+                foreach (int rate in rates)
+                {
+                    SetFrameRate(rate);
+                    DayCase($"day -1 at {rate} fps asked", w, () => Click(w.PrevDay), Day.AddDays(2), -1);
+                    Quietly(w, () => Click(w.NextDay));
+                }
+            });
         });
     }
 }

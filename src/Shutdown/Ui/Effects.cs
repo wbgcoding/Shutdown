@@ -119,12 +119,18 @@ namespace Shutdown.Ui
         internal static void Shake(UIElement element)
         {
             if (!Motion.On(element)) return;
+            Run(Transform<TranslateTransform>(element), TranslateTransform.XProperty, 0.0, 0.0, ShakeMotion());
+        }
+
+        /// <summary>The way a shake goes: to both sides, less each time, and back to where it started.</summary>
+        internal static DoubleAnimationUsingKeyFrames ShakeMotion()
+        {
             var shake = Motion.Paced(new DoubleAnimationUsingKeyFrames { Duration = Motion.ShakeTime });
             var at = new[] { 0.0, 0.2, 0.45, 0.7, 1.0 };
             var x = new[] { 0.0, -5.0, 4.0, -2.0, 0.0 };
             for (int i = 0; i < at.Length; i++)
                 shake.KeyFrames.Add(new EasingDoubleKeyFrame(x[i], KeyTime.FromPercent(at[i]), Frozen.Of(new SineEase { EasingMode = EasingMode.EaseInOut })));
-            Run(Transform<TranslateTransform>(element), TranslateTransform.XProperty, 0.0, 0.0, shake);
+            return shake;
         }
 
         /// <summary>
