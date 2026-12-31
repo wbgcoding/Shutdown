@@ -33,6 +33,26 @@ namespace Shutdown.Tests
             Assert.Equal(again, PendingRules.EndedAgain(Ms(now), Ms(100000)));
         }
 
+        [Theory]
+        // Not warned yet: from one minute before the target on, on top or not.
+        [InlineData(false, false, 60001, "None")]
+        [InlineData(false, false, 60000, "Warn")]
+        [InlineData(false, true, 60000, "Warn")]
+        [InlineData(false, false, 59999, "Warn")]
+        [InlineData(false, false, 0, "Warn")]
+        [InlineData(false, true, -1, "Warn")]
+        // Warned: only a due card that still stays on top changes.
+        [InlineData(true, true, 30000, "None")]
+        [InlineData(true, true, 1, "None")]
+        [InlineData(true, true, 0, "StopStayingOnTop")]
+        [InlineData(true, true, -1, "StopStayingOnTop")]
+        [InlineData(true, false, 0, "None")]
+        [InlineData(true, false, 30000, "None")]
+        public void The_last_minute_warns_once_and_stops_staying_on_top_when_due(bool warned, bool onTop, long leftMs, string step)
+        {
+            Assert.Equal(step, PendingRules.LastMinuteStep(warned, onTop, Ms(leftMs)).ToString());
+        }
+
         [Fact]
         public void A_runner_that_was_never_restarted_did_not_end_again()
         {

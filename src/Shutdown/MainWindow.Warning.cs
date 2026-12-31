@@ -10,8 +10,6 @@ namespace Shutdown
 {
     public partial class MainWindow
     {
-        static readonly TimeSpan LastMinuteThreshold = TaskbarState.LastMinute;
-
         internal static Action<Window> Flash = WindowFlash.Flash;
         internal static Action<Window> ShowNoActivate = ShowWithoutFocus;
 
@@ -19,9 +17,9 @@ namespace Shutdown
         {
             var pending = _pending;
             if (pending == null) return;
-            // A Windows-timed card can outlive its target (aborted elsewhere): stop staying on top once it is due.
-            if (pending.WarnedLastMinute && Topmost && Uptime() >= pending.Due) { Topmost = false; return; }
-            if (pending.WarnedLastMinute || pending.Due - Uptime() > LastMinuteThreshold) return;
+            var step = PendingRules.LastMinuteStep(pending.WarnedLastMinute, Topmost, pending.Due - Uptime());
+            if (step == WarnStep.StopStayingOnTop) Topmost = false;
+            if (step != WarnStep.Warn) return;
 
             pending.WarnedLastMinute = true;
             if (WindowState == WindowState.Minimized || IsInTray)

@@ -1,11 +1,12 @@
 using System;
 using System.Windows.Shell;
+using Shutdown.Core;
 
 namespace Shutdown.Ui
 {
     internal static class TaskbarState
     {
-        internal static readonly TimeSpan LastMinute = TimeSpan.FromMinutes(1);
+        internal static readonly TimeSpan LastMinute = PendingRules.LastMinute;
 
         internal static (double ProgressValue, TaskbarItemProgressState ProgressState) For(TimeSpan? left, TimeSpan total)
         {
