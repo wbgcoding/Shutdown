@@ -29,7 +29,7 @@ namespace Shutdown
         void OnRetryAbort(object sender, RoutedEventArgs e)
         {
             // After a start that failed, "Try again" must not look as if that start had now worked.
-            bool afterStart = _msgKey != AbortFailedKey;
+            bool afterStart = _msgKey != AbortFailedKey && _msgKey != "MsgRunnerGone";
             Hand(null, async () =>
             {
                 await AbortSchedule();

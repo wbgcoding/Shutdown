@@ -1963,6 +1963,43 @@ namespace Shutdown.Tests
         });
 
         [Fact]
+        public void A_schedule_whose_runner_is_gone_and_stays_in_the_file_can_be_cleared_with_retry() => Sta.Run(() =>
+        {
+            var w = Make();
+            w.ActHibernate.IsChecked = true;
+            Click(w.StartButton);
+            _control.Alive = false;
+            _control.StartWorks = false;
+            _now = _now.AddMinutes(1);
+            using (HoldSettings()) w.OnTick();
+            AssertRunnerGoneClearsWithRetry(w);
+        });
+
+        [Fact]
+        public void A_schedule_dropped_at_opening_that_stays_in_the_file_can_be_cleared_with_retry() => Sta.Run(() =>
+        {
+            _control.Alive = false;
+            _control.StartWorks = false;
+            var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
+            _store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
+            Assert.True(_store.Save(s));
+            MainWindow w;
+            using (HoldSettings()) w = Make(s);
+            AssertRunnerGoneClearsWithRetry(w);
+        });
+
+        void AssertRunnerGoneClearsWithRetry(MainWindow w)
+        {
+            Assert.Equal(Loc.I["MsgRunnerGone"], w.MessageText.Text);
+            Assert.Equal("Shutdown.settings.json: not saved", w.MessageDetail.Text);
+            Assert.Equal(Visibility.Visible, w.RetryButton.Visibility);
+            Assert.NotNull(_store.Load().PendingAction);
+            Click(w.RetryButton);
+            Assert.Equal(Visibility.Collapsed, w.MessageCard.Visibility);
+            Assert.Null(_store.Load().PendingAction);
+        }
+
+        [Fact]
         public void A_replaced_schedule_that_stays_in_the_file_is_reported() => Sta.Run(() =>
         {
             var w = Make();
@@ -2023,9 +2060,15 @@ namespace Shutdown.Tests
             _control.Alive = false;
             _control.StartWorks = false;
             var s = new Settings { PendingAction = "Sleep", PendingDue = Due(30), PendingBoot = Marker };
-            Assert.True(new SettingsStore(Path.Combine(_dir, SettingsStore.FileName)).Save(s));
-            var w = Make(s);
-            using (HoldSettings()) w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
+            _store = new SettingsStore(Path.Combine(_dir, SettingsStore.FileName));
+            Assert.True(_store.Save(s));
+            MainWindow w;
+            // Held from the opening on, which would otherwise clear the file itself.
+            using (HoldSettings())
+            {
+                w = Make(s);
+                w.ApplyCommand(CommandLine.Parse(new[] { "--abort" }));
+            }
             Assert.Equal(Loc.I["ErrAbortFailed"], w.MessageText.Text);
             Click(w.RetryButton);
             Assert.Null(_store.Load().PendingAction);

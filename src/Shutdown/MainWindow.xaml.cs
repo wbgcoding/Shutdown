@@ -152,7 +152,11 @@ namespace Shutdown
 
             _loading = false;
             RefreshTexts();
-            if (_restoreFailed) ShowError("MsgRunnerGone", null, true);
+            if (_restoreFailed)
+            {
+                Persist();
+                ShowRunnerGone();
+            }
         }
 
         void OnLanguageChanged(object sender, EventArgs e) => RefreshTexts();
@@ -453,8 +457,15 @@ namespace Shutdown
         void DropWithoutRunner()
         {
             ClearPending();
-            ShowError("MsgRunnerGone", null, true);
+            ShowRunnerGone();
             UpdateUi();
+        }
+
+        // Left in the file, the schedule would come back with the next window; Retry clears it.
+        void ShowRunnerGone()
+        {
+            bool left = _fileAction != null;
+            ShowError("MsgRunnerGone", left ? FileNotSaved : null, true, retry: left);
         }
 
         void OnStart(object sender, RoutedEventArgs e)
