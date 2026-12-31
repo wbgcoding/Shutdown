@@ -41,15 +41,10 @@ namespace Shutdown.Ui
             if (_home != null && MovedByUser) Forget();
             var area = WorkArea();
             double top = _window.Top;
-            // Only the primary monitor is known; windows on other monitors stay alone: beside it (where the window's
-            // middle is) or above and below it.
-            double middle = _window.Left + _window.ActualWidth / 2;
-            if (middle < area.Left || middle >= area.Right || top < area.Top || top >= area.Bottom) return;
-
             double home = _home ?? top;
-            double target = Math.Max(area.Top, Math.Min(home, area.Bottom - height));
             double current = _home == null ? top : _target;
-            if (Math.Abs(target - current) < 0.5 || target > current && !settled) return;
+            var window = new Rect(_window.Left, top, _window.ActualWidth, height);
+            if (!TryTarget(area, window, home, current, settled, out double target)) return;
 
             _home = home;
             _target = target;
@@ -57,6 +52,22 @@ namespace Shutdown.Ui
             _left = _window.Left;
             if (Motion.On(_window)) Effects.Run(this, GlideProperty, top, target, Motion.AreaTime, Motion.Standard);
             else Effects.Rest(this, GlideProperty, target);
+        }
+
+        /// <summary>
+        /// Where a window that is, or is about to be, this tall belongs: at <paramref name="home"/> or as far up as it
+        /// must be. False when it stays on its way to <paramref name="current"/>.
+        /// </summary>
+        internal static bool TryTarget(Rect area, Rect window, double home, double current, bool settled, out double target)
+        {
+            target = 0;
+            // Only the primary monitor is known; windows on other monitors stay alone: beside it (where the window's
+            // middle is) or above and below it.
+            double middle = window.Left + window.Width / 2;
+            if (middle < area.Left || middle >= area.Right || window.Top < area.Top || window.Top >= area.Bottom) return false;
+
+            target = Math.Max(area.Top, Math.Min(home, area.Bottom - window.Height));
+            return !(Math.Abs(target - current) < 0.5 || target > current && !settled);
         }
 
         void OnGlide(double top)

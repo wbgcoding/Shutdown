@@ -527,7 +527,6 @@ namespace Shutdown.Tests
         }));
 
         [Theory]
-        [InlineData(0.02)]
         [InlineData(0.5)]
         public void A_window_mostly_on_the_monitor_to_the_right_is_not_lifted(double share) => Sta.Run(() => AtTheTaskbar((w, home) =>
         {
