@@ -16,41 +16,56 @@ namespace Shutdown.Tests
 
         const int Runs = 3;
 
+        static readonly Stopwatch Watch = new Stopwatch();
+        static double _last, _longest;
+
+        /// <summary>Forgets the gaps so far. Called once the window stands: opening it always takes longer than a frame.</summary>
+        internal static void Restart()
+        {
+            Watch.Restart();
+            _last = _longest = 0;
+        }
+
+        /// <summary>Runs a case whose set-up is not measured.</summary>
+        internal static void Retry<T>(Func<T> prepare, Action<T> attempt) => Retry(() =>
+        {
+            var state = prepare();
+            Restart();
+            attempt(state);
+        });
+
         /// <summary>
         /// Runs a case on the window's thread. It is repeated only when it failed and no frame was drawn for longer
-        /// than <see cref="Limit"/> meanwhile; after three such runs it fails.
+        /// than <see cref="Limit"/> since the last <see cref="Restart"/>; after three such runs it fails.
         /// </summary>
-        /// <param name="prepare">Sets up a run; what it takes is not measured.</param>
-        /// <param name="attempt">The case itself.</param>
-        internal static void Retry<T>(Func<T> prepare, Action<T> attempt)
+        internal static void Retry(Action attempt)
         {
             for (int run = 1; ; run++)
             {
-                var state = prepare();
-                var watch = Stopwatch.StartNew();
-                double last = 0, longest = 0;
-                void Frame(object s, EventArgs e)
-                {
-                    double now = watch.Elapsed.TotalMilliseconds;
-                    longest = Math.Max(longest, now - last);
-                    last = now;
-                }
+                Restart();
                 CompositionTarget.Rendering += Frame;
                 try
                 {
-                    attempt(state);
+                    attempt();
                     return;
                 }
                 catch (XunitException ex)
                 {
                     Frame(null, null);
-                    if (longest <= Limit) throw;
+                    if (_longest <= Limit) throw;
                     if (run == Runs)
-                        throw new XunitException($"no run of {Runs} could be judged: frames stood still for {longest:0} ms " +
+                        throw new XunitException($"no run of {Runs} could be judged: frames stood still for {_longest:0} ms " +
                             $"(limit {Limit:0} ms) in the last one, which failed with: {ex.Message}");
                 }
                 finally { CompositionTarget.Rendering -= Frame; }
             }
+        }
+
+        static void Frame(object sender, EventArgs e)
+        {
+            double now = Watch.Elapsed.TotalMilliseconds;
+            _longest = Math.Max(_longest, now - _last);
+            _last = now;
         }
     }
 }

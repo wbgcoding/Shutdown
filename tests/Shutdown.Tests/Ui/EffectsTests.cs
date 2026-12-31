@@ -47,6 +47,15 @@ namespace Shutdown.Tests
             try { Directory.Delete(_dir, true); } catch { }
         }
 
+        /// <summary>Runs a case; one that failed while the PC was too busy to draw is run again with a new window.</summary>
+        void Moving(Action test) => Sta.Run(() => FrameGaps.Retry(() =>
+        {
+            foreach (var w in _windows) w.CloseWithoutAsking();
+            _windows.Clear();
+            _later = TimeSpan.Zero;
+            test();
+        }));
+
         MainWindow Shown(bool animate)
         {
             Loc.I.Apply("en");
@@ -66,6 +75,7 @@ namespace Shutdown.Tests
             Assert.True(PumpUntil(() => rendered), "the window never drew its first frame");
             Motion.Animations = true;
             Motion.SystemAllows = () => animate;
+            FrameGaps.Restart();
             return w;
         }
 
@@ -105,7 +115,7 @@ namespace Shutdown.Tests
             Assert.Equal(expected, Effects.DipScale(width, depth), 6);
 
         [Fact]
-        public void A_pressed_button_dips_and_comes_back_from_where_it_is() => Sta.Run(() =>
+        public void A_pressed_button_dips_and_comes_back_from_where_it_is() => Moving(() =>
         {
             var w = Shown(true);
             foreach (Control c in new Control[] { w.StartButton, w.ActRestart, w.ModeAt, (Control)w.Chips.Children[0] })
@@ -125,7 +135,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void The_styles_pass_a_press_on_and_arrows_stay_still() => Sta.Run(() =>
+        public void The_styles_pass_a_press_on_and_arrows_stay_still() => Moving(() =>
         {
             var w = Shown(true);
             // IsPressed has no public setter; the trigger in the style is what connects it.
@@ -143,7 +153,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void With_reduced_motion_nothing_moves() => Sta.Run(() =>
+        public void With_reduced_motion_nothing_moves() => Moving(() =>
         {
             var w = Shown(false);
             Effects.SetPressed(w.StartButton, true);
@@ -193,7 +203,7 @@ namespace Shutdown.Tests
         static bool Between(double a, double value, double b) => value >= Math.Min(a, b) - 1e-9 && value <= Math.Max(a, b) + 1e-9;
 
         [Fact]
-        public void A_new_choice_blends_both_words_and_leaves_the_colours_to_the_style() => Sta.Run(() =>
+        public void A_new_choice_blends_both_words_and_leaves_the_colours_to_the_style() => Moving(() =>
         {
             var w = Shown(true);
             // Two colours that differ, whatever theme and accent the PC has.
@@ -216,8 +226,9 @@ namespace Shutdown.Tests
         // ---- cards ----
 
         [Fact]
-        public void The_start_button_slides_out_of_the_way_of_the_timer_card_and_back() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
+        public void The_start_button_slides_out_of_the_way_of_the_timer_card_and_back() => Moving(() =>
         {
+            var w = Shown(true);
             double Y() => w.StartButton.TranslatePoint(new Point(), w).Y;
             double rest = Y(), height = ShownHeight(w);
             var heights = new List<double>();
@@ -247,10 +258,10 @@ namespace Shutdown.Tests
             Assert.Equal(rest, Y(), 1);
             Assert.True(PumpUntil(() => Math.Abs(ShownHeight(w) - height) < 0.6), $"window {ShownHeight(w)}, was {height}");
             Assert.True(PumpUntil(() => !w.IsFollowingSlide), "still runs on every frame");
-        }));
+        });
 
         [Fact]
-        public void The_window_edge_follows_the_start_button_when_the_timer_is_cancelled() => Sta.Run(() =>
+        public void The_window_edge_follows_the_start_button_when_the_timer_is_cancelled() => Moving(() =>
         {
             var w = Shown(true);
             double Bottom() => w.StartButton.TranslatePoint(new Point(0, w.StartButton.ActualHeight), w).Y;
@@ -291,7 +302,7 @@ namespace Shutdown.Tests
         [InlineData("card")]
         [InlineData("mode")]
         [InlineData("both")]
-        public void The_edge_of_the_window_stays_with_the_start_button_all_the_way(string what) => Sta.Run(() =>
+        public void The_edge_of_the_window_stays_with_the_start_button_all_the_way(string what) => Moving(() =>
         {
             var w = Shown(true);
             bool card = what != "mode", mode = what != "card";
@@ -356,7 +367,7 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void A_card_that_comes_back_while_it_closes_gets_its_room_back() => Sta.Run(() =>
+        public void A_card_that_comes_back_while_it_closes_gets_its_room_back() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -373,7 +384,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_window_minimized_while_a_card_closes_comes_back_fitting_its_content() => Sta.Run(() =>
+        public void A_window_minimized_while_a_card_closes_comes_back_fitting_its_content() => Moving(() =>
         {
             var w = Shown(true);
             double rest = ShownHeight(w);
@@ -391,7 +402,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_window_minimized_mid_slide_stops_working_per_frame_once_the_slide_ends() => Sta.Run(() =>
+        public void A_window_minimized_mid_slide_stops_working_per_frame_once_the_slide_ends() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -403,7 +414,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_window_back_from_minimized_mid_slide_still_follows_it() => Sta.Run(() =>
+        public void A_window_back_from_minimized_mid_slide_still_follows_it() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -420,7 +431,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Sta.Run(() =>
+        public void A_message_slides_when_the_timer_card_comes_and_goes_above_it() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -456,7 +467,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_window_at_the_taskbar_glides_up_for_the_timer_card_and_back_afterwards() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        public void A_window_at_the_taskbar_glides_up_for_the_timer_card_and_back_afterwards() => Moving(() => AtTheTaskbar((w, home) =>
         {
             var tops = new List<double> { home };
             w.LocationChanged += (o, e) => tops.Add(w.Top);
@@ -476,7 +487,7 @@ namespace Shutdown.Tests
         }));
 
         [Fact]
-        public void A_lifted_window_goes_back_after_its_timer_ended_in_the_tray() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        public void A_lifted_window_goes_back_after_its_timer_ended_in_the_tray() => Moving(() => AtTheTaskbar((w, home) =>
         {
             Click(w.StartButton);
             Assert.True(PumpUntil(() => w.Top < home - 40 && Math.Abs(w.Top + ShownHeight(w) - WindowLift.WorkArea().Bottom) < 1.5 && !w.IsFollowingSlide));
@@ -487,7 +498,7 @@ namespace Shutdown.Tests
         }));
 
         [Fact]
-        public void A_window_moved_while_it_is_lifted_stays_where_it_was_put() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        public void A_window_moved_while_it_is_lifted_stays_where_it_was_put() => Moving(() => AtTheTaskbar((w, home) =>
         {
             Click(w.StartButton);
             Assert.True(PumpUntil(() => w.Top < home - 40 && Math.Abs(w.Top + ShownHeight(w) - WindowLift.WorkArea().Bottom) < 1.5 && !w.IsFollowingSlide));
@@ -501,7 +512,7 @@ namespace Shutdown.Tests
         }));
 
         [Fact]
-        public void Starting_while_the_taller_mode_is_still_leaving_does_not_lift_the_window() => Sta.Run(() => AtTheTaskbar((w, home) =>
+        public void Starting_while_the_taller_mode_is_still_leaving_does_not_lift_the_window() => Moving(() => AtTheTaskbar((w, home) =>
         {
             // Room for the timer card in the shorter mode, not for the card and the taller mode together.
             var area = WindowLift.WorkArea();
@@ -530,7 +541,7 @@ namespace Shutdown.Tests
 
         [Theory]
         [InlineData(0.5)]
-        public void A_window_mostly_on_the_monitor_to_the_right_is_not_lifted(double share) => Sta.Run(() => AtTheTaskbar((w, home) =>
+        public void A_window_mostly_on_the_monitor_to_the_right_is_not_lifted(double share) => Moving(() => AtTheTaskbar((w, home) =>
         {
             // The primary monitor ends inside the window: at most its left half is on it.
             var area = WindowLift.WorkArea();
@@ -556,7 +567,7 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void Two_cards_that_leave_together_both_fade() => Sta.Run(() =>
+        public void Two_cards_that_leave_together_both_fade() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -568,7 +579,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Something_new_goes_on_from_where_an_earlier_arrival_is() => Sta.Run(() =>
+        public void Something_new_goes_on_from_where_an_earlier_arrival_is() => Moving(() =>
         {
             var w = Shown(true);
             Effects.Arrive(w.StartLabel, 8, Motion.ContentTime);
@@ -580,7 +591,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Enter_belongs_to_the_window_while_the_question_fades_out() => Sta.Run(() =>
+        public void Enter_belongs_to_the_window_while_the_question_fades_out() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -594,7 +605,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_schedule_cancelled_at_once_ends_where_it_began() => Sta.Run(() =>
+        public void A_schedule_cancelled_at_once_ends_where_it_began() => Moving(() =>
         {
             var w = Shown(true);
             double height = ShownHeight(w), rest = w.StartButton.TranslatePoint(new Point(), w).Y;
@@ -611,7 +622,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_card_and_a_mode_switch_at_the_same_time_leave_the_window_at_its_height() => Sta.Run(() =>
+        public void A_card_and_a_mode_switch_at_the_same_time_leave_the_window_at_its_height() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -631,7 +642,7 @@ namespace Shutdown.Tests
         // ---- figures and labels ----
 
         [Fact]
-        public void A_postponed_timer_rolls_only_its_changed_digits_and_a_passing_second_none() => Sta.Run(() =>
+        public void A_postponed_timer_rolls_only_its_changed_digits_and_a_passing_second_none() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -670,7 +681,7 @@ namespace Shutdown.Tests
             Assert.Equal(places, string.Join(",", DigitRoll.Changed(before, next).OrderBy(i => i)));
 
         [Fact]
-        public void A_timer_moved_before_its_card_is_laid_out_shows_the_new_time_at_once() => Sta.Run(() =>
+        public void A_timer_moved_before_its_card_is_laid_out_shows_the_new_time_at_once() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -683,8 +694,9 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_second_postponement_carries_the_digits_on_from_where_they_are() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
+        public void A_second_postponement_carries_the_digits_on_from_where_they_are() => Moving(() =>
         {
+            var w = Shown(true);
             Click(w.StartButton);
             Assert.True(PumpUntil(() => w.PendingClock.ActualHeight > 0), "clock never laid out");
             Click(w.Extend15Button);
@@ -700,10 +712,10 @@ namespace Shutdown.Tests
             Assert.All(first, place => Assert.Contains(place, w.ClockRoll.Moving));
             Assert.True(PumpUntil(() => !w.ClockRoll.IsRolling));
             Assert.Equal(0, shift.Y);
-        }));
+        });
 
         [Fact]
-        public void A_shortened_timer_rolls_from_above_and_a_second_passing_meanwhile_is_shown() => Sta.Run(() =>
+        public void A_shortened_timer_rolls_from_above_and_a_second_passing_meanwhile_is_shown() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -717,7 +729,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void The_last_minute_blends_into_its_colour_and_follows_the_theme_again() => Sta.Run(() =>
+        public void The_last_minute_blends_into_its_colour_and_follows_the_theme_again() => Moving(() =>
         {
             var w = Shown(true);
             w.DurHours.Value = 0;
@@ -731,7 +743,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Another_action_rolls_the_start_label_over() => Sta.Run(() =>
+        public void Another_action_rolls_the_start_label_over() => Moving(() =>
         {
             var w = Shown(true);
             double height = w.StartButton.ActualHeight;
@@ -755,7 +767,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Start_labels_on_their_way_never_overlap_and_never_fade() => Sta.Run(() =>
+        public void Start_labels_on_their_way_never_overlap_and_never_fade() => Moving(() =>
         {
             var w = Shown(true);
             double face = w.StartFace.ActualHeight;
@@ -787,7 +799,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void The_rolling_start_label_is_cut_off_only_at_the_edge_of_the_button() => Sta.Run(() =>
+        public void The_rolling_start_label_is_cut_off_only_at_the_edge_of_the_button() => Moving(() =>
         {
             var w = Shown(true);
             double height = w.StartButton.ActualHeight;
@@ -805,8 +817,9 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void A_refused_duration_shakes_the_fields_once() => Sta.Run(() => FrameGaps.Retry(() => Shown(true), w =>
+        public void A_refused_duration_shakes_the_fields_once() => Moving(() =>
         {
+            var w = Shown(true);
             // How far it swings comes from the motion itself: which of its frames are drawn depends on the PC.
             var swings = Effects.ShakeMotion().KeyFrames.Cast<System.Windows.Media.Animation.DoubleKeyFrame>().Select(k => k.Value).ToList();
             Assert.True(swings.Min() < -1 && swings.Max() > 1 && swings.Last() == 0, string.Join(" ", swings));
@@ -822,7 +835,7 @@ namespace Shutdown.Tests
             Assert.Equal(0, shift.X);
             w.DurMinutes.Step(1);
             Assert.False(shift.HasAnimatedProperties);
-        }));
+        });
 
         // ---- check mark, switch, menu, copy ----
 
@@ -839,7 +852,7 @@ namespace Shutdown.Tests
         }
 
         [Fact]
-        public void A_check_mark_pops_in() => Sta.Run(() =>
+        public void A_check_mark_pops_in() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -855,7 +868,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void The_switch_stretches_on_its_way_and_turns_back_from_where_it_is() => Sta.Run(() =>
+        public void The_switch_stretches_on_its_way_and_turns_back_from_where_it_is() => Moving(() =>
         {
             var w = Shown(true);
             Click(w.StartButton);
@@ -895,7 +908,7 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void An_opening_menu_grows_unless_motion_is_reduced(bool animate) => Sta.Run(() =>
+        public void An_opening_menu_grows_unless_motion_is_reduced(bool animate) => Moving(() =>
         {
             var w = Shown(animate);
             // The built-in effect would run on top of ours.
@@ -920,7 +933,7 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void The_copy_button_shows_a_check_for_a_moment(bool animate) => Sta.Run(() =>
+        public void The_copy_button_shows_a_check_for_a_moment(bool animate) => Moving(() =>
         {
             MainWindow.CopiedTime = TimeSpan.FromMilliseconds(400);
             var w = Shown(animate);
@@ -938,7 +951,7 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void The_window_edge_follows_a_closing_card_even_when_input_never_gets_a_turn() => Sta.Run(() =>
+        public void The_window_edge_follows_a_closing_card_even_when_input_never_gets_a_turn() => Moving(() =>
         {
             var w = Shown(true);
             w.ActHibernate.IsChecked = true;
