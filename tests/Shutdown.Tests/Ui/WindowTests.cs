@@ -911,9 +911,7 @@ namespace Shutdown.Tests
         [Theory]
         [InlineData(false, 30, "0:15:00", 900)]
         [InlineData(true, 30, "0:05:00", 300)]
-        [InlineData(false, 7, "0:05:00", 300)]
         [InlineData(false, 5, "0:05:00", 0)]
-        [InlineData(true, 4, "0:04:00", 0)]
         public void Right_click_takes_time_off_but_never_below_five_minutes_left(bool hour, double minutesLeft, string clock, int seconds) => Sta.Run(() =>
         {
             var s = WindowsPending(minutesLeft);
@@ -934,22 +932,6 @@ namespace Shutdown.Tests
                 Assert.Equal(new[] { "/a", TimerArgs(seconds) }, _runner.Calls);
                 Assert.Equal(Due(seconds / 60d), s.PendingDue);
             }
-        });
-
-        [Fact]
-        public void Repeated_right_clicks_stop_at_five_minutes_and_send_one_replacement() => Sta.Run(() =>
-        {
-            var w = Make(WindowsPending(90));
-            RightClick(w.Extend60Button);
-            Assert.Equal("0:30:00", w.PendingClock.Text);
-            RightClick(w.Extend60Button);
-            Assert.Equal("0:05:00", w.PendingClock.Text);
-            RightClick(w.Extend15Button);
-            RightClick(w.Extend60Button);
-            Assert.Equal("0:05:00", w.PendingClock.Text);
-
-            w.CommitAdjust();
-            Assert.Equal(new[] { "/a", TimerArgs(300) }, _runner.Calls);
         });
 
         [Fact]

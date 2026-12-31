@@ -16,14 +16,8 @@ namespace Shutdown
         /// <summary>The step of the short (+15 min) and the long (+1 h) button on the pending card.</summary>
         internal static readonly TimeSpan ExtendShort = TimeSpan.FromMinutes(15), ExtendLong = TimeSpan.FromHours(1);
 
-        /// <summary>Taking time off stops this far before the target, so a click never makes it fire at once.</summary>
-        internal static readonly TimeSpan ShortenFloor = TimeSpan.FromMinutes(5);
-
         /// <summary>Quiet time after the last click before the change is handed over.</summary>
         internal static readonly TimeSpan AdjustSettle = TimeSpan.FromSeconds(1.5);
-
-        // Too close to the target to wait: the old timer would fire before the new one is set.
-        static readonly TimeSpan AdjustNoWaitLeft = TimeSpan.FromSeconds(15);
 
         sealed class Handed
         {
@@ -48,7 +42,7 @@ namespace Shutdown
             Adjust(-(sender == Extend60Button ? ExtendLong : ExtendShort));
         }
 
-        /// <summary>Moves the shown target by span (negative: earlier, not past <see cref="ShortenFloor"/>).</summary>
+        /// <summary>Moves the shown target by span (negative: earlier, not past <see cref="ScheduleAdjust.ShortenFloor"/>).</summary>
         internal void Adjust(TimeSpan span)
         {
             _lane.Finish();
@@ -56,11 +50,9 @@ namespace Shutdown
             if (pending == null) return;
 
             var left = pending.Due - Uptime();
-            var newLeft = left + span;
-            if (span < TimeSpan.Zero && newLeft < ShortenFloor) newLeft = left > ShortenFloor ? ShortenFloor : left;
-            var change = newLeft - left;
+            var change = ScheduleAdjust.Change(left, span);
             if (change == TimeSpan.Zero) return;
-            if (newLeft.TotalSeconds > Schedule.MaxSeconds)
+            if (ScheduleAdjust.TooLong(left + change))
             {
                 ShowError("ErrTooLong", null, false);
                 return;
@@ -74,7 +66,7 @@ namespace Shutdown
             ResetLastMinuteWarning();
             UpdateUi();
 
-            if (_handed.Due - Uptime() <= AdjustNoWaitLeft)
+            if (ScheduleAdjust.TooCloseToWait(_handed.Due - Uptime()))
             {
                 CommitAdjust();
                 return;
@@ -97,7 +89,7 @@ namespace Shutdown
             _handed = null;
             if (handed == null || pending == null || pending.Due == handed.Due) return;
 
-            if (pending.AppTimed && pending.Due > handed.Due)
+            if (ScheduleAdjust.RunnerCanReadIt(pending.AppTimed, pending.Due, handed.Due))
             {
                 // The runner reads the settings again when the old target comes up and then waits for the new one.
                 _settings.PendingDue = (long)pending.Due.TotalMilliseconds;
