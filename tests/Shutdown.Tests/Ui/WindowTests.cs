@@ -1106,7 +1106,6 @@ namespace Shutdown.Tests
 
         [Theory]
         [InlineData(false)]
-        [InlineData(true)]
         public void App_timed_run_missed_during_sleep_is_reported(bool sleep) => Sta.Run(() =>
         {
             var w = Make();

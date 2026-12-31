@@ -181,9 +181,6 @@ namespace Shutdown
         /// <summary>Uptime of the last restart of a runner that had ended on its own.</summary>
         TimeSpan? _revivedAt;
 
-        /// <summary>A runner that ends again this soon after a restart is not started a third time.</summary>
-        internal static readonly TimeSpan ReviveQuiet = TimeSpan.FromMinutes(1);
-
         /// <summary>Starts the runner again for the schedule that is still saved; false when it does not come up.</summary>
         bool ReviveRunner(PowerAction action)
         {

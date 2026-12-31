@@ -32,12 +32,6 @@ namespace Shutdown
 
         enum MessageKind { None, Info, Error }
 
-        // The runner skips a target this late (the PC was asleep) instead of firing on wake.
-        static readonly TimeSpan MissedGrace = ScheduleRunner.MissedGrace;
-
-        // The window ticks every second; a last tick this close to the target means the PC was awake until then.
-        static readonly TimeSpan TickSlack = TimeSpan.FromSeconds(10);
-
         readonly SettingsStore _store;
         readonly Settings _settings;
         readonly IShutdownRunner _runner;
@@ -415,14 +409,13 @@ namespace Shutdown
                     // was already off at the target did not run anything.
                     ResetLastMinuteWarning();
                     _pending = null;
-                    if (now - p.Due > MissedGrace && before < p.Due - TickSlack) ShowInfo("MsgMissed");
+                    if (PendingRules.Missed(now, before, p.Due)) ShowInfo("MsgMissed");
                 }
                 else if (!_control.IsAlive())
                 {
                     // Ended from outside while the schedule is still saved: start it again. A runner that keeps
                     // ending, or one that will not start, leaves nothing that would run, so the card goes.
-                    bool justRevived = _revivedAt is TimeSpan at && now - at < ReviveQuiet;
-                    if (justRevived) DropWithoutRunner();
+                    if (PendingRules.EndedAgain(now, _revivedAt)) DropWithoutRunner();
                     else _lane.Run(async () =>
                     {
                         if (await WorkLane.Slow(() => ReviveRunner(p.Action))) return;
