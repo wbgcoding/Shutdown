@@ -204,9 +204,9 @@ namespace Shutdown
             }
 
             var uptime = Uptime();
-            double remainingMs = stored.Due.TotalMilliseconds - uptime.TotalMilliseconds;
-            if (remainingMs <= 0 || remainingMs > Schedule.MaxSeconds * 1000d)
+            if (!stored.IsAhead(uptime))
             {
+                double remainingMs = stored.Due.TotalMilliseconds - uptime.TotalMilliseconds;
                 Log.Write("pending " + stored.Action + " not restored: " + (long)remainingMs + " ms left");
                 return null;
             }

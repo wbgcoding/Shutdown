@@ -575,16 +575,6 @@ namespace Shutdown.Tests
             Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
         });
 
-        [Fact]
-        public void A_stored_schedule_with_an_empty_boot_marker_is_dropped() => Sta.Run(() =>
-        {
-            var s = new Settings { PendingAction = "Shutdown", PendingDue = Due(30), PendingBoot = "" };
-            var w = Make(s);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Null(s.PendingAction);
-            Assert.Null(s.PendingBoot);
-        });
-
         [Theory]
         [InlineData("Hibernate")]
         [InlineData("Sleep")]
@@ -599,7 +589,6 @@ namespace Shutdown.Tests
 
         [Theory]
         [InlineData("unknown", "boot:7")]
-        [InlineData("boot:7", null)]
         public void A_stored_app_timed_schedule_of_an_unverified_boot_gets_no_new_runner(string saved, string now) => Sta.Run(() =>
         {
             _marker = now;

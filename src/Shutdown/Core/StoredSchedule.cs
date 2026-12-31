@@ -44,6 +44,13 @@ namespace Shutdown.Core
             return new StoredSchedule(action, TimeSpan.FromMilliseconds(settings.PendingDue.Value));
         }
 
+        /// <summary>Whether the target is still to come and no further away than a schedule can be set.</summary>
+        public bool IsAhead(TimeSpan uptime)
+        {
+            var left = Due - uptime;
+            return left > TimeSpan.Zero && left.TotalSeconds <= Schedule.MaxSeconds;
+        }
+
         /// <summary>Writes the schedule into the settings (not to disk).</summary>
         public static void Store(Settings settings, PowerAction action, TimeSpan due, string boot)
         {

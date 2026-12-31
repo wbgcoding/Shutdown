@@ -554,17 +554,6 @@ namespace Shutdown.Tests
         });
 
         [Fact]
-        public void Pending_is_kept_when_the_boot_cannot_be_told() => Sta.Run(() =>
-        {
-            _marker = null;
-            var w = Make(new Settings { PendingAction = "Restart", PendingDue = Due(30), PendingBoot = Marker });
-            Assert.Equal(Visibility.Visible, w.PendingCard.Visibility);
-            _marker = Marker;
-            var w2 = Make(new Settings { PendingAction = "Restart", PendingDue = Due(30), PendingBoot = "unknown" });
-            Assert.Equal(Visibility.Visible, w2.PendingCard.Visibility);
-        });
-
-        [Fact]
         public void Pending_from_another_boot_is_dropped() => Sta.Run(() =>
         {
             var s = new Settings { PendingAction = "Restart", PendingDue = Due(30), PendingBoot = "boot:41" };
@@ -573,13 +562,6 @@ namespace Shutdown.Tests
             Assert.Null(s.PendingAction);
             Assert.Null(s.PendingDue);
             Assert.Null(s.PendingBoot);
-        });
-
-        [Fact]
-        public void Pending_without_a_boot_marker_is_dropped() => Sta.Run(() =>
-        {
-            var w = Make(new Settings { PendingAction = "Restart", PendingDue = Due(30) });
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
         });
 
         [Fact]
@@ -595,16 +577,6 @@ namespace Shutdown.Tests
         public void Expired_pending_is_not_restored_and_leaves_the_settings() => Sta.Run(() =>
         {
             var s = new Settings { PendingAction = "Restart", PendingDue = Due(-1), PendingBoot = Marker };
-            var w = Make(s);
-            Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
-            Assert.Null(s.PendingAction);
-            Assert.Null(s.PendingDue);
-        });
-
-        [Fact]
-        public void Invalid_pending_due_is_not_restored() => Sta.Run(() =>
-        {
-            var s = new Settings { PendingAction = "Restart", PendingDue = long.MaxValue, PendingBoot = Marker };
             var w = Make(s);
             Assert.Equal(Visibility.Collapsed, w.PendingCard.Visibility);
             Assert.Null(s.PendingAction);

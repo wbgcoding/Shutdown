@@ -323,6 +323,7 @@ namespace Shutdown.Tests
         [InlineData(null, 1000L, Marker)]
         [InlineData("Hibernate", null, Marker)]
         [InlineData("Hibernate", 1000L, null)]
+        [InlineData("Hibernate", 1000L, "")]
         [InlineData("Nonsense", 1000L, Marker)]
         [InlineData("99", 1000L, Marker)]
         [InlineData("Hibernate", long.MaxValue, Marker)]
@@ -333,6 +334,20 @@ namespace Shutdown.Tests
         {
             var settings = new Settings { PendingAction = action, PendingDue = due, PendingBoot = boot };
             Assert.Null(StoredSchedule.Read(settings, () => Marker));
+        }
+
+        [Theory]
+        [InlineData(999999L, false)]
+        [InlineData(1000000L, false)]
+        [InlineData(1000001L, true)]
+        // Ten years ahead of an uptime of 1000 s, and one millisecond more.
+        [InlineData(315361000000L, true)]
+        [InlineData(315361000001L, false)]
+        public void A_stored_target_is_ahead_only_within_the_longest_schedule(long dueMs, bool ahead)
+        {
+            var settings = new Settings { PendingAction = "Hibernate", PendingDue = dueMs, PendingBoot = Marker };
+            var read = StoredSchedule.Read(settings, () => Marker);
+            Assert.Equal(ahead, read.IsAhead(TimeSpan.FromSeconds(1000)));
         }
 
         [Fact]
