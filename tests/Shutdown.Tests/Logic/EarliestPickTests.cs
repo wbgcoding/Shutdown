@@ -46,12 +46,32 @@ namespace Shutdown.Tests
             Assert.Null(Earliest(new DateTime(2027, 3, 28), 2, 30, now, Berlin));
         }
 
-        [Fact]
-        public void The_earliest_minute_skips_the_spring_gap()
+        [Theory]
+        // Berlin: 40 s and 15 s before the clocks jump from 02:00 to 03:00.
+        [InlineData(20, "03:00")]
+        [InlineData(45, "03:01")]
+        public void The_earliest_minute_skips_the_spring_gap(int second, string expected)
         {
-            // 01:59:20 in Berlin, 40 s before the clocks jump to 03:00.
-            var e = Earliest(new DateTime(2027, 3, 28), 1, 0, Utc(2027, 3, 28, 0, 59, 20), Berlin);
-            Assert.Equal(new DateTime(2027, 3, 28, 3, 0, 0), e);
+            var e = Earliest(new DateTime(2027, 3, 28), 1, 0, Utc(2027, 3, 28, 0, 59, second), Berlin);
+            Assert.Equal("2027-03-28 " + expected, e?.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        [Theory]
+        // Berlin, 25 October 2026: 02:00 to 03:00 happens twice, first from 00:00 UTC, then from 01:00 UTC.
+        // First pass: seconds past the minute, exactly the lead, one second past it. Then the second pass.
+        [InlineData(0, 10, 15, "02:11", 0, 11)]
+        [InlineData(0, 10, 30, "02:11", 0, 11)]
+        [InlineData(0, 10, 31, "02:12", 0, 12)]
+        [InlineData(1, 10, 15, "02:11", 1, 11)]
+        public void The_earliest_minute_of_the_repeated_hour_is_the_one_just_ahead(
+            int utcHour, int utcMinute, int second, string expected, int targetUtcHour, int targetUtcMinute)
+        {
+            var date = new DateTime(2026, 10, 25);
+            var now = Utc(2026, 10, 25, utcHour, utcMinute, second);
+            var e = Earliest(date, 1, 0, now, Berlin);
+            Assert.Equal(expected, e?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+            var target = Schedule.FromTarget(date, e.Value.Hour, e.Value.Minute, now, Berlin);
+            Assert.Equal(Utc(2026, 10, 25, targetUtcHour, targetUtcMinute), target.TargetUtc);
         }
 
         [Fact]

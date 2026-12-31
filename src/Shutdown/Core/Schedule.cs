@@ -82,12 +82,12 @@ namespace Shutdown.Core
             earliest = default;
             var r = FromTarget(date, hour, minute, now, zone);
             if (FarEnough(r, now) || (!r.Ok && r.ErrorKey != "ErrPast" && r.ErrorKey != "ErrTooSoon")) return false;
-            // In real time: on the night the clocks go back, local arithmetic would skip the repeated hour.
-            earliest = TimeZoneInfo.ConvertTimeFromUtc(now.ToUniversalTime().AddSeconds(MinPickLeadSeconds), zone);
-            earliest = new DateTime(earliest.Year, earliest.Month, earliest.Day, earliest.Hour, earliest.Minute, 0);
-            // Whole minutes only, so round up until the lead is met (a DST gap is skipped the same way).
-            for (int i = 0; i < 120 && !FarEnough(FromTarget(earliest.Date, earliest.Hour, earliest.Minute, now, zone), now); i++)
-                earliest = earliest.AddMinutes(1);
+            // Rounded up to a whole minute in UTC, not on the wall clock: in the repeated autumn hour a wall time
+            // of the running minute would mean the second pass, an hour ahead. No skipped time comes out either.
+            long lead = now.ToUniversalTime().AddSeconds(MinPickLeadSeconds).Ticks;
+            long minutes = (lead + TimeSpan.TicksPerMinute - 1) / TimeSpan.TicksPerMinute;
+            var wall = TimeZoneInfo.ConvertTimeFromUtc(new DateTime(minutes * TimeSpan.TicksPerMinute, DateTimeKind.Utc), zone);
+            earliest = DateTime.SpecifyKind(wall, DateTimeKind.Unspecified);
             return true;
         }
 

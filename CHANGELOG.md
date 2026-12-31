@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [1.5.2] - unreleased
+
+### Fixed
+- On the night the clocks go back, a date and time that has passed no longer moves an hour ahead; it moves to the next minute.
+
 ## [1.5.1] - 2026-12-31
 
 ### Fixed
